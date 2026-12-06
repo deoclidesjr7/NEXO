@@ -1956,3 +1956,36 @@ h3.text-blue-400>i.nxi-lu-concierge-bell{transform-origin:50% 12%;animation:czk-
 html.czk-ia-pausada i{animation-play-state:paused!important}
 /* acessibilidade: quem reduz movimento não vê as animações (spinners de carregamento continuam) */
 @media (prefers-reduced-motion:reduce){i.ph:not(.czk-ic-spin),i[class*="nxi-"]:not(.czk-ic-spin){animation:none!important}}
+
+/* ===== Grade + brilho em TODAS as abas do admin/entregador ===== */
+#admin-panel, #entregador-panel {
+    --tk-grid:rgba(30,60,120,.06); --tk-glow:rgba(8,145,178,.16);
+    background-image:
+        radial-gradient(900px 420px at 18% -8%, var(--tk-glow), transparent 70%),
+        linear-gradient(var(--tk-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--tk-grid) 1px, transparent 1px) !important;
+    background-size:auto, 44px 44px, 44px 44px !important;
+}
+body.modo-painel-noite #admin-panel, body.modo-painel-noite #entregador-panel {
+    --tk-grid:rgba(110,150,255,.055); --tk-glow:rgba(34,211,238,.20);
+}
+
+/* ===== Botões Diurno/Noturno: miniatura fiel (cor + grade + brilho + cartão) ===== */
+#cor-painel-btn-dia, #cor-painel-btn-dia:hover {
+    background-color:#e9eff9;
+    background-image:
+        radial-gradient(180px 90px at 18% -8%, rgba(8,145,178,.22), transparent 70%),
+        linear-gradient(rgba(30,60,120,.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30,60,120,.10) 1px, transparent 1px);
+    background-size:auto, 16px 16px, 16px 16px;
+}
+#cor-painel-btn-noite, #cor-painel-btn-noite:hover {
+    background-color:#060a13;
+    background-image:
+        radial-gradient(180px 90px at 18% -8%, rgba(34,211,238,.28), transparent 70%),
+        linear-gradient(rgba(110,150,255,.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110,150,255,.10) 1px, transparent 1px);
+    background-size:auto, 16px 16px, 16px 16px;
+}
+#cor-painel-btn-dia .cor-painel-swatch   { background:#ffffff; border:1px solid rgba(30,60,120,.30); }
+#cor-painel-btn-noite .cor-painel-swatch { background:#0a1120; border:1px solid rgba(120,165,255,.35); }
