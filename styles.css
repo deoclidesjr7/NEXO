@@ -2003,3 +2003,47 @@ body.modo-painel-noite #admin-panel, body.modo-painel-noite #entregador-panel {
     background-image:none !important;
     border:2px solid rgba(120,165,255,.55) !important;
 }
+
+/* =====================================================================
+   NEXO: animação dos ícones (catálogo "168 ícones com animação")
+   Só CSS: a animação é escolhida pelo nome do ícone, não precisa mexer no app.js.
+   - Ícones "de atenção" se mexem sozinhos; os demais se mexem só no hover.
+   - Keyframes com prefixo nxa- (para não colidir com pulse/spin do Tailwind).
+   - Só anima transform/opacity (leve). Respeita "reduzir movimento" do sistema.
+   ===================================================================== */
+@keyframes nxa-bell{0%,50%,100%{transform:rotate(0)}6%{transform:rotate(16deg)}12%{transform:rotate(-14deg)}18%{transform:rotate(10deg)}24%{transform:rotate(-8deg)}30%{transform:rotate(4deg)}36%{transform:rotate(0)}}
+@keyframes nxa-flame{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.15,1.2) rotate(3deg)}}
+@keyframes nxa-truck{0%{transform:translateX(-5px)}50%{transform:translateX(5px)}100%{transform:translateX(-5px)}}
+@keyframes nxa-moto{0%,100%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+@keyframes nxa-hour{0%,70%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes nxa-cart{0%,60%,100%{transform:translateY(0)}70%{transform:translateY(-8px)}80%{transform:translateY(0)}88%{transform:translateY(-3px)}}
+@keyframes nxa-gift{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(-10deg)}70%{transform:rotate(10deg)}78%{transform:rotate(-6deg)}86%{transform:rotate(0)}}
+@keyframes nxa-trophy{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.75}}
+@keyframes nxa-dice{0%,60%,100%{transform:rotate(0)}80%{transform:rotate(180deg) scale(1.1)}}
+@keyframes nxa-pop{0%{transform:scale(0);opacity:0}25%{transform:scale(1);opacity:1}85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes nxa-shake{0%,60%,100%{transform:translateX(0)}65%{transform:translateX(-4px)}72%{transform:translateX(4px)}79%{transform:translateX(-3px)}86%{transform:translateX(3px)}93%{transform:translateX(0)}}
+@keyframes nxa-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes nxa-float{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
+@keyframes nxa-spin{to{transform:rotate(360deg)}}
+
+/* Animação contínua */
+i.ph-bell,i.nxi-lu-concierge-bell{display:inline-block;transform-origin:50% 12%;animation:nxa-bell 2s ease-in-out infinite}
+i.nxi-lu-flame{display:inline-block;transform-origin:50% 90%;animation:nxa-flame 1.2s ease-in-out infinite}
+i.ph-truck,i.nxi-lu-truck,i.nxi-ri-truck-line{display:inline-block;animation:nxa-truck 1.6s ease-in-out infinite}
+i.ph-moped{display:inline-block;animation:nxa-moto .35s linear infinite}
+i.ph-clock,i.ph-clock-counter-clockwise,i.ph-hourglass-medium,i.ph-clock-user{display:inline-block;animation:nxa-hour 2.4s ease-in-out infinite}
+i.nxi-lu-shopping-cart-plus,i.ph-shopping-bag{display:inline-block;animation:nxa-cart 1.8s ease-in-out infinite}
+i.ph-gift{display:inline-block;transform-origin:50% 90%;animation:nxa-gift 2.2s ease-in-out infinite}
+i.ph-trophy{display:inline-block;animation:nxa-trophy 2.2s ease-in-out infinite}
+i.nxi-lu-dices,i.ph-ticket{display:inline-block;animation:nxa-dice 1.8s ease-in-out infinite}
+i.ph-calendar-check,i.ph-check,i.ph-check-circle,i.ph-checks,i.nxi-lu-clipboard-check,i.ph-flag-checkered{display:inline-block;animation:nxa-pop 1.8s cubic-bezier(.2,1.4,.4,1) infinite}
+i.ph-prohibit,i.ph-bug,i.ph-warning,i.ph-x-circle{display:inline-block;animation:nxa-shake 1.6s ease-in-out infinite}
+i.ph-chat-circle-dots,i.ph-chats-circle,i.ph-headset,i.ph-paper-plane-tilt,i.nxi-ri-whatsapp-line{display:inline-block;animation:nxa-pulse 1.6s ease-out infinite}
+i.ph-crown{display:inline-block;animation:nxa-float 2.4s ease-in-out infinite}
+i.ph-spinner-gap,i.ph-arrow-clockwise,i.ph-arrows-clockwise,i.ph-spinner{display:inline-block;animation:nxa-spin 1s linear infinite}
+
+/* Só no hover (ícone, ou botão/link que contém o ícone) */
+:is(i.ph-arrow-down,i.ph-arrow-left,i.ph-arrow-right,i.ph-arrow-up,i.ph-arrows-vertical,i.ph-arrows-out-cardinal,i.ph-lightning,i.nxi-lu-package-open,i.ph-package,i.ph-buildings,i.ph-megaphone,i.ph-calculator,i.ph-calendar-blank,i.ph-camera,i.ph-carrot,i.ph-storefront,i.ph-chair,i.ph-chart-bar,i.ph-chart-line,i.ph-chart-pie,i.ph-caret-down,i.ph-caret-right,i.ph-fill ph-circle,i.nxi-ri-contrast-line,i.ph-info,i.ph-user-circle,i.ph-clipboard-text,i.ph-code,i.ph-gear,i.nxi-ri-coins-line,i.ph-arrows-in,i.ph-cookie,i.ph-credit-card,i.ph-database,i.ph-arrow-bend-up-right,i.ph-currency-dollar,i.ph-download-simple,i.ph-pencil-simple,i.ph-arrows-out,i.ph-eye,i.ph-eye-slash,i.ph-file-xls,i.ph-file-arrow-up,i.ph-file-arrow-down,i.ph-file-text,i.ph-file-doc,i.nxi-lu-paint-bucket,i.ph-film-strip,i.ph-text-aa,i.ph-fast-forward,i.ph-dots-six-vertical,i.ph-hand-coins,i.ph-text-h,i.ph-house,i.ph-shapes,i.ph-identification-badge,i.ph-image,i.ph-images,i.nxi-ri-instagram-line,i.ph-chef-hat,i.ph-stack,i.ph-list,i.ph-lock,i.ph-magnifying-glass,i.ph-map-trifold,i.ph-map-pin,i.ph-minus,i.ph-money,i.ph-moon,i.ph-note,i.ph-paint-brush,i.ph-palette,i.ph-paperclip,i.ph-pause-circle,i.ph-play,i.ph-plugs,i.ph-plus,i.ph-plus-circle,i.ph-printer,i.ph-qr-code,i.ph-receipt,i.ph-selection,i.ph-path,i.ph-coins,i.ph-floppy-disk,i.ph-map-pin-area,i.ph-shield-check,i.ph-sign-in,i.ph-sign-out,i.ph-signature,i.nxi-lu-store,i.ph-sun,i.nxi-ri-restaurant-line,i.ph-tag,i.ph-list-checks,i.ph-terminal-window,i.nxi-lu-a-large-small,i.ph-squares-four,i.ph-x,i.ph-wrench,i.ph-trash,i.ph-upload-simple,i.ph-user,i.ph-user-circle-gear,i.ph-user-plus,i.nxi-lu-user-x,i.ph-users,i.ph-users-three,i.ph-fork-knife,i.ph-test-tube,i.ph-video-camera,i.ph-speaker-slash,i.nxi-lu-wallet,i.ph-magic-wand,i.ph-navigation-arrow):hover,
+:is(button,a,label,[onclick]):hover :is(i.ph-arrow-down,i.ph-arrow-left,i.ph-arrow-right,i.ph-arrow-up,i.ph-arrows-vertical,i.ph-arrows-out-cardinal,i.ph-lightning,i.nxi-lu-package-open,i.ph-package,i.ph-buildings,i.ph-megaphone,i.ph-calculator,i.ph-calendar-blank,i.ph-camera,i.ph-carrot,i.ph-storefront,i.ph-chair,i.ph-chart-bar,i.ph-chart-line,i.ph-chart-pie,i.ph-caret-down,i.ph-caret-right,i.ph-fill ph-circle,i.nxi-ri-contrast-line,i.ph-info,i.ph-user-circle,i.ph-clipboard-text,i.ph-code,i.ph-gear,i.nxi-ri-coins-line,i.ph-arrows-in,i.ph-cookie,i.ph-credit-card,i.ph-database,i.ph-arrow-bend-up-right,i.ph-currency-dollar,i.ph-download-simple,i.ph-pencil-simple,i.ph-arrows-out,i.ph-eye,i.ph-eye-slash,i.ph-file-xls,i.ph-file-arrow-up,i.ph-file-arrow-down,i.ph-file-text,i.ph-file-doc,i.nxi-lu-paint-bucket,i.ph-film-strip,i.ph-text-aa,i.ph-fast-forward,i.ph-dots-six-vertical,i.ph-hand-coins,i.ph-text-h,i.ph-house,i.ph-shapes,i.ph-identification-badge,i.ph-image,i.ph-images,i.nxi-ri-instagram-line,i.ph-chef-hat,i.ph-stack,i.ph-list,i.ph-lock,i.ph-magnifying-glass,i.ph-map-trifold,i.ph-map-pin,i.ph-minus,i.ph-money,i.ph-moon,i.ph-note,i.ph-paint-brush,i.ph-palette,i.ph-paperclip,i.ph-pause-circle,i.ph-play,i.ph-plugs,i.ph-plus,i.ph-plus-circle,i.ph-printer,i.ph-qr-code,i.ph-receipt,i.ph-selection,i.ph-path,i.ph-coins,i.ph-floppy-disk,i.ph-map-pin-area,i.ph-shield-check,i.ph-sign-in,i.ph-sign-out,i.ph-signature,i.nxi-lu-store,i.ph-sun,i.nxi-ri-restaurant-line,i.ph-tag,i.ph-list-checks,i.ph-terminal-window,i.nxi-lu-a-large-small,i.ph-squares-four,i.ph-x,i.ph-wrench,i.ph-trash,i.ph-upload-simple,i.ph-user,i.ph-user-circle-gear,i.ph-user-plus,i.nxi-lu-user-x,i.ph-users,i.ph-users-three,i.ph-fork-knife,i.ph-test-tube,i.ph-video-camera,i.ph-speaker-slash,i.nxi-lu-wallet,i.ph-magic-wand,i.ph-navigation-arrow){display:inline-block;animation:nxa-float 1s ease-in-out infinite}
+
+@media (prefers-reduced-motion:reduce){[class*="nxi-"],i.ph,i.ph-fill{animation:none!important}}
