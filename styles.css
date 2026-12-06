@@ -459,49 +459,6 @@
         #admin-panel.czk-pedidos-tela-cheia #lista-pedidos-ativos {
             flex: 1; min-height: 0; max-height: none !important; overflow-y: auto !important;
         }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo input[class*="bg-[#16243c]"] {
-            background: #fffdf7 !important; border-color: #e5decb !important; color: #111827 !important;
-        }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo input[class*="bg-[#16243c]"]::placeholder { color: #9ca3af !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .bg-black\/40 { background: #fffdf7 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .border-yellow-600\/60 { border-color: #f2c14e !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .border-blue-800\/50 { border-color: #93c5fd !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .border-orange-500\/70 { border-color: #ea580c !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .border-red-600,
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .border-red-500 { border-color: #dc2626 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .ring-red-600\/60,
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .ring-red-500\/60 { --tw-ring-color: rgba(220,38,38,0.35) !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-yellow-400 { color: #b45309 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-blue-400 { color: #1d4ed8 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-blue-300 { color: #2563eb !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-white { color: #111827 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-white\/60 { color: #6b7280 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-white\/80 { color: #374151 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-white\/50 { color: #9ca3af !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-red-400 { color: #dc2626 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-cyan-400 { color: #0e7490 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-green-400 { color: #16a34a !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .text-orange-300 { color: #c2410c !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo #contador-pedidos-novos.czk-badge-cheia { background: #f59e0b !important; color: #fff !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo #contador-pedidos-andamento.czk-badge-cheia { background: #2563eb !important; color: #fff !important; }
-        /* "Aceitar Pedido" mantém o amarelo padrão (igual fora da tela cheia). */
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .bg-white.hover\:bg-gray-200.border-blue-300 {
-            border-color: #111827 !important; color: #111827 !important;
-        }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .bg-blue-700.hover\:bg-blue-600 {
-            background: #1f2937 !important; color: #fff !important; border: none !important;
-        }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .bg-blue-700.hover\:bg-blue-600:hover { background: #111827 !important; }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo select {
-            background: #fffdf7 !important; border-color: #e5decb !important; color: #374151 !important;
-        }
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .border-white\/10 { border-color: #e5decb !important; }
-        /* Aviso "cliente não encontrado": na tela expandida vira um quadro com fundo rosado
-           (como na referência), em vez do texto vermelho simples usado no tema escuro normal. */
-        #admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .czk-banner-nao-encontrado {
-            display: block; background: #fcebeb; border: 1px solid #f09595; color: #791f1f !important;
-            padding: 6px 10px; border-radius: 12px; margin-bottom: 6px; font-weight: 700;
-        }
         /* Avisos do pedido (cancelamento pendente / cliente não encontrado) nunca podem ficar
            por baixo do botão "⋮" de opções, que fica posicionado por cima do card (top/right
            12px, 32px de largura). Reserva um espaço à direita pro texto quebrar a linha antes
@@ -2047,3 +2004,38 @@ i.ph-spinner-gap,i.ph-arrow-clockwise,i.ph-arrows-clockwise,i.ph-spinner{display
 :is(button,a,label,[onclick]):hover :is(i.ph-arrow-down,i.ph-arrow-left,i.ph-arrow-right,i.ph-arrow-up,i.ph-arrows-vertical,i.ph-arrows-out-cardinal,i.ph-lightning,i.nxi-lu-package-open,i.ph-package,i.ph-buildings,i.ph-megaphone,i.ph-calculator,i.ph-calendar-blank,i.ph-camera,i.ph-carrot,i.ph-storefront,i.ph-chair,i.ph-chart-bar,i.ph-chart-line,i.ph-chart-pie,i.ph-caret-down,i.ph-caret-right,i.ph-fill ph-circle,i.nxi-ri-contrast-line,i.ph-info,i.ph-user-circle,i.ph-clipboard-text,i.ph-code,i.ph-gear,i.nxi-ri-coins-line,i.ph-arrows-in,i.ph-cookie,i.ph-credit-card,i.ph-database,i.ph-arrow-bend-up-right,i.ph-currency-dollar,i.ph-download-simple,i.ph-pencil-simple,i.ph-arrows-out,i.ph-eye,i.ph-eye-slash,i.ph-file-xls,i.ph-file-arrow-up,i.ph-file-arrow-down,i.ph-file-text,i.ph-file-doc,i.nxi-lu-paint-bucket,i.ph-film-strip,i.ph-text-aa,i.ph-fast-forward,i.ph-dots-six-vertical,i.ph-hand-coins,i.ph-text-h,i.ph-house,i.ph-shapes,i.ph-identification-badge,i.ph-image,i.ph-images,i.nxi-ri-instagram-line,i.ph-chef-hat,i.ph-stack,i.ph-list,i.ph-lock,i.ph-magnifying-glass,i.ph-map-trifold,i.ph-map-pin,i.ph-minus,i.ph-money,i.ph-moon,i.ph-note,i.ph-paint-brush,i.ph-palette,i.ph-paperclip,i.ph-pause-circle,i.ph-play,i.ph-plugs,i.ph-plus,i.ph-plus-circle,i.ph-printer,i.ph-qr-code,i.ph-receipt,i.ph-selection,i.ph-path,i.ph-coins,i.ph-floppy-disk,i.ph-map-pin-area,i.ph-shield-check,i.ph-sign-in,i.ph-sign-out,i.ph-signature,i.nxi-lu-store,i.ph-sun,i.nxi-ri-restaurant-line,i.ph-tag,i.ph-list-checks,i.ph-terminal-window,i.nxi-lu-a-large-small,i.ph-squares-four,i.ph-x,i.ph-wrench,i.ph-trash,i.ph-upload-simple,i.ph-user,i.ph-user-circle-gear,i.ph-user-plus,i.nxi-lu-user-x,i.ph-users,i.ph-users-three,i.ph-fork-knife,i.ph-test-tube,i.ph-video-camera,i.ph-speaker-slash,i.nxi-lu-wallet,i.ph-magic-wand,i.ph-navigation-arrow){display:inline-block;animation:nxa-float 1s ease-in-out infinite}
 
 @media (prefers-reduced-motion:reduce){[class*="nxi-"],i.ph,i.ph-fill{animation:none!important}}
+
+
+/* =====================================================================
+   TELA CHEIA = MESMA TELA DO MODO NORMAL
+   1) As cores/ícones do tema creme da tela cheia foram removidos acima (agora vale o mesmo tema
+      escuro do modo normal, claro/escuro conforme "Alterar Cor Painel").
+   2) Rolagem: o grid das duas colunas (Pedidos novos | Em andamento) tinha linha de altura
+      automática, então as listas cresciam além da tela, o painel (overflow:hidden) cortava e
+      nenhuma lista rolava. Agora a linha do grid tem altura fixa = espaço disponível, e cada
+      coluna rola sozinha (as duas rolam de forma independente, sem conflito).
+   ===================================================================== */
+#admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .grid.md\:grid-cols-2.gap-5 {
+    grid-template-rows: minmax(0, 1fr);
+}
+#admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo .grid.md\:grid-cols-2.gap-5 > div { overflow: hidden; }
+#admin-panel.czk-pedidos-tela-cheia #lista-pedidos-novos,
+#admin-panel.czk-pedidos-tela-cheia #lista-pedidos-ativos {
+    overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+
+/* =====================================================================
+   MODAL "CONFIGURAÇÕES": todos os ícones animam quando o mouse passa no botão.
+   Em repouso ficam parados (inclusive os que têm animação contínua em outras telas).
+   ===================================================================== */
+@keyframes nxa-hoverpop{0%,100%{transform:translateY(0) scale(1) rotate(0)}30%{transform:translateY(-4px) scale(1.18) rotate(-8deg)}60%{transform:translateY(0) scale(1.1) rotate(6deg)}}
+#modal-config-admin-menu :is(i,svg){ animation:none !important; }
+#modal-config-admin-menu :is(button,a,label,[onclick]):hover :is(i,svg),
+#modal-config-admin-menu :is(i,svg):hover{
+    display:inline-block; transform-origin:50% 60%;
+    animation:nxa-hoverpop .8s ease-in-out infinite !important;
+}
+@media (prefers-reduced-motion:reduce){
+    #modal-config-admin-menu :is(button,a,label,[onclick]):hover :is(i,svg),
+    #modal-config-admin-menu :is(i,svg):hover{ animation:none !important; }
+}
