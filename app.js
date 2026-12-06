@@ -391,29 +391,29 @@
                 
                 if(freteCliente === 0 && freteEntregador > 0) {
                     // Frete grátis para cliente, mas entregador recebe
-                    html += `<p class="text-sm text-cyan-400 font-semibold mt-0.5"><i class="fas fa-truck-fast"></i> Taxa (cliente): R$ 0,00 <span class="text-yellow-400">(grátis)</span></p>`;
+                    html += `<p class="text-sm text-cyan-400 font-semibold mt-0.5"><i class="nxi-lu-truck"></i> Taxa (cliente): R$ 0,00 <span class="text-yellow-400">(grátis)</span></p>`;
                     if(!ocultarInfoEntregador) {
-                        html += `<p class="text-sm text-green-400 font-semibold mt-0.5"><i class="fas fa-money-bill"></i> Taxa (entregador recebe): R$ ${freteEntregador.toFixed(2)}</p>`;
+                        html += `<p class="text-sm text-green-400 font-semibold mt-0.5"><i class="ph ph-money"></i> Taxa (entregador recebe): R$ ${freteEntregador.toFixed(2)}</p>`;
                     }
                 } else if(freteCliente > 0) {
                     // Cliente paga frete
-                    html += `<p class="text-sm text-cyan-400 font-semibold mt-0.5"><i class="fas fa-truck-fast"></i> Taxa de entrega: R$ ${freteCliente.toFixed(2)}</p>`;
+                    html += `<p class="text-sm text-cyan-400 font-semibold mt-0.5"><i class="nxi-lu-truck"></i> Taxa de entrega: R$ ${freteCliente.toFixed(2)}</p>`;
                     if(!ocultarInfoEntregador && freteEntregador !== freteCliente) {
-                        html += `<p class="text-sm text-green-400 font-semibold mt-0.5"><i class="fas fa-money-bill"></i> Entregador recebe: R$ ${freteEntregador.toFixed(2)}</p>`;
+                        html += `<p class="text-sm text-green-400 font-semibold mt-0.5"><i class="ph ph-money"></i> Entregador recebe: R$ ${freteEntregador.toFixed(2)}</p>`;
                     }
                 }
             }
-            if(p.trocoPara) html += `<p class="text-sm text-yellow-400 font-semibold mt-0.5"><i class="fas fa-coins"></i> Troco para: R$ ${p.trocoPara}</p>`;
+            if(p.trocoPara) html += `<p class="text-sm text-yellow-400 font-semibold mt-0.5"><i class="nxi-ri-coins-line"></i> Troco para: R$ ${p.trocoPara}</p>`;
             // Mostra pro lojista, de forma explícita, se algum cupom/oferta especial foi
             // usado nesse pedido — antes disso só existia o valor do desconto sem contexto,
             // e o frete grátis ou brinde de cortesia não deixavam claro que vieram de um
             // cupom (parecia só um valor zerado por acaso).
             (p.beneficiosAplicados || []).forEach(b => {
-                if (b.tipo === 'desconto') html += `<p class="text-sm text-emerald-400 font-semibold mt-0.5"><i class="fas fa-tags"></i> Desconto aplicado: -R$ ${Number(b.valor||0).toFixed(2)} <span class="text-white/50 font-normal">(${b.origem})</span></p>`;
-                else if (b.tipo === 'frete') html += `<p class="text-sm text-emerald-400 font-semibold mt-0.5"><i class="fas fa-truck"></i> Frete grátis <span class="text-white/50 font-normal">(${b.origem})</span></p>`;
-                else if (b.tipo === 'brinde') html += `<p class="text-sm text-pink-400 font-semibold mt-0.5"><i class="fas fa-gift"></i> Brinde de cortesia: ${b.nomeItem || ''} <span class="text-white/50 font-normal">(${b.origem})</span></p>`;
+                if (b.tipo === 'desconto') html += `<p class="text-sm text-emerald-400 font-semibold mt-0.5"><i class="ph ph-tag"></i> Desconto aplicado: -R$ ${Number(b.valor||0).toFixed(2)} <span class="text-white/50 font-normal">(${b.origem})</span></p>`;
+                else if (b.tipo === 'frete') html += `<p class="text-sm text-emerald-400 font-semibold mt-0.5"><i class="ph ph-truck"></i> Frete grátis <span class="text-white/50 font-normal">(${b.origem})</span></p>`;
+                else if (b.tipo === 'brinde') html += `<p class="text-sm text-pink-400 font-semibold mt-0.5"><i class="ph ph-gift"></i> Brinde de cortesia: ${b.nomeItem || ''} <span class="text-white/50 font-normal">(${b.origem})</span></p>`;
             });
-            if(p.observacoes) html += `<p class="text-sm text-white/80 mt-0.5"><i class="fas fa-sticky-note text-blue-400"></i> Obs: ${p.observacoes}</p>`;
+            if(p.observacoes) html += `<p class="text-sm text-white/80 mt-0.5"><i class="ph ph-note text-blue-400"></i> Obs: ${p.observacoes}</p>`;
             return html;
         }
 
@@ -1310,7 +1310,7 @@
                         const p = f.properties;
                         const partes = [p.name, p.street, p.housenumber, p.district, p.city, p.state].filter(Boolean);
                         const texto = [...new Set(partes)].join(', ');
-                        return `<div class="autocomplete-item-osm" data-idx="${i}" style="padding:10px 12px; cursor:pointer; font-size:13px; color:#fff; border-bottom:1px solid rgba(255,255,255,0.08);"><i class="fas fa-map-marker-alt text-blue-400" style="margin-right:6px;"></i>${texto}</div>`;
+                        return `<div class="autocomplete-item-osm" data-idx="${i}" style="padding:10px 12px; cursor:pointer; font-size:13px; color:#fff; border-bottom:1px solid rgba(255,255,255,0.08);"><i class="ph ph-map-pin text-blue-400" style="margin-right:6px;"></i>${texto}</div>`;
                     }).join('');
                     lista.style.display = 'block';
 
@@ -1534,9 +1534,9 @@
                             <p class="text-xs text-white/50">${e.complemento || ''}</p>
                         </div>
                         <div class="flex gap-2">
-                            <button onclick="editarEndereco(${idx})" class="text-blue-400 hover:text-blue-300 text-sm"><i class="fas fa-edit"></i></button>
-                            <button onclick="removerEndereco(${idx})" class="text-blue-400 hover:text-blue-300 text-sm"><i class="fas fa-trash-alt"></i></button>
-                            ${!e.principal ? `<button onclick="definirPrincipal(${idx})" class="text-green-400 hover:text-green-300 text-sm"><i class="fas fa-check-circle"></i></button>` : ''}
+                            <button onclick="editarEndereco(${idx})" class="text-blue-400 hover:text-blue-300 text-sm"><i class="ph ph-pencil-simple"></i></button>
+                            <button onclick="removerEndereco(${idx})" class="text-blue-400 hover:text-blue-300 text-sm"><i class="ph ph-trash"></i></button>
+                            ${!e.principal ? `<button onclick="definirPrincipal(${idx})" class="text-green-400 hover:text-green-300 text-sm"><i class="ph ph-check-circle"></i></button>` : ''}
                         </div>
                     </div>
                 </div>
@@ -1702,16 +1702,16 @@
             // que são específicas de quem recebe em casa).
             const ehRetirada = tipoEntrega === 'retirada';
             const steps = ehRetirada ? [
-                { key: 'enviado', label: 'Pedido\nenviado', icon: 'fa-check' },
-                { key: 'preparo', label: 'Em\npreparo', icon: 'fa-fire' },
-                { key: 'finalizado', label: 'Pedido\nfinalizado', icon: 'fa-check-double' },
-                { key: 'retirou', label: 'Cliente\nretirou', icon: 'fa-store' }
+                { key: 'enviado', label: 'Pedido\nenviado', icon: 'ph-check' },
+                { key: 'preparo', label: 'Em\npreparo', icon: 'nxi-lu-flame' },
+                { key: 'finalizado', label: 'Pedido\nfinalizado', icon: 'ph-checks' },
+                { key: 'retirou', label: 'Cliente\nretirou', icon: 'nxi-lu-store' }
             ] : [
-                { key: 'enviado', label: 'Pedido\nenviado', icon: 'fa-check' },
-                { key: 'preparo', label: 'Em\npreparo', icon: 'fa-fire' },
-                { key: 'finalizado', label: 'Pedido\nfinalizado', icon: 'fa-check-double' },
-                { key: 'saiu', label: 'Saiu para\nentrega', icon: 'fa-motorcycle' },
-                { key: 'entregue', label: 'Entrega\nfinalizada', icon: 'fa-home' }
+                { key: 'enviado', label: 'Pedido\nenviado', icon: 'ph-check' },
+                { key: 'preparo', label: 'Em\npreparo', icon: 'nxi-lu-flame' },
+                { key: 'finalizado', label: 'Pedido\nfinalizado', icon: 'ph-checks' },
+                { key: 'saiu', label: 'Saiu para\nentrega', icon: 'ph-moped' },
+                { key: 'entregue', label: 'Entrega\nfinalizada', icon: 'ph-house' }
             ];
             const statusIndexMap = ehRetirada ? {
                 'Em preparo': 0,
@@ -1738,7 +1738,7 @@
 
                 html += `
                     <div class="progress-step ${stepClass}">
-                        <div class="circle"><i class="fas ${step.icon}"></i></div>
+                        <div class="circle"><i class="ph ${step.icon}"></i></div>
                         <p>${step.label}</p>
                     </div>
                 `;
@@ -1795,14 +1795,14 @@
                                 <p class="text-xs text-white/50">${p.data} às ${p.hora}</p>
                                 <p class="text-white font-semibold">Total: R$ ${p.total.toFixed(2)}</p>
                                 <p class="text-xs text-white/60">${p.metodo}</p>
-                                ${p.tipoEntrega === 'retirada' ? `<p class="text-xs font-bold text-orange-400 mt-1"><i class="fas fa-store"></i> Retire no local</p>` : `<p class="text-xs text-white/50 mt-1"><i class="fas fa-map-marker-alt text-blue-400"></i> ${p.endereco}, ${p.cidade}</p>`}
+                                ${p.tipoEntrega === 'retirada' ? `<p class="text-xs font-bold text-orange-400 mt-1"><i class="nxi-lu-store"></i> Retire no local</p>` : `<p class="text-xs text-white/50 mt-1"><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco}, ${p.cidade}</p>`}
                                 ${czkExtrasPedidoHTML(p, true)}
                             </div>
-                            <button onclick="repetirPedido(${idx})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-1.5 rounded-full"><i class="fas fa-redo-alt"></i> Repetir</button>
+                            <button onclick="repetirPedido(${idx})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-1.5 rounded-full"><i class="ph ph-arrow-clockwise"></i> Repetir</button>
                         </div>
                         ${p.status === 'Cancelado'
                             ? `<div class="mt-3 bg-red-950/40 border border-red-700/50 rounded-xl p-3 text-center">
-                                   <p class="text-red-400 font-bold text-sm"><i class="fas fa-ban"></i> Pedido cancelado</p>
+                                   <p class="text-red-400 font-bold text-sm"><i class="ph ph-prohibit"></i> Pedido cancelado</p>
                                    ${!(p.metodo || '').includes('na entrega') ? `<p class="text-white/50 text-xs mt-1">Aguarde até 24h para o estorno dos valores.</p>` : ''}
                                </div>`
                             : renderProgressBar(p.status || 'Em preparo', p.tipoEntrega)}
@@ -1865,7 +1865,7 @@
                         <p class="text-xs font-bold text-white">${formatarNumeroPedido(p)}</p>
                         <p class="text-[11px] ${corCabecalho}">${textoCabecalho}</p>
                     </div>
-                    ${mostrarDetalheItens ? (tudoServido ? '' : (interativo ? `<button onclick="marcarTodosItensPedidoServido(${p.id})" class="text-emerald-300 text-[10px] font-semibold underline whitespace-nowrap">marcar todos</button>` : '')) : (tudoServido ? `<span class="text-emerald-500 text-[11px]"><i class="fas fa-check-double"></i></span>` : (interativo ? `<button onclick="marcarPedidoServido(${p.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap"><i class="fas fa-check"></i> Servido</button>` : `<span class="text-amber-400 text-[11px] font-semibold">⏳ Falta</span>`))}
+                    ${mostrarDetalheItens ? (tudoServido ? '' : (interativo ? `<button onclick="marcarTodosItensPedidoServido(${p.id})" class="text-emerald-300 text-[10px] font-semibold underline whitespace-nowrap">marcar todos</button>` : '')) : (tudoServido ? `<span class="text-emerald-500 text-[11px]"><i class="ph ph-checks"></i></span>` : (interativo ? `<button onclick="marcarPedidoServido(${p.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap"><i class="ph ph-check"></i> Servido</button>` : `<span class="text-amber-400 text-[11px] font-semibold">⏳ Falta</span>`))}
                 </div>`;
 
                 // Quando o pedido tem mais de um item, mostra uma linha (e um botão "Servido"
@@ -1876,7 +1876,7 @@
                     return `
                     <div class="flex items-center justify-between gap-2 py-1 pl-3 border-b border-white/10 last:border-0">
                         <p class="text-[11px] ${itemServido ? 'text-emerald-400' : 'text-emerald-300'}">${item.quantidade}x ${item.nome}</p>
-                        ${itemServido ? `<span class="text-emerald-500 text-[11px]"><i class="fas fa-check-double"></i></span>` : (interativo ? `<button onclick="marcarItemPedidoServido(${p.id}, ${idx})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap"><i class="fas fa-check"></i> Servido</button>` : `<span class="text-amber-400 text-[11px] font-semibold">⏳ Falta</span>`)}
+                        ${itemServido ? `<span class="text-emerald-500 text-[11px]"><i class="ph ph-checks"></i></span>` : (interativo ? `<button onclick="marcarItemPedidoServido(${p.id}, ${idx})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap"><i class="ph ph-check"></i> Servido</button>` : `<span class="text-amber-400 text-[11px] font-semibold">⏳ Falta</span>`)}
                     </div>`;
                 }).join('') : '';
 
@@ -1924,13 +1924,13 @@
 
             container.innerHTML = `
                 <div class="bg-black/40 p-4 rounded-xl border border-blue-800/50">
-                    <p class="text-xs font-bold text-blue-800 mb-1"><i class="fas fa-utensils"></i> ${nomeMesa(numeroMesa)} — comanda aberta desde ${comanda.abertaEm || ''}</p>
+                    <p class="text-xs font-bold text-blue-800 mb-1"><i class="ph ph-fork-knife"></i> ${nomeMesa(numeroMesa)} — comanda aberta desde ${comanda.abertaEm || ''}</p>
                     <div class="border-t border-white/15 mt-2 pt-2">${itensHtml}</div>
                     <div class="flex justify-between text-lg font-black pt-3 mt-2 border-t border-white/15">
                         <span>TOTAL ATÉ AGORA</span>
                         <span class="text-blue-800">R$ ${comanda.total.toFixed(2)}</span>
                     </div>
-                    <p class="text-xs text-white/50 mt-2"><i class="fas fa-credit-card"></i> Pagamento no caixa, ao final</p>
+                    <p class="text-xs text-white/50 mt-2"><i class="ph ph-credit-card"></i> Pagamento no caixa, ao final</p>
                     ${pedidosStatusHtml}
                 </div>
             `;
@@ -1951,25 +1951,25 @@
                 if(p.cancelamentoPausado) {
                     return `
                     <div class="mt-3 bg-blue-950/30 border border-blue-600/50 rounded-xl p-3">
-                        <p class="text-blue-300 text-xs font-bold"><i class="fas fa-comments"></i> O estabelecimento está te respondendo</p>
+                        <p class="text-blue-300 text-xs font-bold"><i class="ph ph-chats-circle"></i> O estabelecimento está te respondendo</p>
                         <p class="text-white/60 text-xs mt-1">A contagem foi pausada enquanto vocês conversam pelo chat de suporte.</p>
                         <div class="flex gap-2 mt-2">
-                            <button onclick="abrirChatSuporte(${p.id})" class="flex-1 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-comment-dots"></i> Abrir chat</button>
-                            <button onclick="cancelarPedidoAgora(${p.id})" class="flex-1 bg-red-700 hover:bg-red-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-times-circle"></i> Cancelar mesmo assim</button>
+                            <button onclick="abrirChatSuporte(${p.id})" class="flex-1 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-chat-circle-dots"></i> Abrir chat</button>
+                            <button onclick="cancelarPedidoAgora(${p.id})" class="flex-1 bg-red-700 hover:bg-red-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-x-circle"></i> Cancelar mesmo assim</button>
                         </div>
                     </div>`;
                 }
                 return `
                 <div class="mt-3 bg-yellow-950/30 border border-yellow-600/50 rounded-xl p-3">
-                    <p class="text-yellow-400 text-xs font-bold"><i class="fas fa-clock"></i> Cancelamento solicitado</p>
+                    <p class="text-yellow-400 text-xs font-bold"><i class="ph ph-clock"></i> Cancelamento solicitado</p>
                     <p class="text-white/60 text-xs mt-1">Aguardando resposta do estabelecimento: <span id="contador-cancelamento-${p.id}" class="font-bold text-white">5:00</span></p>
                     <div class="flex gap-2 mt-2">
-                        <button onclick="abrirChatSuporte(${p.id})" class="flex-1 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-comment-dots"></i> Falar com a loja</button>
-                        <button onclick="cancelarPedidoAgora(${p.id})" class="flex-1 bg-red-700 hover:bg-red-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-times-circle"></i> Cancelar mesmo assim</button>
+                        <button onclick="abrirChatSuporte(${p.id})" class="flex-1 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-chat-circle-dots"></i> Falar com a loja</button>
+                        <button onclick="cancelarPedidoAgora(${p.id})" class="flex-1 bg-red-700 hover:bg-red-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-x-circle"></i> Cancelar mesmo assim</button>
                     </div>
                 </div>`;
             }
-            return `<button onclick="confirmarSolicitarCancelamento(${p.id})" class="mt-3 w-full bg-black/30 hover:bg-red-950/40 border border-red-700/40 text-red-400 text-xs font-bold px-3 py-2 rounded-lg"><i class="fas fa-ban"></i> Cancelar Pedido</button>`;
+            return `<button onclick="confirmarSolicitarCancelamento(${p.id})" class="mt-3 w-full bg-black/30 hover:bg-red-950/40 border border-red-700/40 text-red-400 text-xs font-bold px-3 py-2 rounded-lg"><i class="ph ph-prohibit"></i> Cancelar Pedido</button>`;
         }
 
         function toggleMenuCliente(event) {
@@ -1995,7 +1995,7 @@
             if (garcomMesaPreview !== null) {
                 garcomMesaPreview = null;
                 const tituloEl = document.getElementById("historico-cliente-titulo");
-                if (tituloEl) tituloEl.innerHTML = `<i class="far fa-clock text-blue-500"></i> Meus Pedidos`;
+                if (tituloEl) tituloEl.innerHTML = `<i class="ph ph-clock text-blue-500"></i> Meus Pedidos`;
             }
         }
 
@@ -2007,7 +2007,7 @@
             if (event) event.stopPropagation(); // não deixa o toque "vazar" pro botão da mesa (que abriria o cardápio)
             garcomMesaPreview = numeroMesa;
             const tituloEl = document.getElementById("historico-cliente-titulo");
-            if (tituloEl) tituloEl.innerHTML = `<i class="fas fa-receipt text-blue-800"></i> ${nomeMesa(numeroMesa)} — pedidos até agora`;
+            if (tituloEl) tituloEl.innerHTML = `<i class="ph ph-receipt text-blue-800"></i> ${nomeMesa(numeroMesa)} — pedidos até agora`;
             const container = document.getElementById("lista-pedidos-cliente");
             renderResumoComandaMesaCliente(container, numeroMesa);
             document.getElementById("modal-historico-cliente").style.display = "flex";
@@ -2064,9 +2064,9 @@
                     <div class="flex-1"><h3 class="font-bold tracking-tight text-white cursor-pointer" onclick="${(temVariacao && !esgotado) ? `abrirDetalheProduto(${p.id})` : ''}">${p.nome}</h3><p class="text-[11px] text-white/50">${p.desc}</p>
                     <div class="flex justify-between items-center mt-2"><span class="text-blue-500 font-black text-lg">${temVariacao ? 'A partir de ' : ''}R$ ${precoBase.toFixed(2)}</span>
                     ${esgotado ? `
-                    <span class="text-red-400 text-xs font-bold px-3 py-1.5 rounded-full border border-red-500/40 bg-red-950/30"><i class="fas fa-ban mr-1"></i>Esgotado</span>
+                    <span class="text-red-400 text-xs font-bold px-3 py-1.5 rounded-full border border-red-500/40 bg-red-950/30"><i class="ph ph-prohibit mr-1"></i>Esgotado</span>
                     ` : temVariacao ? `
-                    <button onclick="abrirDetalheProduto(${p.id})" class="bg-blue-700/90 hover:bg-blue-600 text-white text-xs px-4 py-1.5 rounded-full transition flex items-center gap-1">Personalizar <i class="fas fa-chevron-right text-[9px]"></i></button>
+                    <button onclick="abrirDetalheProduto(${p.id})" class="bg-blue-700/90 hover:bg-blue-600 text-white text-xs px-4 py-1.5 rounded-full transition flex items-center gap-1">Personalizar <i class="ph ph-caret-right text-[9px]"></i></button>
                     ` : `
                     <div class="flex items-center gap-2"><div class="quantity-control"><span class="quantity-btn" onclick="alterarQuantidade(${p.id}, -1)">-</span><span id="qtd-${p.id}" class="text-sm font-bold">1</span><span class="quantity-btn" onclick="alterarQuantidade(${p.id}, 1)">+</span></div>
                     <button onclick="adicionarAoCarrinhoComQtd(event, ${p.id})" class="bg-blue-700/90 hover:bg-blue-600 text-white text-xs px-3 py-1.5 rounded-full transition">Adicionar</button></div>
@@ -2082,7 +2082,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                     <img src="${p.img}" class="h-36 w-full object-cover rounded-xl cursor-pointer ${esgotado ? 'grayscale' : ''}" onclick="abrirModalImagem('${p.img}')" draggable="false">
                     <p class="carrossel-nome-produto font-bold mt-2">${p.nome}</p>
                     <p class="text-blue-400 font-bold">R$ ${p.preco.toFixed(2)}</p>
-                    ${esgotado ? `<span class="block text-center text-red-400 text-xs font-bold mt-2 py-1.5 rounded-full border border-red-500/40 bg-red-950/30"><i class="fas fa-ban mr-1"></i>Esgotado</span>` : `<button onclick="adicionarAoCarrinhoComQtd(event, ${p.id})" class="bg-blue-600 w-full mt-2 py-1.5 rounded-full">Pedir</button>`}
+                    ${esgotado ? `<span class="block text-center text-red-400 text-xs font-bold mt-2 py-1.5 rounded-full border border-red-500/40 bg-red-950/30"><i class="ph ph-prohibit mr-1"></i>Esgotado</span>` : `<button onclick="adicionarAoCarrinhoComQtd(event, ${p.id})" class="bg-blue-600 w-full mt-2 py-1.5 rounded-full">Pedir</button>`}
                 </div>`; }).join('');
             czkAtualizarLarguraCarrossel();
         }
@@ -2268,8 +2268,8 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const qtdTiposDisponiveis = p.tipos ? p.tipos.length : 0;
                 if(qtdTiposDisponiveis <= 1) {
                     blocos += `<div class="flex items-center gap-2 pt-1">
-                        <div class="opcao-chip" style="flex:1;text-align:center;" onclick="adicionarUnidadeDetalhe()"><i class="fas fa-plus mr-1"></i> Adicionar outra unidade</div>
-                        ${unidadesExtras > 0 ? `<div class="opcao-chip" onclick="removerUnidadeDetalhe()"><i class="fas fa-minus"></i></div>` : ''}
+                        <div class="opcao-chip" style="flex:1;text-align:center;" onclick="adicionarUnidadeDetalhe()"><i class="ph ph-plus mr-1"></i> Adicionar outra unidade</div>
+                        ${unidadesExtras > 0 ? `<div class="opcao-chip" onclick="removerUnidadeDetalhe()"><i class="ph ph-minus"></i></div>` : ''}
                     </div>`;
                 }
                 multiWrap.innerHTML = blocos;
@@ -2327,7 +2327,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             atualizarTotal();
             fecharModalDetalheProduto();
             const btn = document.getElementById("detalhe-btn-adicionar");
-            if(btn) { const orig = btn.innerHTML; btn.innerHTML = `<i class="fas fa-check"></i> Adicionado!`; setTimeout(() => { btn.innerHTML = orig; }, 1000); }
+            if(btn) { const orig = btn.innerHTML; btn.innerHTML = `<i class="ph ph-check"></i> Adicionado!`; setTimeout(() => { btn.innerHTML = orig; }, 1000); }
         };
 
         // =========================================================================
@@ -2548,8 +2548,8 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const tMin = configEmpresa.tempoEntregaMin ?? 30;
             const tMax = configEmpresa.tempoEntregaMax ?? 50;
             el.innerHTML = (tipo && tipo.value === 'retirada')
-                ? '<i class="fas fa-store text-blue-400"></i> Retirada na loja'
-                : `<i class="far fa-clock text-blue-400"></i> Tempo estimado de entrega: ${tMin} - ${tMax} minutos`;
+                ? '<i class="nxi-lu-store text-blue-400"></i> Retirada na loja'
+                : `<i class="ph ph-clock text-blue-400"></i> Tempo estimado de entrega: ${tMin} - ${tMax} minutos`;
         }
         function obterModoPagamento() {
             const modoEl = document.querySelector('input[name="modo-pagamento"]:checked');
@@ -2617,7 +2617,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             if(qrWrap) qrWrap.classList.add("hidden");
             if(erroEl) erroEl.classList.add("hidden");
             const btn = document.getElementById("mp-pix-btn-gerar");
-            if(btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-qrcode"></i> Gerar QR Code Pix'; }
+            if(btn) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-qr-code"></i> Gerar QR Code Pix'; }
         }
 
         function pararPollingPix() {
@@ -2645,7 +2645,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
             const btn = document.getElementById("mp-pix-btn-gerar");
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Gerando...';
+            btn.innerHTML = '<i class="ph ph-spinner-gap czk-ic-spin"></i> Gerando...';
 
             try {
                 const sub = carrinho.reduce((s,i) => s + (i.preco * i.quantidade),0);
@@ -2679,7 +2679,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 document.getElementById("mp-pix-qr-img").dataset.copiaCola = data.qr_code;
                 document.getElementById("mp-pix-form").classList.add("hidden");
                 document.getElementById("mp-pix-qr-wrap").classList.remove("hidden");
-                document.getElementById("mp-pix-status").innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Aguardando pagamento...';
+                document.getElementById("mp-pix-status").innerHTML = '<i class="ph ph-spinner-gap czk-ic-spin"></i> Aguardando pagamento...';
 
                 pararPollingPix();
                 mpPixPollingInterval = setInterval(verificarStatusPixSilencioso, 4000);
@@ -2687,7 +2687,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 console.error('[Mercado Pago Pix]', err);
                 mostrarErroPix('Erro ao gerar o Pix: ' + err.message);
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-qrcode"></i> Gerar QR Code Pix';
+                btn.innerHTML = '<i class="ph ph-qr-code"></i> Gerar QR Code Pix';
             }
         }
 
@@ -2720,7 +2720,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
                 if(data.status === 'approved') {
                     pararPollingPix();
-                    document.getElementById("mp-pix-status").innerHTML = '<i class="fas fa-check-circle text-green-400"></i> Pagamento aprovado!';
+                    document.getElementById("mp-pix-status").innerHTML = '<i class="ph ph-check-circle text-green-400"></i> Pagamento aprovado!';
                     const info = mpPixDadosPedido;
                     montarESalvarPedido(info.metodo, info.dadosEndereco, {
                         mpPaymentId: mpPixPaymentId,
@@ -2729,7 +2729,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                     });
                 } else if(data.status === 'rejected' || data.status === 'cancelled') {
                     pararPollingPix();
-                    document.getElementById("mp-pix-status").innerHTML = '<i class="fas fa-times-circle text-red-400"></i> Pix cancelado/expirado.';
+                    document.getElementById("mp-pix-status").innerHTML = '<i class="ph ph-x-circle text-red-400"></i> Pix cancelado/expirado.';
                     if(manual) czkAlert("Esse Pix foi cancelado ou expirou. Gere um novo QR Code.");
                 } else if(manual) {
                     czkAlert("Pagamento ainda não identificado. Assim que você pagar, a confirmação aparece automaticamente.");
@@ -2743,7 +2743,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // estado do cupom etc). Extraído de abrirModalCarrinho() pra poder ser chamado sozinho — por
         // exemplo quando o cliente adiciona uma oferta sem que a tela do carrinho precise reabrir do zero.
         function atualizarConteudoModalCarrinho() {
-            const lista = carrinho.map((item, idx) => `<div class="flex justify-between items-center border-b border-white/15 py-2"><div><span class="text-sm">${item.nome}</span>${item.comboOferta ? '<span class="text-[9px] bg-emerald-500/30 text-emerald-600 px-1.5 py-0.5 rounded font-bold ml-2 align-middle">OFERTA</span>' : ''}<span class="text-xs text-white/40 ml-2">x${item.quantidade}</span></div><div><span class="font-mono text-blue-300">R$ ${(item.preco * item.quantidade).toFixed(2)}</span><button onclick="removerItemCarrinho(${idx})" class="ml-3 text-blue-400 text-xs"><i class="fas fa-trash-alt"></i></button></div></div>`).join("");
+            const lista = carrinho.map((item, idx) => `<div class="flex justify-between items-center border-b border-white/15 py-2"><div><span class="text-sm">${item.nome}</span>${item.comboOferta ? '<span class="text-[9px] bg-emerald-500/30 text-emerald-600 px-1.5 py-0.5 rounded font-bold ml-2 align-middle">OFERTA</span>' : ''}<span class="text-xs text-white/40 ml-2">x${item.quantidade}</span></div><div><span class="font-mono text-blue-300">R$ ${(item.preco * item.quantidade).toFixed(2)}</span><button onclick="removerItemCarrinho(${idx})" class="ml-3 text-blue-400 text-xs"><i class="ph ph-trash"></i></button></div></div>`).join("");
             document.getElementById("lista-carrinho").innerHTML = lista;
             atualizarSelectEnderecos();
             const sub = carrinho.reduce((s,i) => s + (i.preco * i.quantidade), 0);
@@ -2880,7 +2880,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 if(modoMesaAtivo) document.getElementById("bloco-mesa-carrinho-nome").innerText = (modoMesaVolante && !mesaAtual) ? "esta mesa (será identificada por QR ao enviar)" : nomeMesa(mesaAtual);
             }
             const btn = document.getElementById("btn-confirmar-pedido");
-            if(btn && modoMesaAtivo) btn.innerHTML = (modoMesaVolante && !mesaAtual) ? `<i class="fas fa-qrcode"></i> ESCANEAR MESA E ENVIAR` : `<i class="fas fa-kitchen-set"></i> ENVIAR PARA A COZINHA`;
+            if(btn && modoMesaAtivo) btn.innerHTML = (modoMesaVolante && !mesaAtual) ? `<i class="ph ph-qr-code"></i> ESCANEAR MESA E ENVIAR` : `<i class="ph ph-chef-hat"></i> ENVIAR PARA A COZINHA`;
         }
 
         // =========================================================================
@@ -3031,7 +3031,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
                             <!-- BOTÃO -->
                             <button onclick="adicionarOfertoAoCarrinho(${oferta.produtoId}, ${oferta.desconto})" class="czk-oferta-btn-adicionar w-full mt-1.5 sm:mt-3 py-1.5 sm:py-3 px-2 sm:px-4 rounded-lg font-bold text-[11px] sm:text-sm bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white transition-all" style="box-shadow: 0 4px 12px rgba(16,181,129,0.3);">
-                                <i class="fas fa-check-circle mr-1 sm:mr-2"></i>Adicionar
+                                <i class="ph ph-check-circle mr-1 sm:mr-2"></i>Adicionar
                             </button>
                         </div>
                     </div>
@@ -3147,7 +3147,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const jaAplicado = cupomAplicado && (cupomAplicado.codigo || '').toUpperCase() === (cupom.codigo || '').toUpperCase();
                 if (jaAplicado) {
                     return `<div class="flex items-center justify-between gap-2 bg-emerald-900/40 border border-emerald-500 rounded-xl px-3 py-2 mb-1.5">
-                        <span class="text-xs text-emerald-800 font-semibold">${tag}<i class="fas fa-check-circle mr-1"></i> Cupom <strong>${cupom.codigo}</strong> aplicado</span>
+                        <span class="text-xs text-emerald-800 font-semibold">${tag}<i class="ph ph-check-circle mr-1"></i> Cupom <strong>${cupom.codigo}</strong> aplicado</span>
                         <button type="button" onclick="removerCupom()" class="text-white/50 hover:text-white text-xs font-bold px-2 whitespace-nowrap shrink-0">Remover</button>
                     </div>`;
                 }
@@ -3284,20 +3284,20 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
             document.getElementById("resumo-confirmacao-pedido").innerHTML = `
                 <div><p class="text-xs text-white/60 font-semibold uppercase mb-2">Itens</p>${itensHtml}</div>
-                ${beneficioBrinde ? `<div class="bg-pink-500/10 border border-pink-400/30 rounded-lg px-3 py-2 text-xs text-pink-300"><i class="fas fa-gift mr-1"></i> Brinde de cortesia: <strong>${beneficioBrinde.nomeItem || ''}</strong> <span class="opacity-70">(${beneficioBrinde.origem})</span></div>` : ''}
+                ${beneficioBrinde ? `<div class="bg-pink-500/10 border border-pink-400/30 rounded-lg px-3 py-2 text-xs text-pink-300"><i class="ph ph-gift mr-1"></i> Brinde de cortesia: <strong>${beneficioBrinde.nomeItem || ''}</strong> <span class="opacity-70">(${beneficioBrinde.origem})</span></div>` : ''}
                 <div class="border-t border-white/15 pt-3 space-y-1 text-sm">
                     <div class="flex justify-between"><span>Subtotal</span><span>R$ ${sub.toFixed(2)}</span></div>
                     ${desconto > 0 ? `<div class="flex justify-between text-green-400"><span>Desconto ${beneficioDesconto ? `<span class="text-[10px] opacity-70">(${beneficioDesconto.origem})</span>` : ''}</span><span>-R$ ${desconto.toFixed(2)}</span></div>` : ''}
-                    ${tipo && tipo.value === 'entrega' ? `<div class="flex justify-between"><span><i class="fas fa-truck-fast"></i> Entrega</span><span>${beneficioFrete ? `<span class="text-emerald-400 font-semibold">Grátis <span class="text-[10px] opacity-70">(${beneficioFrete.origem})</span></span>` : `R$ ${frete.toFixed(2)}`}</span></div>` : ''}
+                    ${tipo && tipo.value === 'entrega' ? `<div class="flex justify-between"><span><i class="nxi-lu-truck"></i> Entrega</span><span>${beneficioFrete ? `<span class="text-emerald-400 font-semibold">Grátis <span class="text-[10px] opacity-70">(${beneficioFrete.origem})</span></span>` : `R$ ${frete.toFixed(2)}`}</span></div>` : ''}
                     ${acrescimo > 0 ? `<div class="flex justify-between text-yellow-400"><span>Taxa maquininha</span><span>R$ ${acrescimo.toFixed(2)}</span></div>` : ''}
                     <div class="flex justify-between text-lg font-black pt-2 border-t border-white/15"><span>TOTAL</span><span class="text-blue-500">R$ ${totalFinal.toFixed(2)}</span></div>
                 </div>
                 <div class="border-t border-white/15 pt-3 space-y-1.5 text-sm">
-                    <p><i class="fas ${tipo && tipo.value === 'mesa' ? 'fa-utensils' : 'fa-map-marker-alt'} text-blue-400 mr-1"></i> ${tipo && tipo.value === 'mesa' ? nomeMesa(mesaAtual) : (tipo && tipo.value === 'retirada' ? 'Retirada na loja' : `${enderecoCompleto}, ${cidade}`)}</p>
-                    <p><i class="fas fa-credit-card text-blue-400 mr-1"></i> ${tipo && tipo.value === 'mesa' ? 'Pagamento no caixa (ao final)' : metodo}</p>
-                    ${trocoValor ? `<p><i class="fas fa-coins text-yellow-400 mr-1"></i> Troco para: R$ ${trocoValor}</p>` : ''}
-                    <p><i class="far fa-clock text-blue-400 mr-1"></i> ${estimativa}</p>
-                    ${observacoes ? `<p class="bg-black/10 rounded-lg p-2 mt-1"><i class="fas fa-sticky-note text-blue-400 mr-1"></i> ${observacoes}</p>` : ''}
+                    <p><i class="ph ${tipo && tipo.value === 'mesa' ? 'ph-fork-knife' : 'ph-map-pin'} text-blue-400 mr-1"></i> ${tipo && tipo.value === 'mesa' ? nomeMesa(mesaAtual) : (tipo && tipo.value === 'retirada' ? 'Retirada na loja' : `${enderecoCompleto}, ${cidade}`)}</p>
+                    <p><i class="ph ph-credit-card text-blue-400 mr-1"></i> ${tipo && tipo.value === 'mesa' ? 'Pagamento no caixa (ao final)' : metodo}</p>
+                    ${trocoValor ? `<p><i class="nxi-ri-coins-line text-yellow-400 mr-1"></i> Troco para: R$ ${trocoValor}</p>` : ''}
+                    <p><i class="ph ph-clock text-blue-400 mr-1"></i> ${estimativa}</p>
+                    ${observacoes ? `<p class="bg-black/10 rounded-lg p-2 mt-1"><i class="ph ph-note text-blue-400 mr-1"></i> ${observacoes}</p>` : ''}
                 </div>
             `;
             document.getElementById("modal-confirmar-pedido").style.display = "flex";
@@ -3454,10 +3454,10 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 btnVoltarMesas.classList.toggle("hidden", modoGarcomAtivo !== true && modoMesaVolante !== true);
                 if(modoMesaVolante) {
                     btnVoltarMesas.classList.remove("hidden");
-                    btnVoltarMesas.innerHTML = `<i class="fas fa-camera mr-1"></i> Próxima mesa`;
+                    btnVoltarMesas.innerHTML = `<i class="ph ph-camera mr-1"></i> Próxima mesa`;
                     btnVoltarMesas.onclick = function() { fecharModalPedidoEnviado(); resetarParaProximaMesaVolante(); };
                 } else {
-                    btnVoltarMesas.innerHTML = `<i class="fas fa-th-large mr-1"></i> Voltar às mesas`;
+                    btnVoltarMesas.innerHTML = `<i class="ph ph-squares-four mr-1"></i> Voltar às mesas`;
                     btnVoltarMesas.onclick = function() { fecharModalPedidoEnviado(); voltarParaPainelGarcom(); };
                 }
             } else {
@@ -3501,7 +3501,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 btnConfirmar.classList.add("hidden");
                 wrap.classList.remove("hidden");
                 const containerBrick = document.getElementById("cardPaymentBrick_container");
-                if(containerBrick) containerBrick.innerHTML = `<p class="text-white/60 text-sm text-center py-6"><i class="fas fa-circle-notch fa-spin mr-2"></i> Carregando formulário de pagamento...</p>`;
+                if(containerBrick) containerBrick.innerHTML = `<p class="text-white/60 text-sm text-center py-6"><i class="ph ph-spinner-gap czk-ic-spin mr-2"></i> Carregando formulário de pagamento...</p>`;
                 await czkCarregarMercadoPago();
             }
             if(!mp) {
@@ -3626,13 +3626,13 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // aviso destacado (para a cozinha não preparar como se fosse entrega); senão, mostra o endereço.
         function czkLinhaEnderecoPedido(p) {
             if(p.tipoEntrega === 'retirada') {
-                return `<p class="text-sm font-bold text-orange-400"><i class="fas fa-store"></i> RETIRADA NO LOCAL — não sai para entrega</p>`;
+                return `<p class="text-sm font-bold text-orange-400"><i class="nxi-lu-store"></i> RETIRADA NO LOCAL — não sai para entrega</p>`;
             }
-            return `<p class="text-sm text-white/60"><i class="fas fa-map-marker-alt text-blue-400"></i> ${p.endereco}, ${p.cidade || ""}</p>`;
+            return `<p class="text-sm text-white/60"><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco}, ${p.cidade || ""}</p>`;
         }
         // Badge curto para exibir ao lado do número do pedido quando é retirada.
         function czkBadgeRetiradaPedido(p) {
-            return p.tipoEntrega === 'retirada' ? ` <span class="bg-orange-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full align-middle"><i class="fas fa-store"></i> RETIRADA</span>` : '';
+            return p.tipoEntrega === 'retirada' ? ` <span class="bg-orange-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full align-middle"><i class="nxi-lu-store"></i> RETIRADA</span>` : '';
         }
         // ===== OPÇÕES AVANÇADAS DE PEDIDOS =====
         function abrirMenuOpcoes(pedidoId, event) {
@@ -3741,14 +3741,14 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const contadorNovos = document.getElementById("contador-pedidos-novos");
             if(contadorNovos) contadorNovos.innerText = novos.length;
             if(containerNovos) {
-                containerNovos.innerHTML = novos.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido novo.</p>" : novos.map(p => `<div class="bg-black/40 p-4 rounded-xl border ${p.cancelamentoPendente ? 'border-red-600 ring-1 ring-red-600/60' : (p.tipoEntrega === 'retirada' ? 'border-orange-500/70' : 'border-yellow-600/60')}" style="position: relative;"><div style="position: absolute; top: 12px; right: 12px; background: #e5e7eb; color: #1f2937; border: none; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold;" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>${p.cancelamentoPendente ? '<p class="czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="fas fa-exclamation-triangle"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>' : ''}<div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-yellow-400 mb-1">${formatarNumeroPedido(p)}${czkBadgeRetiradaPedido(p)}</p><p class="text-white font-bold"><i class="fas fa-user"></i> ${p.clienteNome}</p>${czkLinhaEnderecoPedido(p)}<p class="text-sm text-white/60"><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="fas fa-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}<p class="text-xs text-yellow-400 font-bold mt-1">Status: ${p.status}</p></div></div><div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista mt-1">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div><div style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 4px; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;"><button onclick="aceitarPedidoAdmin(${p.id})" class="bg-yellow-400 hover:bg-yellow-300 text-[#16233d] px-4 py-1.5 rounded-lg text-sm font-bold"><i class="fas fa-check"></i> Aceitar Pedido</button><div class="czk-caixa-valor-pedido" style="background: #dc2626; border: 2px solid #b91c1c; border-radius: 6px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;"><span style="color: white; font-weight: 800; font-size: 15px;">R$ ${p.total.toFixed(2)}</span><button onclick="imprimirPedido(${p.id})" style="background: #1e3a8a; border: none; color: white; padding: 4px 8px; border-radius: 4px; cursor: pointer; display: flex; align-items: center;"><i class="fas fa-print"></i></button></div></div></div>`).join('');
+                containerNovos.innerHTML = novos.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido novo.</p>" : novos.map(p => `<div class="bg-black/40 p-4 rounded-xl border ${p.cancelamentoPendente ? 'border-red-600 ring-1 ring-red-600/60' : (p.tipoEntrega === 'retirada' ? 'border-orange-500/70' : 'border-yellow-600/60')}" style="position: relative;"><div style="position: absolute; top: 12px; right: 12px; background: #e5e7eb; color: #1f2937; border: none; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold;" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>${p.cancelamentoPendente ? '<p class="czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="ph ph-warning"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>' : ''}<div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-yellow-400 mb-1">${formatarNumeroPedido(p)}${czkBadgeRetiradaPedido(p)}</p><p class="text-white font-bold"><i class="ph ph-user"></i> ${p.clienteNome}</p>${czkLinhaEnderecoPedido(p)}<p class="text-sm text-white/60"><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}<p class="text-xs text-yellow-400 font-bold mt-1">Status: ${p.status}</p></div></div><div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista mt-1">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div><div style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 4px; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;"><button onclick="aceitarPedidoAdmin(${p.id})" class="bg-yellow-400 hover:bg-yellow-300 text-[#16233d] px-4 py-1.5 rounded-lg text-sm font-bold"><i class="ph ph-check"></i> Aceitar Pedido</button><div class="czk-caixa-valor-pedido" style="background: #dc2626; border: 2px solid #b91c1c; border-radius: 6px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;"><span style="color: white; font-weight: 800; font-size: 15px;">R$ ${p.total.toFixed(2)}</span><button onclick="imprimirPedido(${p.id})" style="background: #1e3a8a; border: none; color: white; padding: 4px 8px; border-radius: 4px; cursor: pointer; display: flex; align-items: center;"><i class="ph ph-printer"></i></button></div></div></div>`).join('');
             }
 
             const container = document.getElementById("lista-pedidos-ativos");
             const contadorAndamento = document.getElementById("contador-pedidos-andamento");
             if(contadorAndamento) contadorAndamento.innerText = andamento.length;
             if(container) {
-                container.innerHTML = andamento.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido em andamento.</p>" : andamento.map(p => `<div class="bg-black/40 p-4 rounded-xl border ${p.cancelamentoPendente ? 'border-red-600 ring-1 ring-red-600/60' : (p.status === 'Cliente não encontrado' ? 'border-red-500 ring-1 ring-red-500/60' : (p.tipoEntrega === 'retirada' ? 'border-orange-500/70' : 'border-blue-800/50'))}" style="position: relative;"><div style="position: absolute; top: 12px; right: 12px; background: #e5e7eb; color: #1f2937; border: none; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold;" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>${p.cancelamentoPendente ? '<p class="czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="fas fa-exclamation-triangle"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>' : ''}${p.status === 'Cliente não encontrado' ? `<p class="czk-banner-nao-encontrado czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="fas fa-user-slash"></i> O entregador não encontrou o cliente — pedido voltou pra loja. Reatribua um entregador ou entre em contato.</p>` : ''}<div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-blue-400 mb-1">${formatarNumeroPedido(p)}${czkBadgeRetiradaPedido(p)}</p><p class="text-white font-bold"><i class="fas fa-user"></i> ${p.clienteNome}</p>${czkLinhaEnderecoPedido(p)}<p class="text-sm text-white/60"><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="fas fa-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}<p class="text-xs ${p.status === 'Cliente não encontrado' ? 'text-red-400' : 'text-blue-300'} font-bold mt-1">Status: ${p.status}</p></div></div><div style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 4px; padding-top: 6px; display: flex; justify-content: flex-end;"><div class="czk-caixa-valor-pedido" style="background: #dc2626; border: 2px solid #b91c1c; border-radius: 6px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;"><span style="color: white; font-weight: 800; font-size: 15px;">R$ ${p.total.toFixed(2)}</span><button onclick="imprimirPedido(${p.id})" style="background: #1e3a8a; border: none; color: white; padding: 4px 8px; border-radius: 4px; cursor: pointer; display: flex; align-items: center;"><i class="fas fa-print"></i></button></div></div><div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-white/10">${p.tipoEntrega === 'retirada' ? `<p class="text-xs text-orange-300"><i class="fas fa-store"></i> Pedido de retirada — não precisa atribuir entregador.</p>` : (p.tipoEntrega === 'mesa' ? `<select id=\"garcom-direto-${p.id}\" class=\"rounded-lg p-2 text-sm text-white border-blue-800 bg-[#16233d]\"><option value=\"\">Selecione o garçom...</option>${garcons.map(g => `<option value=\"${g.login}\">${g.nome || g.login}</option>`).join('')}</select><button onclick=\"atribuirAoGarcomAdmin(${p.id})\" class=\"bg-purple-600 hover:bg-purple-500 text-white px-4 py-1.5 rounded-lg text-sm font-bold\"><i class=\"fas fa-concierge-bell\"></i> Atribuir</button>` : `<select id="entregador-direto-${p.id}" class="rounded-lg p-2 text-sm text-white border-blue-800 bg-[#16233d]"><option value="">Selecione o entregador...</option>${entregadores.map(e => `<option value="${e.login}">${e.login}</option>`).join('')}</select><button onclick="entregarParaEntregadorAdmin(${p.id})" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded-lg text-sm font-bold"><i class="fas fa-motorcycle"></i> Entregar para</button>`)}<button onclick="finalizarPedidoAdmin(${p.id})" class="bg-white hover:bg-gray-200 text-[#16233d] border border-blue-300 px-4 py-1.5 rounded-lg text-sm font-bold"><i class="fas fa-check-double"></i> Finalizar Pedido</button></div>${p.tipoEntrega === 'mesa' ? `<div class="mt-3 pt-3 border-t border-white/10"><button onclick="toggleItensAndamento(${p.id})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fas fa-concierge-bell"></i> ${andamentoItensExpandidos[p.id] ? 'Esconder itens' : 'Servir itens'}</button>${andamentoItensExpandidos[p.id] ? `<div class="mt-2">${gerarStatusItensPedidosMesaHTML([p])}</div>` : ''}</div>` : ''}<div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista mt-1">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div></div>`).join('');
+                container.innerHTML = andamento.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido em andamento.</p>" : andamento.map(p => `<div class="bg-black/40 p-4 rounded-xl border ${p.cancelamentoPendente ? 'border-red-600 ring-1 ring-red-600/60' : (p.status === 'Cliente não encontrado' ? 'border-red-500 ring-1 ring-red-500/60' : (p.tipoEntrega === 'retirada' ? 'border-orange-500/70' : 'border-blue-800/50'))}" style="position: relative;"><div style="position: absolute; top: 12px; right: 12px; background: #e5e7eb; color: #1f2937; border: none; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold;" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>${p.cancelamentoPendente ? '<p class="czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="ph ph-warning"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>' : ''}${p.status === 'Cliente não encontrado' ? `<p class="czk-banner-nao-encontrado czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="nxi-lu-user-x"></i> O entregador não encontrou o cliente — pedido voltou pra loja. Reatribua um entregador ou entre em contato.</p>` : ''}<div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-blue-400 mb-1">${formatarNumeroPedido(p)}${czkBadgeRetiradaPedido(p)}</p><p class="text-white font-bold"><i class="ph ph-user"></i> ${p.clienteNome}</p>${czkLinhaEnderecoPedido(p)}<p class="text-sm text-white/60"><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}<p class="text-xs ${p.status === 'Cliente não encontrado' ? 'text-red-400' : 'text-blue-300'} font-bold mt-1">Status: ${p.status}</p></div></div><div style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 4px; padding-top: 6px; display: flex; justify-content: flex-end;"><div class="czk-caixa-valor-pedido" style="background: #dc2626; border: 2px solid #b91c1c; border-radius: 6px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;"><span style="color: white; font-weight: 800; font-size: 15px;">R$ ${p.total.toFixed(2)}</span><button onclick="imprimirPedido(${p.id})" style="background: #1e3a8a; border: none; color: white; padding: 4px 8px; border-radius: 4px; cursor: pointer; display: flex; align-items: center;"><i class="ph ph-printer"></i></button></div></div><div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-white/10">${p.tipoEntrega === 'retirada' ? `<p class="text-xs text-orange-300"><i class="nxi-lu-store"></i> Pedido de retirada — não precisa atribuir entregador.</p>` : (p.tipoEntrega === 'mesa' ? `<select id=\"garcom-direto-${p.id}\" class=\"rounded-lg p-2 text-sm text-white border-blue-800 bg-[#16233d]\"><option value=\"\">Selecione o garçom...</option>${garcons.map(g => `<option value=\"${g.login}\">${g.nome || g.login}</option>`).join('')}</select><button onclick=\"atribuirAoGarcomAdmin(${p.id})\" class=\"bg-purple-600 hover:bg-purple-500 text-white px-4 py-1.5 rounded-lg text-sm font-bold\"><i class=\"nxi-lu-concierge-bell\"></i> Atribuir</button>` : `<select id="entregador-direto-${p.id}" class="rounded-lg p-2 text-sm text-white border-blue-800 bg-[#16233d]"><option value="">Selecione o entregador...</option>${entregadores.map(e => `<option value="${e.login}">${e.login}</option>`).join('')}</select><button onclick="entregarParaEntregadorAdmin(${p.id})" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded-lg text-sm font-bold"><i class="ph ph-moped"></i> Entregar para</button>`)}<button onclick="finalizarPedidoAdmin(${p.id})" class="bg-white hover:bg-gray-200 text-[#16233d] border border-blue-300 px-4 py-1.5 rounded-lg text-sm font-bold"><i class="ph ph-checks"></i> Finalizar Pedido</button></div>${p.tipoEntrega === 'mesa' ? `<div class="mt-3 pt-3 border-t border-white/10"><button onclick="toggleItensAndamento(${p.id})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="nxi-lu-concierge-bell"></i> ${andamentoItensExpandidos[p.id] ? 'Esconder itens' : 'Servir itens'}</button>${andamentoItensExpandidos[p.id] ? `<div class="mt-2">${gerarStatusItensPedidosMesaHTML([p])}</div>` : ''}</div>` : ''}<div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista mt-1">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div></div>`).join('');
             }
         }
         function aceitarPedidoAdmin(pedidoId) { atualizarStatusPedido(pedidoId, "Em produção"); }
@@ -3883,7 +3883,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 czkNotificarPush('admin', null, 'Retirada concluída ✅', `O pedido de ${pedido.clienteNome} foi retirado na loja.`, { pedidoId: pedido.id });
             }
         }
-        function exibirPopupNovoPedido(pedidoId) { if(document.querySelector(".popup-pedido")) return; czkTocarSom('pedido'); const pedidoRef = historicoPedidos.find(p => p.id == pedidoId); const popup = document.createElement("div"); popup.className = "popup-pedido"; popup.innerHTML = `<div class="popup-pedido-content"><i class="fas fa-bell text-blue-500 text-4xl mb-3"></i><h3 class="text-xl font-bold text-white mb-2">Novo Pedido ${formatarNumeroPedido(pedidoRef)}!</h3><p class="text-white/70 mb-4">Um cliente acabou de realizar um pedido.</p><button class="btn-popup-verde" id="btn-popup-aceitar-${pedidoId}">Pedido recebido, em produção...</button><button class="btn-popup-laranja" id="btn-popup-aguardar-${pedidoId}">Aguardar</button></div>`; document.body.appendChild(popup); document.getElementById(`btn-popup-aceitar-${pedidoId}`).addEventListener("click", () => { atualizarStatusPedido(pedidoId, "Em produção"); popup.remove(); }); document.getElementById(`btn-popup-aguardar-${pedidoId}`).addEventListener("click", () => { popup.remove(); }); }
+        function exibirPopupNovoPedido(pedidoId) { if(document.querySelector(".popup-pedido")) return; czkTocarSom('pedido'); const pedidoRef = historicoPedidos.find(p => p.id == pedidoId); const popup = document.createElement("div"); popup.className = "popup-pedido"; popup.innerHTML = `<div class="popup-pedido-content"><i class="ph ph-bell text-blue-500 text-4xl mb-3"></i><h3 class="text-xl font-bold text-white mb-2">Novo Pedido ${formatarNumeroPedido(pedidoRef)}!</h3><p class="text-white/70 mb-4">Um cliente acabou de realizar um pedido.</p><button class="btn-popup-verde" id="btn-popup-aceitar-${pedidoId}">Pedido recebido, em produção...</button><button class="btn-popup-laranja" id="btn-popup-aguardar-${pedidoId}">Aguardar</button></div>`; document.body.appendChild(popup); document.getElementById(`btn-popup-aceitar-${pedidoId}`).addEventListener("click", () => { atualizarStatusPedido(pedidoId, "Em produção"); popup.remove(); }); document.getElementById(`btn-popup-aguardar-${pedidoId}`).addEventListener("click", () => { popup.remove(); }); }
 
         // =========================================================================
         //  CANCELAMENTO DE PEDIDO PELO CLIENTE
@@ -4110,7 +4110,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const pedido = historicoPedidos.find(p => p.id == pedidoId);
             const popup = document.createElement("div");
             popup.className = "popup-pedido popup-cancelamento";
-            popup.innerHTML = `<div class="popup-pedido-content"><i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-3"></i><h3 class="text-xl font-bold text-white mb-2">Cancelamento solicitado!</h3><p class="text-white/70 mb-1">${pedido ? pedido.clienteNome : 'Cliente'} quer cancelar o ${pedido ? formatarNumeroPedido(pedido) : 'pedido'}.</p><p class="text-white/50 text-xs mb-4">Você tem 5 minutos para entrar em contato pelo chat de suporte.</p><div class="flex gap-2"><button class="btn-popup-verde flex-1" onclick="pausarCancelamentoPedido(${pedidoId}); abrirChatSuporte(${pedidoId}); this.closest('.popup-pedido').remove();">Responder agora</button><button class="flex-1 bg-white/10 hover:bg-white/20 text-white rounded-xl py-2.5 text-sm font-semibold" onclick="this.closest('.popup-pedido').remove();">Fechar</button></div></div>`;
+            popup.innerHTML = `<div class="popup-pedido-content"><i class="ph ph-warning text-red-500 text-4xl mb-3"></i><h3 class="text-xl font-bold text-white mb-2">Cancelamento solicitado!</h3><p class="text-white/70 mb-1">${pedido ? pedido.clienteNome : 'Cliente'} quer cancelar o ${pedido ? formatarNumeroPedido(pedido) : 'pedido'}.</p><p class="text-white/50 text-xs mb-4">Você tem 5 minutos para entrar em contato pelo chat de suporte.</p><div class="flex gap-2"><button class="btn-popup-verde flex-1" onclick="pausarCancelamentoPedido(${pedidoId}); abrirChatSuporte(${pedidoId}); this.closest('.popup-pedido').remove();">Responder agora</button><button class="flex-1 bg-white/10 hover:bg-white/20 text-white rounded-xl py-2.5 text-sm font-semibold" onclick="this.closest('.popup-pedido').remove();">Fechar</button></div></div>`;
             document.body.appendChild(popup);
         }
 
@@ -4147,16 +4147,16 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                                 <p class="text-xs text-white/50 mt-1">Solicitado às ${formatarDataHora(p.cancelamentoSolicitadoEm)}</p>
                             </div>
                             ${p.cancelamentoPausado
-                                ? `<p class="text-xs text-blue-300 font-bold"><i class="fas fa-pause-circle"></i> Contagem pausada (em atendimento)</p>`
+                                ? `<p class="text-xs text-blue-300 font-bold"><i class="ph ph-pause-circle"></i> Contagem pausada (em atendimento)</p>`
                                 : `<p class="text-xs text-white/70">Cancela em: <span id="contador-cancelamento-admin-${p.id}" class="font-bold text-white">5:00</span></p>`}
                         </div>
                         <div class="flex gap-2 mt-3 flex-wrap">
                             ${p.cancelamentoPausado
-                                ? `<button onclick="retomarCancelamentoPedido(${p.id})" class="bg-yellow-700 hover:bg-yellow-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-play"></i> Retomar contagem</button>
-                                   <button onclick="abrirChatSuporte(${p.id})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-comment-dots"></i> Ver chat</button>`
-                                : `<button onclick="pausarCancelamentoPedido(${p.id}); abrirChatSuporte(${p.id})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-comment-dots"></i> Responder no chat</button>`}
-                            <button onclick="manterPedidoAdmin(${p.id})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-check"></i> Manter pedido</button>
-                            <button onclick="cancelarPedidoAgora(${p.id})" class="bg-red-700 hover:bg-red-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-ban"></i> Cancelar agora</button>
+                                ? `<button onclick="retomarCancelamentoPedido(${p.id})" class="bg-yellow-700 hover:bg-yellow-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-play"></i> Retomar contagem</button>
+                                   <button onclick="abrirChatSuporte(${p.id})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-chat-circle-dots"></i> Ver chat</button>`
+                                : `<button onclick="pausarCancelamentoPedido(${p.id}); abrirChatSuporte(${p.id})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-chat-circle-dots"></i> Responder no chat</button>`}
+                            <button onclick="manterPedidoAdmin(${p.id})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-check"></i> Manter pedido</button>
+                            <button onclick="cancelarPedidoAgora(${p.id})" class="bg-red-700 hover:bg-red-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-prohibit"></i> Cancelar agora</button>
                         </div>
                     </div>
                 `).join('');
@@ -4172,12 +4172,12 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                         </div>
                         <p class="text-xs text-white/60 mt-1">${p.data} às ${p.hora} · Total R$ ${p.total.toFixed(2)}</p>
                         <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 mt-2 text-xs text-white/70">
-                            <p><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp || '—'}</p>
-                            <p><i class="fas fa-credit-card"></i> Pagamento: ${p.metodo || '—'}</p>
-                            <p class="sm:col-span-2"><i class="fas fa-map-marker-alt text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
+                            <p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp || '—'}</p>
+                            <p><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo || '—'}</p>
+                            <p class="sm:col-span-2"><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
                         </div>
                         <div class="mt-2 text-xs text-white/70"><strong>Itens:</strong> ${(p.itens || []).join(' · ')}</div>
-                        <button onclick="abrirChatSuporte(${p.id})" class="mt-3 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-comment-dots"></i> Ver conversa</button>
+                        <button onclick="abrirChatSuporte(${p.id})" class="mt-3 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-chat-circle-dots"></i> Ver conversa</button>
                     </div>
                 `).join('');
             renderSuporteGeralAdmin();
@@ -4235,10 +4235,10 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             container.innerHTML = itens.map(({chave, meta, nomeCliente, ultima, naoLidas}) => {
                 return `<div class="bg-black/40 p-4 rounded-xl border ${naoLidas > 0 ? 'border-blue-500' : 'border-blue-800/50'} ${chave === chatSuportePedidoAtual ? 'suporte-item-ativo' : ''} cursor-pointer hover:border-blue-500" onclick="abrirChatSuporte('${chave}')">
                     <div class="flex justify-between items-start gap-2">
-                        <p class="text-sm font-bold text-blue-400"><i class="fas fa-user"></i> ${nomeCliente}</p>
-                        ${naoLidas > 0 ? `<span class="bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${naoLidas}</span>` : `<span class="text-white/30 text-[10px]"><i class="fas fa-check-double"></i> lida</span>`}
+                        <p class="text-sm font-bold text-blue-400"><i class="ph ph-user"></i> ${nomeCliente}</p>
+                        ${naoLidas > 0 ? `<span class="bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${naoLidas}</span>` : `<span class="text-white/30 text-[10px]"><i class="ph ph-checks"></i> lida</span>`}
                     </div>
-                    <p class="text-xs text-yellow-400 font-semibold mt-0.5"><i class="fas fa-tag"></i> Motivo: ${meta ? meta.motivo : '—'}</p>
+                    <p class="text-xs text-yellow-400 font-semibold mt-0.5"><i class="ph ph-tag"></i> Motivo: ${meta ? meta.motivo : '—'}</p>
                     <p class="text-xs text-white/60 mt-1">${ultima ? (ultima.de === 'loja' ? 'Loja: ' : 'Cliente: ') + (ultima.texto ? String(ultima.texto).substring(0, 60) : (ultima.imagem ? '📷 Foto' : '')) : ''}</p>
                 </div>`;
             }).join('');
@@ -4276,14 +4276,14 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                             <p class="text-xs text-white/50">Finalizado em: ${p.dataHoraPedidoPronto ? formatarDataHora(p.dataHoraPedidoPronto) : '—'}</p>
                         </div>
                         <p class="text-xs text-white/60 mt-1">${p.data} às ${p.hora} · Total R$ ${p.total.toFixed(2)}</p>
-                        <p class="text-xs text-yellow-300 mt-1"><i class="fas fa-truck"></i> Status da entrega: ${p.status}${p.entregador ? ` · Entregador: ${p.entregador}` : ''}</p>
+                        <p class="text-xs text-yellow-300 mt-1"><i class="ph ph-truck"></i> Status da entrega: ${p.status}${p.entregador ? ` · Entregador: ${p.entregador}` : ''}</p>
                         <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 mt-2 text-xs text-white/70">
-                            <p><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp || '—'}</p>
-                            <p><i class="fas fa-credit-card"></i> Pagamento: ${p.metodo || '—'}</p>
-                            <p class="sm:col-span-2"><i class="fas fa-map-marker-alt text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
+                            <p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp || '—'}</p>
+                            <p><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo || '—'}</p>
+                            <p class="sm:col-span-2"><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
                         </div>
                         <div class="mt-2 text-xs text-white/70"><strong>Itens:</strong> ${(p.itens || []).join(' · ')}</div>
-                        <button onclick="imprimirPedido(${p.id})" class="mt-3 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-print"></i> Imprimir</button>
+                        <button onclick="imprimirPedido(${p.id})" class="mt-3 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-printer"></i> Imprimir</button>
                     </div>
                 `).join('');
         }
@@ -4315,18 +4315,18 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 : pendentes.map(p => `
                     <div class="bg-black/40 border border-orange-500/50 rounded-xl p-4">
                         <div class="flex justify-between items-start flex-wrap gap-2">
-                            <p class="text-sm font-bold text-orange-400"><i class="fas fa-shopping-bag"></i> ${formatarNumeroPedido(p)} · ${p.clienteNome}</p>
+                            <p class="text-sm font-bold text-orange-400"><i class="ph ph-shopping-bag"></i> ${formatarNumeroPedido(p)} · ${p.clienteNome}</p>
                             <p class="text-xs text-white/50">Pronto desde: ${p.dataHoraPedidoPronto ? formatarDataHora(p.dataHoraPedidoPronto) : '—'}</p>
                         </div>
                         <p class="text-xs text-white/60 mt-1">${p.data} às ${p.hora} · Total R$ ${p.total.toFixed(2)}</p>
                         <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 mt-2 text-xs text-white/70">
-                            <p><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp || '—'}</p>
-                            <p><i class="fas fa-credit-card"></i> Pagamento: ${p.metodo || '—'}</p>
+                            <p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp || '—'}</p>
+                            <p><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo || '—'}</p>
                         </div>
                         <div class="mt-2 text-xs text-white/70"><strong>Itens:</strong> ${(p.itens || []).join(' · ')}</div>
                         <div class="flex gap-2 mt-3">
-                            <button onclick="marcarPedidoRetiradoAdmin(${p.id})" class="bg-orange-500 hover:bg-orange-400 text-[#16233d] text-xs font-bold px-3 py-2 rounded-lg"><i class="fas fa-check-circle"></i> Cliente retirou</button>
-                            <button onclick="imprimirPedido(${p.id})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="fas fa-print"></i> Imprimir</button>
+                            <button onclick="marcarPedidoRetiradoAdmin(${p.id})" class="bg-orange-500 hover:bg-orange-400 text-[#16233d] text-xs font-bold px-3 py-2 rounded-lg"><i class="ph ph-check-circle"></i> Cliente retirou</button>
+                            <button onclick="imprimirPedido(${p.id})" class="bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-printer"></i> Imprimir</button>
                         </div>
                     </div>
                 `).join('');
@@ -4383,17 +4383,17 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                     return `
                     <div class="bg-black/40 border ${itensPendentes > 0 ? 'border-emerald-400 ring-1 ring-emerald-400/50' : 'border-amber-500/50'} rounded-xl p-4">
                         <div class="flex justify-between items-start flex-wrap gap-2">
-                            <p class="text-sm font-bold text-amber-400"><i class="fas fa-utensils"></i> ${nomeMesa(c.mesa)}</p>
+                            <p class="text-sm font-bold text-amber-400"><i class="ph ph-fork-knife"></i> ${nomeMesa(c.mesa)}</p>
                             <p class="text-xs text-white/50">Aberta às ${c.abertaEm || ''}</p>
                         </div>
                         <p class="text-xs text-white/60 mt-1">${c.pedidosIds.length} pedido(s) · ${prontos} pronto(s)</p>
                         <div class="mt-2 text-xs text-white/70"><strong>Itens:</strong> ${itensTexto || '—'}</div>
-                        ${itensPendentes > 0 ? `<p class="text-[11px] text-emerald-300 font-bold mt-1"><i class="fas fa-bell"></i> ${itensPendentes} item(ns) pronto(s) pra servir</p>` : ''}
+                        ${itensPendentes > 0 ? `<p class="text-[11px] text-emerald-300 font-bold mt-1"><i class="ph ph-bell"></i> ${itensPendentes} item(ns) pronto(s) pra servir</p>` : ''}
                         <div class="flex justify-between items-center mt-3">
                             <p class="font-bold text-emerald-400 text-lg">R$ ${c.total.toFixed(2)}</p>
                             <div class="flex items-center gap-2">
-                                <button onclick="toggleItensBalcao(${c.id})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fas fa-concierge-bell"></i> ${expandido ? 'Esconder itens' : 'Servir itens'}</button>
-                                <button onclick="fecharComandaAdmin(${c.id})" class="bg-amber-500 hover:bg-amber-400 text-[#16233d] text-xs font-bold px-3 py-2 rounded-lg"><i class="fas fa-cash-register"></i> Fechar Comanda</button>
+                                <button onclick="toggleItensBalcao(${c.id})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="nxi-lu-concierge-bell"></i> ${expandido ? 'Esconder itens' : 'Servir itens'}</button>
+                                <button onclick="fecharComandaAdmin(${c.id})" class="bg-amber-500 hover:bg-amber-400 text-[#16233d] text-xs font-bold px-3 py-2 rounded-lg"><i class="ph ph-storefront"></i> Fechar Comanda</button>
                             </div>
                         </div>
                         ${expandido ? `
@@ -4863,7 +4863,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 </div>`;
             }).join('');
         }
-        function renderHistorico() { let pedidosFiltrados = historicoPedidos; if(filtroDataUnica) { const [ano,mes,dia] = filtroDataUnica.split('-'); const dataStr = `${dia}/${mes}/${ano}`; pedidosFiltrados = pedidosFiltrados.filter(p => p.data === dataStr); } if(buscaHistoricoTexto) { const termo = buscaHistoricoTexto.trim().toLowerCase(); pedidosFiltrados = pedidosFiltrados.filter(p => { const numero = (formatarNumeroPedido(p) || "").toLowerCase(); const nome = (p.clienteNome || p.cliente || "").toLowerCase(); const whatsapp = (p.whatsapp || "").toLowerCase(); const endereco = `${p.endereco || ""} ${p.cidade || ""}`.toLowerCase(); const itens = (p.itens || []).join(" ").toLowerCase(); return numero.includes(termo) || nome.includes(termo) || whatsapp.includes(termo) || endereco.includes(termo) || itens.includes(termo); }); } const container = document.getElementById("historico-pedidos"); if(!container) return; if(pedidosFiltrados.length === 0) { container.innerHTML = "<p class='text-center text-white/50'>Nenhum pedido encontrado.</p>"; return; } container.innerHTML = pedidosFiltrados.map(p => `<div class="bg-black/40 p-4 rounded-xl border border-blue-800/50"><div class="flex justify-between flex-wrap gap-2 border-b border-white/15 pb-2 mb-2"><p class="text-white font-bold"><span class="text-blue-400">${formatarNumeroPedido(p)}</span> · <i class="fas fa-user"></i> ${p.clienteNome || p.cliente}</p><p class="text-sm text-white/60"><i class="far fa-calendar-alt"></i> ${p.data} às ${p.hora}</p></div><div class="grid md:grid-cols-2 gap-3 text-sm"><div><p><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp}</p><p><i class="fas fa-map-marker-alt text-blue-400"></i> ${p.endereco}, ${p.cidade || ""}</p><p><i class="fas fa-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}</div><div><p class="font-semibold">Itens:</p><ul class="text-xs text-white/70 list-disc list-inside czk-itens-pedido-lista">${p.itens.map(i=>`<li>${i}</li>`).join('')}</ul><p class="font-bold text-blue-400 mt-2">Total: R$ ${p.total.toFixed(2)}</p><p class="text-xs ${(p.status === 'Entrega finalizada' || p.status === 'Cliente retirou') ? 'text-blue-400' : 'text-green-400'} mt-1">Status: ${p.status || "Em preparo"}</p><button onclick="enviarNotificacaoEntrega('${p.whatsapp}', '${p.clienteNome || p.cliente}')" class="btn-entrega text-white px-3 py-1 rounded-lg text-xs mt-2"><i class="fas fa-motorcycle"></i> Saindo para entrega</button> <button onclick="imprimirPedido(${p.id})" class="bg-blue-700 hover:bg-blue-600 px-3 py-1 rounded-lg text-xs mt-2"><i class="fas fa-print"></i> Imprimir</button></div></div></div>`).join(''); }
+        function renderHistorico() { let pedidosFiltrados = historicoPedidos; if(filtroDataUnica) { const [ano,mes,dia] = filtroDataUnica.split('-'); const dataStr = `${dia}/${mes}/${ano}`; pedidosFiltrados = pedidosFiltrados.filter(p => p.data === dataStr); } if(buscaHistoricoTexto) { const termo = buscaHistoricoTexto.trim().toLowerCase(); pedidosFiltrados = pedidosFiltrados.filter(p => { const numero = (formatarNumeroPedido(p) || "").toLowerCase(); const nome = (p.clienteNome || p.cliente || "").toLowerCase(); const whatsapp = (p.whatsapp || "").toLowerCase(); const endereco = `${p.endereco || ""} ${p.cidade || ""}`.toLowerCase(); const itens = (p.itens || []).join(" ").toLowerCase(); return numero.includes(termo) || nome.includes(termo) || whatsapp.includes(termo) || endereco.includes(termo) || itens.includes(termo); }); } const container = document.getElementById("historico-pedidos"); if(!container) return; if(pedidosFiltrados.length === 0) { container.innerHTML = "<p class='text-center text-white/50'>Nenhum pedido encontrado.</p>"; return; } container.innerHTML = pedidosFiltrados.map(p => `<div class="bg-black/40 p-4 rounded-xl border border-blue-800/50"><div class="flex justify-between flex-wrap gap-2 border-b border-white/15 pb-2 mb-2"><p class="text-white font-bold"><span class="text-blue-400">${formatarNumeroPedido(p)}</span> · <i class="ph ph-user"></i> ${p.clienteNome || p.cliente}</p><p class="text-sm text-white/60"><i class="ph ph-calendar-blank"></i> ${p.data} às ${p.hora}</p></div><div class="grid md:grid-cols-2 gap-3 text-sm"><div><p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco}, ${p.cidade || ""}</p><p><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}</div><div><p class="font-semibold">Itens:</p><ul class="text-xs text-white/70 list-disc list-inside czk-itens-pedido-lista">${p.itens.map(i=>`<li>${i}</li>`).join('')}</ul><p class="font-bold text-blue-400 mt-2">Total: R$ ${p.total.toFixed(2)}</p><p class="text-xs ${(p.status === 'Entrega finalizada' || p.status === 'Cliente retirou') ? 'text-blue-400' : 'text-green-400'} mt-1">Status: ${p.status || "Em preparo"}</p><button onclick="enviarNotificacaoEntrega('${p.whatsapp}', '${p.clienteNome || p.cliente}')" class="btn-entrega text-white px-3 py-1 rounded-lg text-xs mt-2"><i class="ph ph-moped"></i> Saindo para entrega</button> <button onclick="imprimirPedido(${p.id})" class="bg-blue-700 hover:bg-blue-600 px-3 py-1 rounded-lg text-xs mt-2"><i class="ph ph-printer"></i> Imprimir</button></div></div></div>`).join(''); }
         function enviarNotificacaoEntrega(whats, nome) { let numero = whats.replace(/\D/g,''); if(!numero.startsWith('55')) numero='55'+numero; const msg = `🍣 *${configEmpresa.nome}* 🍣\n\nOlá *${nome}*, seu pedido já saiu para entrega! 🛵\n⏱️ *Estimativa de chegada:* 15 a 30 minutos.\n\nAgradecemos pela preferência! ❤️`; const link = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`; const aba = window.open(link, '_blank'); if(!aba) window.location.href = link; }
         function filtrarPorDataUnica() { const data = document.getElementById("filtro-data-unica").value; if(!data) return czkAlert("Selecione uma data."); filtroDataUnica = data; renderHistorico(); }
         function limparFiltroDataUnica() { filtroDataUnica = null; document.getElementById("filtro-data-unica").value = ""; renderHistorico(); }
@@ -4887,16 +4887,16 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const titulo = window.ultimoRelatorioTitulo || "Relatório";
             const chkTaxas = document.getElementById("relatorio-mostrar-taxas");
             const mostrarTaxas = chkTaxas ? chkTaxas.checked : false;
-            document.getElementById("relatorio-financas-titulo").innerHTML = `<i class="fas fa-chart-column text-blue-500"></i> ${titulo}`;
+            document.getElementById("relatorio-financas-titulo").innerHTML = `<i class="ph ph-chart-bar text-blue-500"></i> ${titulo}`;
             const qtd = pedidos.length, total = pedidos.reduce((acc,p)=>acc+p.total,0), media = qtd?total/qtd:0;
             const totalTaxaEntrega = pedidos.reduce((acc,p)=>acc+(p.freteValor||0),0);
             const totalSemEntrega = total - totalTaxaEntrega;
             const listaPedidosHtml = pedidos.length ? pedidos.map(p => {
-                const linhaTaxa = mostrarTaxas ? `<p class="text-[11px] text-yellow-400 mt-1"><i class="fas fa-truck-fast"></i> Taxa de entrega: R$ ${(p.freteValor||0).toFixed(2)}</p>` : '';
+                const linhaTaxa = mostrarTaxas ? `<p class="text-[11px] text-yellow-400 mt-1"><i class="nxi-lu-truck"></i> Taxa de entrega: R$ ${(p.freteValor||0).toFixed(2)}</p>` : '';
                 return `<div class="bg-[#16243c] rounded-xl p-3 border border-blue-800/40 text-sm"><div class="flex justify-between flex-wrap gap-1"><span class="font-bold text-blue-300">${formatarNumeroPedido(p)} · ${p.clienteNome || p.cliente || ''}</span><span class="text-white/70 text-xs">${p.data} às ${p.hora || ''}</span></div><p class="text-white/80 text-xs mt-1">${(p.itens||[]).join(', ')}</p><p class="font-bold text-emerald-400 mt-1">R$ ${p.total.toFixed(2)}</p>${linhaTaxa}</div>`;
             }).join('') : `<p class="text-center text-[#16233d]/50 py-6">Nenhum pedido encontrado nesse período.</p>`;
-            const cardsTaxaHtml = mostrarTaxas ? `<div class="bg-[#16243c] rounded-xl p-4 border border-yellow-700/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="fas fa-truck-fast"></i> Total de taxa de entrega</p><p class="text-2xl font-bold text-yellow-400">R$ ${totalTaxaEntrega.toFixed(2)}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-emerald-700/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="fas fa-wallet"></i> Faturamento sem entrega</p><p class="text-2xl font-bold text-emerald-400">R$ ${totalSemEntrega.toFixed(2)}</p></div>` : '';
-            document.getElementById("relatorio-financas-conteudo").innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-2"><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="fas fa-chart-line"></i> Total de pedidos</p><p class="text-2xl font-bold text-white">${qtd}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="fas fa-dollar-sign"></i> Valor total</p><p class="text-2xl font-bold text-emerald-400">R$ ${total.toFixed(2)}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="fas fa-calculator"></i> Ticket médio</p><p class="text-2xl font-bold text-white">R$ ${media.toFixed(2)}</p></div>${cardsTaxaHtml}</div><div class="space-y-2">${listaPedidosHtml}</div>`;
+            const cardsTaxaHtml = mostrarTaxas ? `<div class="bg-[#16243c] rounded-xl p-4 border border-yellow-700/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="nxi-lu-truck"></i> Total de taxa de entrega</p><p class="text-2xl font-bold text-yellow-400">R$ ${totalTaxaEntrega.toFixed(2)}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-emerald-700/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="nxi-lu-wallet"></i> Faturamento sem entrega</p><p class="text-2xl font-bold text-emerald-400">R$ ${totalSemEntrega.toFixed(2)}</p></div>` : '';
+            document.getElementById("relatorio-financas-conteudo").innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-2"><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="ph ph-chart-line"></i> Total de pedidos</p><p class="text-2xl font-bold text-white">${qtd}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="ph ph-currency-dollar"></i> Valor total</p><p class="text-2xl font-bold text-emerald-400">R$ ${total.toFixed(2)}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="ph ph-calculator"></i> Ticket médio</p><p class="text-2xl font-bold text-white">R$ ${media.toFixed(2)}</p></div>${cardsTaxaHtml}</div><div class="space-y-2">${listaPedidosHtml}</div>`;
         }
         function fecharModalRelatorioFinancas() { const modal = document.getElementById("modal-relatorio-financas"); modal.classList.add("hidden"); modal.classList.remove("flex"); const inputWhats = document.getElementById("relatorio-whatsapp-destino"); if (inputWhats) inputWhats.value = ''; }
         function enviarReciboRelatorioAtual() { enviarReciboRelatorio(window.ultimoRelatorioPedidos || [], window.ultimoRelatorioTitulo || "Relatório"); }
@@ -4934,7 +4934,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 container.innerHTML = "<p class='text-center text-white/50 py-4'>Nenhum pedido disponível.</p>"; 
                 return; 
             } 
-            container.innerHTML = disponiveis.map(p => `<div class="bg-black/40 p-4 rounded-xl border border-yellow-600/50"><div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-yellow-400 mb-1">${formatarNumeroPedido(p)}</p><p class="text-white font-bold"><i class="fas fa-user"></i> ${p.clienteNome}</p><p class="text-sm text-white/60"><i class="fas fa-map-marker-alt text-yellow-400"></i> ${p.endereco}, ${p.cidade}</p><p class="text-sm text-white/60"><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="fas fa-credit-card"></i> ${p.metodo}</p>${czkExtrasPedidoHTML(p)}<p class="text-xs text-yellow-400 font-bold mt-1">Status: ${p.status}</p></div><div><p class="font-bold text-blue-400">R$ ${p.total.toFixed(2)}</p><button onclick="aceitarEntregaEntregador(${p.id})" class="btn-entrega text-white px-4 py-1.5 rounded-lg text-sm mt-2"><i class="fas fa-check-circle"></i> Aceitar entrega</button></div></div><div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div></div>`).join(''); 
+            container.innerHTML = disponiveis.map(p => `<div class="bg-black/40 p-4 rounded-xl border border-yellow-600/50"><div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-yellow-400 mb-1">${formatarNumeroPedido(p)}</p><p class="text-white font-bold"><i class="ph ph-user"></i> ${p.clienteNome}</p><p class="text-sm text-white/60"><i class="ph ph-map-pin text-yellow-400"></i> ${p.endereco}, ${p.cidade}</p><p class="text-sm text-white/60"><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="ph ph-credit-card"></i> ${p.metodo}</p>${czkExtrasPedidoHTML(p)}<p class="text-xs text-yellow-400 font-bold mt-1">Status: ${p.status}</p></div><div><p class="font-bold text-blue-400">R$ ${p.total.toFixed(2)}</p><button onclick="aceitarEntregaEntregador(${p.id})" class="btn-entrega text-white px-4 py-1.5 rounded-lg text-sm mt-2"><i class="ph ph-check-circle"></i> Aceitar entrega</button></div></div><div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div></div>`).join(''); 
         }
 
         function aceitarEntregaEntregador(pedidoId) { 
@@ -4996,7 +4996,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
             let html = `
                 <div class="entregador-stats rounded-xl p-4 border border-yellow-600/30 mb-5">
-                    ${inicioTurno ? `<p class="text-xs text-white/50 text-center mb-3"><i class="far fa-clock"></i> Turno atual: desde ${formatarDataHora(inicioTurno)}${fimTurno ? ` · última entrega às ${formatarDataHora(fimTurno).split(' ')[1]}` : ' · em andamento'}</p>` : ''}
+                    ${inicioTurno ? `<p class="text-xs text-white/50 text-center mb-3"><i class="ph ph-clock"></i> Turno atual: desde ${formatarDataHora(inicioTurno)}${fimTurno ? ` · última entrega às ${formatarDataHora(fimTurno).split(' ')[1]}` : ' · em andamento'}</p>` : ''}
                     <div class="grid grid-cols-3 gap-4 text-center">
                         <div><p class="text-2xl font-bold text-green-400">${totalCorridas}</p><p class="text-xs text-white/50">Corridas finalizadas</p></div>
                         <div><p class="text-2xl font-bold text-blue-400">R$ ${totalTaxas.toFixed(2)}</p><p class="text-xs text-white/50">Valor em taxas</p></div>
@@ -5007,7 +5007,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
             html += `
                 <div class="bg-black/30 rounded-xl p-4 border border-blue-600/20">
-                    <h4 class="text-white font-semibold mb-1"><i class="fas fa-chart-column text-blue-400"></i> Taxas por corrida (turno atual)</h4>
+                    <h4 class="text-white font-semibold mb-1"><i class="ph ph-chart-bar text-blue-400"></i> Taxas por corrida (turno atual)</h4>
                     <p class="text-xs text-white/50 mb-3">Cada barra é uma corrida finalizada nesse turno, na ordem em que foi entregue</p>
                     <canvas id="grafico-taxas-dia" height="180"></canvas>
                 </div>
@@ -5158,7 +5158,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             modal.className = 'fixed inset-0 z-50 bg-[#13223a]/98 flex items-center justify-center p-4 backdrop-blur-md';
             modal.innerHTML = `
                 <div class="glass-card-solid rounded-2xl p-5 border border-purple-600/50 max-w-md w-full">
-                    <h4 class="text-white font-bold mb-3"><i class="fas fa-route text-purple-400"></i> Confirmar endereços da rota (${paradas.length})</h4>
+                    <h4 class="text-white font-bold mb-3"><i class="ph ph-path text-purple-400"></i> Confirmar endereços da rota (${paradas.length})</h4>
                     <div class="mb-3 max-h-72 overflow-y-auto">${listaHTML}</div>
                     <p class="text-xs text-white/50 mb-4">Confira se são exatamente os pedidos que estão na tela antes de abrir o Google Maps. Se algum endereço aqui já estiver errado, o problema é no cadastro do pedido, não na rota.</p>
                     <div class="flex gap-2">
@@ -5494,7 +5494,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const online = loc && (agora - (loc.atualizadoEm || 0)) < 5*60*1000;
                 const selecionado = entregadorSelecionadoChatAdmin === e.login;
                 return `<button onclick="abrirChatAdminComEntregador('${e.login}')" class="text-left flex items-center gap-2 px-4 py-2.5 rounded-full ${selecionado ? 'bg-blue-700 border border-blue-400 shadow-lg' : 'bg-black/25 hover:bg-black/40 border border-white/10'}">
-                    <span class="text-sm font-semibold text-white flex items-center gap-2"><i class="fas fa-circle text-[8px] ${online ? 'text-green-400' : 'text-white/30'}"></i> ${e.login}</span>
+                    <span class="text-sm font-semibold text-white flex items-center gap-2"><i class="ph-fill ph-circle text-[8px] ${online ? 'text-green-400' : 'text-white/30'}"></i> ${e.login}</span>
                     ${naoLidas > 0 ? `<span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">${naoLidas}</span>` : ''}
                 </button>`;
             }).join('');
@@ -5884,8 +5884,8 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             }
 
             statusEl.innerHTML = temTrilhaReal
-                ? `<i class="fas fa-circle text-green-500 text-[8px]"></i> Rota REAL (GPS) de ${login} em ${dataStr} · ${trilhaReal.length} pontos registrados · ${pedidosRota.length} entrega(s) numeradas no caminho.`
-                : `<i class="fas fa-circle text-blue-400 text-[8px]"></i> ${pedidosRota.length} entrega(s) de ${login} em ${dataStr} · sem trilha de GPS gravada nesse dia — mostrando linha aproximada entre os endereços.`;
+                ? `<i class="ph-fill ph-circle text-green-500 text-[8px]"></i> Rota REAL (GPS) de ${login} em ${dataStr} · ${trilhaReal.length} pontos registrados · ${pedidosRota.length} entrega(s) numeradas no caminho.`
+                : `<i class="ph-fill ph-circle text-blue-400 text-[8px]"></i> ${pedidosRota.length} entrega(s) de ${login} em ${dataStr} · sem trilha de GPS gravada nesse dia — mostrando linha aproximada entre os endereços.`;
 
             if(!pedidosRota.length) { listaEl.innerHTML = `<p class="text-center text-white/50 text-sm py-3">Trilha de GPS encontrada, mas nenhum pedido desse entregador nesse dia.</p>`; return; }
 
@@ -5895,8 +5895,8 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                         <p class="font-bold text-blue-300">${i+1}. ${formatarNumeroPedido(p)} · ${p.clienteNome || p.cliente || ''}</p>
                         <p class="text-xs text-white/50">${p.status === "Entrega finalizada" ? `Entregue às ${p.dataHoraFinalizado ? formatarDataHora(p.dataHoraFinalizado).split(' ')[1] : (p.hora || '')}` : 'A caminho / não finalizado'}</p>
                     </div>
-                    <p class="text-xs text-white/70 mt-1"><i class="fas fa-map-marker-alt text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
-                    <p class="text-xs text-white/70"><i class="fas fa-sushi-roll"></i> ${(p.itens || []).join(' · ')}</p>
+                    <p class="text-xs text-white/70 mt-1"><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
+                    <p class="text-xs text-white/70"><i class="nxi-ri-restaurant-line"></i> ${(p.itens || []).join(' · ')}</p>
                     <p class="text-xs text-emerald-400 font-bold mt-1">R$ ${(p.total || 0).toFixed(2)}</p>
                 </div>
             `).join('');
@@ -5923,14 +5923,14 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const liberadaRota = czkRecursoLiberado('rota-otimizada');
                 html += `
                     <div class="bg-purple-900/30 p-4 rounded-xl border border-purple-600/50 mb-4 ${liberadaRota ? '' : 'czk-bloqueado-plano'}" ${liberadaRota ? '' : 'title="Não disponível no seu plano atual — fale com o suporte para fazer upgrade."'}>
-                        <h4 class="text-white font-semibold mb-2"><i class="fas fa-route text-purple-400"></i> Rota otimizada (${minhas.length} entregas) ${liberadaRota ? '' : '<i class="fas fa-lock czk-cadeado-plano"></i>'}</h4>
+                        <h4 class="text-white font-semibold mb-2"><i class="ph ph-path text-purple-400"></i> Rota otimizada (${minhas.length} entregas) ${liberadaRota ? '' : '<i class="ph ph-lock czk-cadeado-plano"></i>'}</h4>
                         <p class="text-xs text-white/60 mb-3">Abre o app de navegação já com todas as entregas na melhor ordem, saindo de onde você estiver agora</p>
                         ${liberadaRota
                             ? `<button onclick='iniciarRotaOtimizadaMotoboy(${JSON.stringify(paradas)})' class="btn-rota-otimizada text-white px-5 py-3 rounded-lg text-sm flex items-center justify-center gap-2 w-full">
-                                <i class="fas fa-route"></i> Iniciar rota otimizada
+                                <i class="ph ph-path"></i> Iniciar rota otimizada
                                </button>`
                             : `<button onclick='czkAlertUpgradePlano()' class="btn-rota-otimizada text-white px-5 py-3 rounded-lg text-sm flex items-center justify-center gap-2 w-full">
-                                <i class="fas fa-route"></i> Iniciar rota otimizada
+                                <i class="ph ph-path"></i> Iniciar rota otimizada
                                </button>`
                         }
                     </div>
@@ -5943,31 +5943,31 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                     <div class="flex justify-between items-start flex-wrap gap-2">
                         <div>
                             <p class="text-xs font-bold text-yellow-400 mb-1">${formatarNumeroPedido(p)}</p>
-                            <p class="text-white font-bold"><i class="fas fa-user"></i> ${p.clienteNome}</p>
-                            <p class="text-sm text-white/60"><i class="fas fa-map-marker-alt text-blue-400"></i> ${p.endereco}, ${p.cidade}</p>
-                            <p class="text-sm text-white/60"><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp}</p>
-                            <p class="text-sm text-white/60"><i class="fas fa-credit-card"></i> ${p.metodo}</p>
+                            <p class="text-white font-bold"><i class="ph ph-user"></i> ${p.clienteNome}</p>
+                            <p class="text-sm text-white/60"><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco}, ${p.cidade}</p>
+                            <p class="text-sm text-white/60"><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p>
+                            <p class="text-sm text-white/60"><i class="ph ph-credit-card"></i> ${p.metodo}</p>
                             ${czkExtrasPedidoHTML(p)}
                             <p class="text-xs text-green-400 font-bold mt-1">Status: ${p.status}</p>
-                            <div class="text-xs text-white/60"><i class="far fa-clock"></i> Aceito em: ${formatarDataHora(p.dataHoraAceite)}</div>
+                            <div class="text-xs text-white/60"><i class="ph ph-clock"></i> Aceito em: ${formatarDataHora(p.dataHoraAceite)}</div>
                         </div>
                         <div class="text-right">
                             <p class="font-bold text-blue-400">R$ ${p.total.toFixed(2)}</p>
                             <p class="text-xs text-yellow-400">Você recebe: R$ ${czkTaxaRealEntregador(p).toFixed(2)}</p>
-                            <button onclick="finalizarEntregaEntregador(${p.id})" class="btn-finalizar-entrega text-white px-4 py-1.5 rounded-lg text-sm mt-2"><i class="fas fa-flag-checkered"></i> Entrega finalizada</button>
-                            <button onclick="marcarClienteNaoEncontrado(${p.id})" class="btn-cliente-nao-encontrado text-white px-4 py-1.5 rounded-lg text-sm mt-2"><i class="fas fa-user-slash"></i> Cliente não encontrado</button>
+                            <button onclick="finalizarEntregaEntregador(${p.id})" class="btn-finalizar-entrega text-white px-4 py-1.5 rounded-lg text-sm mt-2"><i class="ph ph-flag-checkered"></i> Entrega finalizada</button>
+                            <button onclick="marcarClienteNaoEncontrado(${p.id})" class="btn-cliente-nao-encontrado text-white px-4 py-1.5 rounded-lg text-sm mt-2"><i class="nxi-lu-user-x"></i> Cliente não encontrado</button>
                         </div>
                     </div>
                     <div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div>
                     <div class="mt-3 flex gap-2">
                         <button onclick='iniciarRotaMotoboy(${JSON.stringify(enderecoCompleto)}, ${JSON.stringify(p.clienteNome)})' class="btn-rota-individual text-white px-4 py-2 rounded-lg text-sm flex items-center gap-2 flex-1 justify-center" title="Abrir no app de navegação do celular">
-                            <i class="fas fa-diamond-turn-right"></i> Iniciar rota
+                            <i class="ph ph-arrow-bend-up-right"></i> Iniciar rota
                         </button>
                         <button onclick='abrirNoWaze(${JSON.stringify(enderecoCompleto)})' class="bg-[#33ccff] hover:brightness-95 text-black px-4 py-2 rounded-lg text-sm flex items-center justify-center gap-1" title="Abrir no Waze">
-                            <i class="fab fa-waze"></i>
+                            <i class="ph ph-navigation-arrow"></i>
                         </button>
                         <button onclick="enviarNotificacaoEntrega(${JSON.stringify(p.whatsapp)}, ${JSON.stringify(p.clienteNome)})" class="btn-whatsapp-czk px-4 py-2 rounded-lg text-sm flex items-center justify-center gap-1" title="Avisar cliente pelo WhatsApp (envio manual)">
-                            <i class="fab fa-whatsapp"></i>
+                            <i class="nxi-ri-whatsapp-line"></i>
                         </button>
                     </div>
                 </div>`;
@@ -6015,7 +6015,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         //  ADMIN: TAXAS, CIDADES, EMPRESA, LOGO, FUNDO
         // =========================================================================
         function carregarTaxas() { const salvas = czkGet("czk_taxas"); if(salvas && salvas.length) taxasEntrega = salvas; else { taxasEntrega = []; for(let cidade of ["Penha","Piçarras","Navegantes"]) if(bairrosPorCidade[cidade]) bairrosPorCidade[cidade].forEach(b => taxasEntrega.push({ regiao: `${cidade} - ${b}`, valor: 8 })); czkSave("czk_taxas", taxasEntrega); } renderTaxasAdmin(); sincronizarBairrosComTaxas(); }
-        function renderTaxasAdmin() { const container = document.getElementById("taxas-container"); if(!container) return; container.innerHTML = taxasEntrega.map((t,idx) => `<div class="flex gap-2"><input class="flex-1 bg-black/60 border border-blue-800 rounded p-2 text-white" value="${t.regiao}" onchange="taxasEntrega[${idx}].regiao=this.value"><input type="number" class="w-24 bg-black/60 border border-blue-800 rounded p-2 text-white" value="${t.valor}" step="0.5" onchange="taxasEntrega[${idx}].valor=parseFloat(this.value)"><button onclick="taxasEntrega.splice(${idx},1);renderTaxasAdmin()" class="text-blue-500 px-2"><i class="fas fa-trash-alt"></i></button></div>`).join(''); }
+        function renderTaxasAdmin() { const container = document.getElementById("taxas-container"); if(!container) return; container.innerHTML = taxasEntrega.map((t,idx) => `<div class="flex gap-2"><input class="flex-1 bg-black/60 border border-blue-800 rounded p-2 text-white" value="${t.regiao}" onchange="taxasEntrega[${idx}].regiao=this.value"><input type="number" class="w-24 bg-black/60 border border-blue-800 rounded p-2 text-white" value="${t.valor}" step="0.5" onchange="taxasEntrega[${idx}].valor=parseFloat(this.value)"><button onclick="taxasEntrega.splice(${idx},1);renderTaxasAdmin()" class="text-blue-500 px-2"><i class="ph ph-trash"></i></button></div>`).join(''); }
         function adicionarRegiaoTaxa() { taxasEntrega.push({ regiao: "Nova região - Bairro", valor: 8 }); renderTaxasAdmin(); }
         function salvarTaxasEntrega() { czkSave("czk_taxas", taxasEntrega); sincronizarBairrosComTaxas(); renderTaxasAdmin(); czkAlert("Taxas salvas!"); }
 
@@ -6060,7 +6060,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                         ${produtos.map(p => `<option value="${p.id}" data-nome="${(p.nome||'').replace(/"/g,'&quot;')}" data-preco="${p.preco}" ${c.itemBrinde && c.itemBrinde.id===p.id ? 'selected':''}>${p.nome} (R$ ${Number(p.preco).toFixed(2)})</option>`).join('')}
                     </select>`;
                 } else {
-                    campoValor = `<div class="flex items-center text-emerald-400 text-xs font-semibold px-2"><i class="fas fa-truck mr-1"></i> Zera a taxa de entrega</div>`;
+                    campoValor = `<div class="flex items-center text-emerald-400 text-xs font-semibold px-2"><i class="ph ph-truck mr-1"></i> Zera a taxa de entrega</div>`;
                 }
                 return `
                 <div class="bg-black/40 p-3 rounded-xl border border-blue-800/50 space-y-2">
@@ -6082,11 +6082,11 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                         <label class="flex items-center gap-2 text-white/80 text-sm"><input type="checkbox" class="w-4 h-4 accent-blue-500" ${c.ativo !== false ? 'checked' : ''} onchange="cupons[${idx}].ativo=this.checked"> Ativo</label>
                     </div>
                     <div class="flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-blue-800/30">
-                        <label class="flex items-center gap-2 text-white/80 text-xs"><input type="checkbox" class="w-4 h-4 accent-emerald-500" ${c.destaqueApp !== false ? 'checked' : ''} onchange="cupons[${idx}].destaqueApp=this.checked"> <i class="fas fa-bell mr-0.5"></i> Mostrar automaticamente no app (banner/aviso)</label>
+                        <label class="flex items-center gap-2 text-white/80 text-xs"><input type="checkbox" class="w-4 h-4 accent-emerald-500" ${c.destaqueApp !== false ? 'checked' : ''} onchange="cupons[${idx}].destaqueApp=this.checked"> <i class="ph ph-bell mr-0.5"></i> Mostrar automaticamente no app (banner/aviso)</label>
                         <div class="flex items-center gap-3">
-                            <button type="button" onclick="abrirModalEnviarCupom(${idx})" class="text-blue-300 hover:text-blue-200 text-xs font-semibold"><i class="fas fa-paper-plane mr-1"></i> Enviar p/ cliente</button>
-                            <button type="button" onclick="divulgarCupomWhatsapp(${idx})" class="text-green-400 hover:text-green-300 text-xs font-semibold"><i class="fab fa-whatsapp mr-1"></i> Divulgar no WhatsApp</button>
-                            <button onclick="cupons.splice(${idx},1); renderCuponsAdmin()" class="text-blue-400 text-sm"><i class="fas fa-trash-alt"></i> Remover</button>
+                            <button type="button" onclick="abrirModalEnviarCupom(${idx})" class="text-blue-300 hover:text-blue-200 text-xs font-semibold"><i class="ph ph-paper-plane-tilt mr-1"></i> Enviar p/ cliente</button>
+                            <button type="button" onclick="divulgarCupomWhatsapp(${idx})" class="text-green-400 hover:text-green-300 text-xs font-semibold"><i class="nxi-ri-whatsapp-line mr-1"></i> Divulgar no WhatsApp</button>
+                            <button onclick="cupons.splice(${idx},1); renderCuponsAdmin()" class="text-blue-400 text-sm"><i class="ph ph-trash"></i> Remover</button>
                         </div>
                     </div>
                 </div>`;
@@ -6161,7 +6161,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 (termoDigitos && (c.whats || '').replace(/\D/g, '').includes(termoDigitos))
             ).slice(0, 8);
             if (!encontrados.length) { resultado.innerHTML = "<p class='text-xs py-1' style='color:#16233d;opacity:0.55;'>Nenhum cliente encontrado.</p>"; return; }
-            resultado.innerHTML = encontrados.map(c => `<button type="button" onclick="selecionarClienteEnviarCupom('${(c.whats||'').replace(/'/g,"\\'")}')" class="w-full text-left border border-blue-700/30 rounded-lg px-3 py-2 text-sm mb-1" style="background:rgba(22,35,61,0.06);color:#16233d;"><i class="fas fa-user mr-1" style="opacity:0.5;"></i> ${c.nome} <span class="text-xs" style="opacity:0.5;">· ${c.whats || 'sem WhatsApp'}</span></button>`).join('');
+            resultado.innerHTML = encontrados.map(c => `<button type="button" onclick="selecionarClienteEnviarCupom('${(c.whats||'').replace(/'/g,"\\'")}')" class="w-full text-left border border-blue-700/30 rounded-lg px-3 py-2 text-sm mb-1" style="background:rgba(22,35,61,0.06);color:#16233d;"><i class="ph ph-user mr-1" style="opacity:0.5;"></i> ${c.nome} <span class="text-xs" style="opacity:0.5;">· ${c.whats || 'sem WhatsApp'}</span></button>`).join('');
         }
         function selecionarClienteEnviarCupom(whats) {
             const cliente = clientesCadastrados.find(c => c.whats === whats);
@@ -6169,7 +6169,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             _czkEnvioClienteSelecionado = cliente;
             document.getElementById('enviar-cupom-resultado-busca').innerHTML = '';
             document.getElementById('enviar-cupom-busca').value = '';
-            document.getElementById('enviar-cupom-cliente-selecionado').innerHTML = `<div class="flex items-center justify-between border border-blue-700/30 rounded-lg px-3 py-2 text-sm" style="background:rgba(22,35,61,0.06);color:#16233d;"><span><i class="fas fa-check-circle text-emerald-500 mr-1"></i> ${cliente.nome} <span class="text-xs" style="opacity:0.5;">· ${cliente.whats || 'sem WhatsApp'}</span></span><button type="button" onclick="_czkEnvioClienteSelecionado=null; document.getElementById('enviar-cupom-cliente-selecionado').innerHTML=''" class="text-xs hover:underline" style="color:#16233d;opacity:0.6;">trocar</button></div>`;
+            document.getElementById('enviar-cupom-cliente-selecionado').innerHTML = `<div class="flex items-center justify-between border border-blue-700/30 rounded-lg px-3 py-2 text-sm" style="background:rgba(22,35,61,0.06);color:#16233d;"><span><i class="ph ph-check-circle text-emerald-500 mr-1"></i> ${cliente.nome} <span class="text-xs" style="opacity:0.5;">· ${cliente.whats || 'sem WhatsApp'}</span></span><button type="button" onclick="_czkEnvioClienteSelecionado=null; document.getElementById('enviar-cupom-cliente-selecionado').innerHTML=''" class="text-xs hover:underline" style="color:#16233d;opacity:0.6;">trocar</button></div>`;
         }
         async function confirmarEnvioCupomGeral() {
             const c = cupons[_czkEnvioCupomIdx];
@@ -6196,7 +6196,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             // e deixa o modal aberto pra tentar de novo, em vez de mentir que deu certo.
             const btnEnviar = document.querySelector('#modal-enviar-cupom button[onclick="confirmarEnvioCupomGeral()"]');
             const btnTextoOriginal = btnEnviar ? btnEnviar.innerHTML : '';
-            if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Enviando...'; }
+            if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.innerHTML = '<i class="ph ph-spinner czk-ic-spin mr-1"></i> Enviando...'; }
 
             try {
                 if (destinatario === 'especifico') {
@@ -6384,26 +6384,26 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const qtdParticipantes = (s.numeros || []).length;
                 const produtoPremio = s.premioProdutoId ? produtos.find(p => p.id === s.premioProdutoId) : null;
                 const badgeProduto = produtoPremio
-                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1" style="background:#d1fae5;color:#065f46;"><i class="fas fa-utensils"></i> Prêmio: ${produtoPremio.nome} (vai pro carrinho grátis)</span>`
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1" style="background:#d1fae5;color:#065f46;"><i class="ph ph-fork-knife"></i> Prêmio: ${produtoPremio.nome} (vai pro carrinho grátis)</span>`
                     : '';
                 const badgePublico = s.publico === 'mes'
-                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1" style="background:#ede9fe;color:#5b21b6;"><i class="fas fa-calendar-check"></i> Só quem pediu este mês</span>`
-                    : `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1" style="background:#dbeafe;color:#1e40af;"><i class="fas fa-users"></i> Todos os clientes</span>`;
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1" style="background:#ede9fe;color:#5b21b6;"><i class="ph ph-calendar-check"></i> Só quem pediu este mês</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1" style="background:#dbeafe;color:#1e40af;"><i class="ph ph-users"></i> Todos os clientes</span>`;
                 if (s.sorteado) {
                     return `
                     <div class="bg-black/40 p-4 rounded-xl border border-yellow-600/50 space-y-2">
                         <div class="flex justify-between items-start flex-wrap gap-2">
                             <div>
                                 <p class="text-white font-bold">${s.nome} ${s.premio ? `<span class="text-white/50 font-normal text-xs">· ${s.premio}</span>` : ''} ${badgePublico} ${badgeProduto}</p>
-                                <p class="text-white/50 text-xs mt-1"><i class="fas fa-users mr-1"></i> ${qtdParticipantes} participante(s)</p>
+                                <p class="text-white/50 text-xs mt-1"><i class="ph ph-users mr-1"></i> ${qtdParticipantes} participante(s)</p>
                             </div>
-                            <button onclick="sorteios.splice(${idx},1); czkSave('czk_sorteios', sorteios); renderSorteiosAdmin()" class="text-blue-400 text-sm"><i class="fas fa-trash-alt"></i></button>
+                            <button onclick="sorteios.splice(${idx},1); czkSave('czk_sorteios', sorteios); renderSorteiosAdmin()" class="text-blue-400 text-sm"><i class="ph ph-trash"></i></button>
                         </div>
                         <div class="rounded-lg p-3 mt-2" style="background:#fef3c7;border:1px solid #f59e0b;">
-                            <p class="font-black text-lg" style="color:#92400e;"><i class="fas fa-trophy mr-1"></i> Número sorteado: #${s.numeroVencedor}</p>
-                            <p class="text-sm mt-1" style="color:#78350f;"><i class="fas fa-user mr-1"></i> Ganhador: ${s.clienteVencedorNome || 'Cliente'} ${s.clienteVencedorId ? `<span style="opacity:0.7;">· ${s.clienteVencedorId}</span>` : ''}</p>
+                            <p class="font-black text-lg" style="color:#92400e;"><i class="ph ph-trophy mr-1"></i> Número sorteado: #${s.numeroVencedor}</p>
+                            <p class="text-sm mt-1" style="color:#78350f;"><i class="ph ph-user mr-1"></i> Ganhador: ${s.clienteVencedorNome || 'Cliente'} ${s.clienteVencedorId ? `<span style="opacity:0.7;">· ${s.clienteVencedorId}</span>` : ''}</p>
                             <p class="text-[11px] mt-1" style="color:#92400e;opacity:0.8;">Sorteado em ${s.dataSorteio ? new Date(s.dataSorteio).toLocaleString('pt-BR') : ''}</p>
-                            ${produtoPremio ? `<p class="text-[11px] mt-1 font-semibold" style="color:#065f46;"><i class="fas fa-cart-plus mr-1"></i> ${s.premioResgatado ? 'Já adicionou o prêmio ao carrinho' : 'Ainda não adicionou o prêmio ao carrinho'}</p>` : ''}
+                            ${produtoPremio ? `<p class="text-[11px] mt-1 font-semibold" style="color:#065f46;"><i class="nxi-lu-shopping-cart-plus mr-1"></i> ${s.premioResgatado ? 'Já adicionou o prêmio ao carrinho' : 'Ainda não adicionou o prêmio ao carrinho'}</p>` : ''}
                         </div>
                     </div>`;
                 }
@@ -6412,14 +6412,14 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                     <div class="flex justify-between items-start flex-wrap gap-2">
                         <div>
                             <p class="text-white font-bold">${s.nome} ${s.premio ? `<span class="text-white/50 font-normal text-xs">· ${s.premio}</span>` : ''} ${badgePublico} ${badgeProduto}</p>
-                            <p class="text-white/50 text-xs mt-1"><i class="fas fa-users mr-1"></i> ${qtdParticipantes} participante(s) · números de 1 a ${qtdParticipantes}</p>
+                            <p class="text-white/50 text-xs mt-1"><i class="ph ph-users mr-1"></i> ${qtdParticipantes} participante(s) · números de 1 a ${qtdParticipantes}</p>
                         </div>
-                        <button onclick="sorteios.splice(${idx},1); czkSave('czk_sorteios', sorteios); renderSorteiosAdmin()" class="text-blue-400 text-sm"><i class="fas fa-trash-alt"></i></button>
+                        <button onclick="sorteios.splice(${idx},1); czkSave('czk_sorteios', sorteios); renderSorteiosAdmin()" class="text-blue-400 text-sm"><i class="ph ph-trash"></i></button>
                     </div>
                     <div class="flex items-center gap-3 flex-wrap">
                         <div id="sorteio-roleta-${idx}" class="rounded-lg px-4 py-2 font-mono font-bold text-lg min-w-[90px] text-center border border-blue-700/40" style="background:#16233d;color:#93c5fd;">#--</div>
-                        <button ${qtdParticipantes === 0 ? 'disabled' : ''} onclick="sortearAgora(${idx})" class="disabled:opacity-40 disabled:cursor-not-allowed px-5 py-2 rounded-full text-sm font-bold" style="background:linear-gradient(to right,#7e22ce,#1d4ed8);color:#fff;"><i class="fas fa-dice mr-1"></i> Sortear agora</button>
-                        <button ${qtdParticipantes === 0 ? 'disabled' : ''} onclick="abrirSorteioExpandido(${idx})" class="disabled:opacity-40 disabled:cursor-not-allowed px-5 py-2 rounded-full text-sm font-bold border border-purple-500/50 text-purple-300 hover:bg-purple-900/30"><i class="fas fa-expand mr-1"></i> Expandir</button>
+                        <button ${qtdParticipantes === 0 ? 'disabled' : ''} onclick="sortearAgora(${idx})" class="disabled:opacity-40 disabled:cursor-not-allowed px-5 py-2 rounded-full text-sm font-bold" style="background:linear-gradient(to right,#7e22ce,#1d4ed8);color:#fff;"><i class="nxi-lu-dices mr-1"></i> Sortear agora</button>
+                        <button ${qtdParticipantes === 0 ? 'disabled' : ''} onclick="abrirSorteioExpandido(${idx})" class="disabled:opacity-40 disabled:cursor-not-allowed px-5 py-2 rounded-full text-sm font-bold border border-purple-500/50 text-purple-300 hover:bg-purple-900/30"><i class="ph ph-arrows-out mr-1"></i> Expandir</button>
                     </div>
                 </div>`;
             }).join('');
@@ -6582,7 +6582,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 if (ativo) {
                     const meuNumero = ativo.numeros.find(n => n.clienteId === meuId).numero;
                     banner.classList.remove('hidden');
-                    banner.innerHTML = `<div class="czk-banner-neon czk-neon-roxo bg-gradient-to-r from-indigo-700/90 to-purple-700/90 flex items-center gap-2 text-white"><i class="fas fa-ticket czk-banner-neon-icon"></i><span class="flex-1">🎟️ Sorteio <strong>${ativo.nome}</strong>${ativo.premio ? ' — ' + ativo.premio : ''}: seu número da sorte é <strong>#${meuNumero}</strong>!</span></div>`;
+                    banner.innerHTML = `<div class="czk-banner-neon czk-neon-roxo bg-gradient-to-r from-indigo-700/90 to-purple-700/90 flex items-center gap-2 text-white"><i class="ph ph-ticket czk-banner-neon-icon"></i><span class="flex-1">🎟️ Sorteio <strong>${ativo.nome}</strong>${ativo.premio ? ' — ' + ativo.premio : ''}: seu número da sorte é <strong>#${meuNumero}</strong>!</span></div>`;
                 } else {
                     banner.classList.add('hidden');
                     banner.innerHTML = '';
@@ -6614,7 +6614,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const produto = produtos.find(p => p.id === pendente.premioProdutoId);
             const nomeProduto = produto ? produto.nome : pendente.premio;
             banner.classList.remove('hidden');
-            banner.innerHTML = `<div class="czk-banner-neon czk-neon-amarelo bg-gradient-to-r from-yellow-600/90 to-amber-600/90 flex items-center gap-2 text-white"><i class="fas fa-trophy czk-banner-neon-icon"></i><span class="flex-1">🏆 Você ganhou <strong>${nomeProduto}</strong> no sorteio — ainda não resgatou!</span><button onclick="mostrarCelebracaoSorteio(sorteios.find(s => s.id === ${pendente.id}))" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap">Resgatar</button></div>`;
+            banner.innerHTML = `<div class="czk-banner-neon czk-neon-amarelo bg-gradient-to-r from-yellow-600/90 to-amber-600/90 flex items-center gap-2 text-white"><i class="ph ph-trophy czk-banner-neon-icon"></i><span class="flex-1">🏆 Você ganhou <strong>${nomeProduto}</strong> no sorteio — ainda não resgatou!</span><button onclick="mostrarCelebracaoSorteio(sorteios.find(s => s.id === ${pendente.id}))" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap">Resgatar</button></div>`;
         }
 
         // Tela cheia de confetes + card comemorando o sorteio ganho. Se o prêmio for um
@@ -6636,10 +6636,10 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const btnAdd = document.getElementById('czk-sorteio-ganhou-btn-add');
                 if (sorteio.premioResgatado) {
                     btnAdd.disabled = true;
-                    btnAdd.innerHTML = '<i class="fas fa-check mr-1"></i> Já está no seu carrinho';
+                    btnAdd.innerHTML = '<i class="ph ph-check mr-1"></i> Já está no seu carrinho';
                 } else {
                     btnAdd.disabled = false;
-                    btnAdd.innerHTML = '<i class="fas fa-cart-plus mr-1"></i> Adicionar ao carrinho';
+                    btnAdd.innerHTML = '<i class="nxi-lu-shopping-cart-plus mr-1"></i> Adicionar ao carrinho';
                 }
             } else {
                 document.getElementById('czk-sorteio-ganhou-premio').innerText = sorteio.premio ? `Prêmio: ${sorteio.premio}` : '';
@@ -6687,7 +6687,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         }
 
         function carregarCidades() { const salvas = czkGet("czk_cidades"); if(salvas && salvas.length) cidadesDisponiveis = salvas; else { cidadesDisponiveis = ["Penha","Piçarras","Navegantes"]; czkSave("czk_cidades", cidadesDisponiveis); } atualizarSelectCidades(); renderizarCidadesAdmin(); }
-        function renderizarCidadesAdmin() { const container = document.getElementById("lista-cidades-admin"); if(!container) return; container.innerHTML = cidadesDisponiveis.map((c,idx) => `<div class="cidade-item flex gap-2 mb-2"><input type="text" value="${c}" id="cidade-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white"><button onclick="removerCidadeAdmin(${idx})" class="bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded-xl"><i class="fas fa-trash-alt"></i></button></div>`).join(''); }
+        function renderizarCidadesAdmin() { const container = document.getElementById("lista-cidades-admin"); if(!container) return; container.innerHTML = cidadesDisponiveis.map((c,idx) => `<div class="cidade-item flex gap-2 mb-2"><input type="text" value="${c}" id="cidade-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white"><button onclick="removerCidadeAdmin(${idx})" class="bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded-xl"><i class="ph ph-trash"></i></button></div>`).join(''); }
         function adicionarCidadeAdmin() { const nova = document.getElementById("nova-cidade").value.trim(); if(!nova || cidadesDisponiveis.includes(nova)) return czkAlert("Cidade inválida ou já existe."); cidadesDisponiveis.push(nova); if(bairrosPorCidade[nova]) bairrosPorCidade[nova].forEach(b => { if(!taxasEntrega.some(t=>t.regiao===`${nova} - ${b}`)) taxasEntrega.push({ regiao:`${nova} - ${b}`, valor:8 }); }); salvarTaxasEntrega(); renderizarCidadesAdmin(); atualizarSelectCidades(); document.getElementById("nova-cidade").value = ""; czkAlert(`Cidade ${nova} adicionada.`); }
         function removerCidadeAdmin(idx) { const cidade = cidadesDisponiveis[idx]; cidadesDisponiveis.splice(idx,1); taxasEntrega = taxasEntrega.filter(t => !t.regiao.startsWith(cidade+" - ")); salvarTaxasEntrega(); renderizarCidadesAdmin(); atualizarSelectCidades(); czkAlert(`Cidade ${cidade} removida.`); }
         function salvarCidades() { const inputs = document.querySelectorAll("#lista-cidades-admin input"); const novas = []; inputs.forEach(inp => { if(inp.value.trim()) novas.push(inp.value.trim()); }); if(novas.length===0) return czkAlert("Pelo menos uma cidade."); cidadesDisponiveis = novas; czkSave("czk_cidades", cidadesDisponiveis); atualizarSelectCidades(); czkAlert("Cidades salvas!"); sincronizarBairrosComTaxas(); }
@@ -6760,7 +6760,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             czkSave("czk_config", configEmpresa);
             aplicarConfig();
         }
-        function aplicarConfig() { const elOpcaoCartaoEntrega = document.getElementById("opcao-cartao-credito-entrega"); if(elOpcaoCartaoEntrega) elOpcaoCartaoEntrega.innerText = `💳 Cartão Crédito (acréscimo de R$ ${(configEmpresa.taxaMaquininha || 0).toFixed(2).replace('.', ',')})`; const elTaxaMaquininha = document.getElementById("empresa-taxa-maquininha"); if(elTaxaMaquininha) elTaxaMaquininha.value = (configEmpresa.taxaMaquininha != null ? configEmpresa.taxaMaquininha : 3).toFixed(2); const statusTexto = document.getElementById("status-funcionamento-texto"); if(statusTexto) { const aberta = configEmpresa.aberta !== false; const pausa = configEmpresa.pausa === true; statusTexto.innerText = !aberta ? "FECHADO" : (pausa ? "PAUSA" : "ABERTO"); statusTexto.classList.toggle("status-aberto", aberta && !pausa); statusTexto.classList.toggle("status-fechado", !aberta || pausa); } const btnConfirmarPedido = document.getElementById("btn-confirmar-pedido"); if(btnConfirmarPedido) { const aberta3 = configEmpresa.aberta !== false; const pausa3 = configEmpresa.pausa === true; const podeConfirmar = aberta3 && !pausa3; btnConfirmarPedido.disabled = !podeConfirmar; btnConfirmarPedido.style.opacity = podeConfirmar ? "1" : "0.5"; btnConfirmarPedido.style.cursor = podeConfirmar ? "pointer" : "not-allowed"; btnConfirmarPedido.innerHTML = !aberta3 ? `<i class="fas fa-lock"></i> LOJA FECHADA` : (pausa3 ? `<i class="fas fa-pause-circle"></i> PEDIDOS EM PAUSA` : `<i class="fas fa-check-circle"></i> CONFIRMAR PEDIDO`); } const chkAberta = document.getElementById("empresa-aberta"); if(chkAberta) chkAberta.checked = configEmpresa.aberta !== false; const chkPausa = document.getElementById("empresa-pausa"); if(chkPausa) chkPausa.checked = configEmpresa.pausa === true; const btnToggleLoja = document.getElementById("btn-toggle-loja"); const btnToggleLojaTexto = document.getElementById("btn-toggle-loja-texto"); if(btnToggleLoja && btnToggleLojaTexto) { const aberta2 = configEmpresa.aberta !== false; btnToggleLoja.classList.toggle("toggle-aberto", aberta2); btnToggleLoja.classList.toggle("toggle-fechado", !aberta2); btnToggleLojaTexto.innerText = aberta2 ? "ABERTO" : "FECHADO"; } const btnTogglePausa = document.getElementById("btn-toggle-pausa"); const btnTogglePausaTexto = document.getElementById("btn-toggle-pausa-texto"); if(btnTogglePausa && btnTogglePausaTexto) { const pausaAtiva = configEmpresa.pausa === true; btnTogglePausa.classList.toggle("toggle-pausa-ativa", pausaAtiva); btnTogglePausaTexto.innerText = "PAUSA"; } const badgeCardapio = document.getElementById("status-cardapio-badge"); const badgeCardapioTexto = document.getElementById("status-cardapio-badge-texto"); if(badgeCardapio && badgeCardapioTexto) { const aberta4 = configEmpresa.aberta !== false; const pausa4 = configEmpresa.pausa === true; badgeCardapio.classList.toggle("badge-cardapio-aberto", aberta4 && !pausa4); badgeCardapio.classList.toggle("badge-cardapio-fechado", !aberta4 || pausa4); badgeCardapioTexto.innerText = !aberta4 ? "FECHADO" : (pausa4 ? "PAUSA" : "ABERTO"); } document.getElementById("footer-endereco-text").innerHTML = `<i class="fas fa-map-marker-alt text-blue-400 mr-1"></i> ${configEmpresa.endereco}`; const elFooterLogo = document.getElementById("footer-logo-container"); const elFooterNome = document.getElementById("footer-nome-text"); if(elFooterLogo && elFooterNome) { if(logomarca && logomarca.imagemBase64 && logomarca.imagemBase64.trim() !== "" && logomarca.tipo !== 'video') { elFooterLogo.innerHTML = `<img src="${logomarca.imagemBase64}" alt="Logo" style="max-height:56px; width:auto; object-fit:contain; border-radius:8px;">`; elFooterNome.classList.add('hidden'); } else { elFooterLogo.innerHTML = ''; elFooterNome.classList.remove('hidden'); } } if(elFooterNome) elFooterNome.innerText = configEmpresa.nome || ''; const elFooterCnpj = document.getElementById("footer-cnpj-text"); if(elFooterCnpj) elFooterCnpj.innerText = configEmpresa.cnpj ? `CNPJ: ${configEmpresa.cnpj}` : ''; const elFooterContatoLink = document.getElementById("footer-contato-link"); if(elFooterContatoLink) { let numeroWhats = (configEmpresa.whatsapp || '').replace(/\D/g,''); if(numeroWhats && !numeroWhats.startsWith('55')) numeroWhats = '55'+numeroWhats; elFooterContatoLink.href = numeroWhats ? `https://wa.me/${numeroWhats}` : '#'; elFooterContatoLink.innerHTML = `<i class="fab fa-whatsapp text-green-500 mr-1"></i> ${configEmpresa.whatsapp || ''}`; } const elFooterInstagramP = document.getElementById("footer-instagram-p"); const elFooterInstagramLink = document.getElementById("footer-instagram-link"); const elFooterInstagramTexto = document.getElementById("footer-instagram-texto"); if(elFooterInstagramP && elFooterInstagramLink) { const instaBruto = (configEmpresa.instagram || '').trim(); if(instaBruto) { let usuario = instaBruto.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/$/, '').split('?')[0]; elFooterInstagramLink.href = `https://instagram.com/${usuario}`; if(elFooterInstagramTexto) elFooterInstagramTexto.innerText = `@${usuario}`; elFooterInstagramP.classList.remove('hidden'); } else { elFooterInstagramP.classList.add('hidden'); } } let iframe = document.getElementById("mapa-iframe"); if(iframe) { const lat = configEmpresa.lat || -26.984715; const lng = configEmpresa.lng || -48.627732; iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`; } document.getElementById("empresa-nome").value = configEmpresa.nome; document.getElementById("empresa-whats").value = configEmpresa.whatsapp; const elInstagramInput = document.getElementById("empresa-instagram"); if(elInstagramInput) elInstagramInput.value = configEmpresa.instagram || ""; document.getElementById("empresa-cnpj").value = configEmpresa.cnpj; document.getElementById("empresa-endereco").value = configEmpresa.endereco; document.getElementById("empresa-pix").value = configEmpresa.pix; const elTempoMin = document.getElementById("empresa-tempo-min"); if(elTempoMin) elTempoMin.value = configEmpresa.tempoEntregaMin ?? 30; const elTempoMax = document.getElementById("empresa-tempo-max"); if(elTempoMax) elTempoMax.value = configEmpresa.tempoEntregaMax ?? 50; const elTempoPreparo = document.getElementById("empresa-tempo-preparo"); if(elTempoPreparo) elTempoPreparo.value = configEmpresa.tempoPreparoCozinha ?? 20; const elAlertaAntecedencia = document.getElementById("empresa-alerta-antecedencia"); if(elAlertaAntecedencia) elAlertaAntecedencia.value = configEmpresa.alertaAntecedenciaMin ?? 10; renderTemposPreparoCategoria(); const elPinCozinha = document.getElementById("empresa-pin-cozinha"); if(elPinCozinha) elPinCozinha.value = configEmpresa.pinCozinha ?? "1234"; const elPinQuiosque = document.getElementById("empresa-pin-quiosque"); if(elPinQuiosque) elPinQuiosque.value = configEmpresa.pinQuiosque ?? "0000"; document.getElementById("logo-texto").value = logomarca.texto; document.getElementById("logo-estilo").value = logomarca.estilo; document.getElementById("subtitulo-texto").value = logomarca.subtitulo || ""; document.getElementById("logo-tamanho-range").value = logomarca.tamanho || 100; document.getElementById("logo-tamanho-label").innerText = (logomarca.tamanho || 100) + "%"; const elHeaderAlturaRange = document.getElementById("header-altura-range"); if(elHeaderAlturaRange) elHeaderAlturaRange.value = logomarca.alturaHeaderPct || 100; const elHeaderAlturaLabel = document.getElementById("header-altura-label"); if(elHeaderAlturaLabel) elHeaderAlturaLabel.innerText = (logomarca.alturaHeaderPct || 100) + "%"; if(logomarca.imagemBase64) {
+        function aplicarConfig() { const elOpcaoCartaoEntrega = document.getElementById("opcao-cartao-credito-entrega"); if(elOpcaoCartaoEntrega) elOpcaoCartaoEntrega.innerText = `💳 Cartão Crédito (acréscimo de R$ ${(configEmpresa.taxaMaquininha || 0).toFixed(2).replace('.', ',')})`; const elTaxaMaquininha = document.getElementById("empresa-taxa-maquininha"); if(elTaxaMaquininha) elTaxaMaquininha.value = (configEmpresa.taxaMaquininha != null ? configEmpresa.taxaMaquininha : 3).toFixed(2); const statusTexto = document.getElementById("status-funcionamento-texto"); if(statusTexto) { const aberta = configEmpresa.aberta !== false; const pausa = configEmpresa.pausa === true; statusTexto.innerText = !aberta ? "FECHADO" : (pausa ? "PAUSA" : "ABERTO"); statusTexto.classList.toggle("status-aberto", aberta && !pausa); statusTexto.classList.toggle("status-fechado", !aberta || pausa); } const btnConfirmarPedido = document.getElementById("btn-confirmar-pedido"); if(btnConfirmarPedido) { const aberta3 = configEmpresa.aberta !== false; const pausa3 = configEmpresa.pausa === true; const podeConfirmar = aberta3 && !pausa3; btnConfirmarPedido.disabled = !podeConfirmar; btnConfirmarPedido.style.opacity = podeConfirmar ? "1" : "0.5"; btnConfirmarPedido.style.cursor = podeConfirmar ? "pointer" : "not-allowed"; btnConfirmarPedido.innerHTML = !aberta3 ? `<i class="ph ph-lock"></i> LOJA FECHADA` : (pausa3 ? `<i class="ph ph-pause-circle"></i> PEDIDOS EM PAUSA` : `<i class="ph ph-check-circle"></i> CONFIRMAR PEDIDO`); } const chkAberta = document.getElementById("empresa-aberta"); if(chkAberta) chkAberta.checked = configEmpresa.aberta !== false; const chkPausa = document.getElementById("empresa-pausa"); if(chkPausa) chkPausa.checked = configEmpresa.pausa === true; const btnToggleLoja = document.getElementById("btn-toggle-loja"); const btnToggleLojaTexto = document.getElementById("btn-toggle-loja-texto"); if(btnToggleLoja && btnToggleLojaTexto) { const aberta2 = configEmpresa.aberta !== false; btnToggleLoja.classList.toggle("toggle-aberto", aberta2); btnToggleLoja.classList.toggle("toggle-fechado", !aberta2); btnToggleLojaTexto.innerText = aberta2 ? "ABERTO" : "FECHADO"; } const btnTogglePausa = document.getElementById("btn-toggle-pausa"); const btnTogglePausaTexto = document.getElementById("btn-toggle-pausa-texto"); if(btnTogglePausa && btnTogglePausaTexto) { const pausaAtiva = configEmpresa.pausa === true; btnTogglePausa.classList.toggle("toggle-pausa-ativa", pausaAtiva); btnTogglePausaTexto.innerText = "PAUSA"; } const badgeCardapio = document.getElementById("status-cardapio-badge"); const badgeCardapioTexto = document.getElementById("status-cardapio-badge-texto"); if(badgeCardapio && badgeCardapioTexto) { const aberta4 = configEmpresa.aberta !== false; const pausa4 = configEmpresa.pausa === true; badgeCardapio.classList.toggle("badge-cardapio-aberto", aberta4 && !pausa4); badgeCardapio.classList.toggle("badge-cardapio-fechado", !aberta4 || pausa4); badgeCardapioTexto.innerText = !aberta4 ? "FECHADO" : (pausa4 ? "PAUSA" : "ABERTO"); } document.getElementById("footer-endereco-text").innerHTML = `<i class="ph ph-map-pin text-blue-400 mr-1"></i> ${configEmpresa.endereco}`; const elFooterLogo = document.getElementById("footer-logo-container"); const elFooterNome = document.getElementById("footer-nome-text"); if(elFooterLogo && elFooterNome) { if(logomarca && logomarca.imagemBase64 && logomarca.imagemBase64.trim() !== "" && logomarca.tipo !== 'video') { elFooterLogo.innerHTML = `<img src="${logomarca.imagemBase64}" alt="Logo" style="max-height:56px; width:auto; object-fit:contain; border-radius:8px;">`; elFooterNome.classList.add('hidden'); } else { elFooterLogo.innerHTML = ''; elFooterNome.classList.remove('hidden'); } } if(elFooterNome) elFooterNome.innerText = configEmpresa.nome || ''; const elFooterCnpj = document.getElementById("footer-cnpj-text"); if(elFooterCnpj) elFooterCnpj.innerText = configEmpresa.cnpj ? `CNPJ: ${configEmpresa.cnpj}` : ''; const elFooterContatoLink = document.getElementById("footer-contato-link"); if(elFooterContatoLink) { let numeroWhats = (configEmpresa.whatsapp || '').replace(/\D/g,''); if(numeroWhats && !numeroWhats.startsWith('55')) numeroWhats = '55'+numeroWhats; elFooterContatoLink.href = numeroWhats ? `https://wa.me/${numeroWhats}` : '#'; elFooterContatoLink.innerHTML = `<i class="nxi-ri-whatsapp-line text-green-500 mr-1"></i> ${configEmpresa.whatsapp || ''}`; } const elFooterInstagramP = document.getElementById("footer-instagram-p"); const elFooterInstagramLink = document.getElementById("footer-instagram-link"); const elFooterInstagramTexto = document.getElementById("footer-instagram-texto"); if(elFooterInstagramP && elFooterInstagramLink) { const instaBruto = (configEmpresa.instagram || '').trim(); if(instaBruto) { let usuario = instaBruto.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/$/, '').split('?')[0]; elFooterInstagramLink.href = `https://instagram.com/${usuario}`; if(elFooterInstagramTexto) elFooterInstagramTexto.innerText = `@${usuario}`; elFooterInstagramP.classList.remove('hidden'); } else { elFooterInstagramP.classList.add('hidden'); } } let iframe = document.getElementById("mapa-iframe"); if(iframe) { const lat = configEmpresa.lat || -26.984715; const lng = configEmpresa.lng || -48.627732; iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`; } document.getElementById("empresa-nome").value = configEmpresa.nome; document.getElementById("empresa-whats").value = configEmpresa.whatsapp; const elInstagramInput = document.getElementById("empresa-instagram"); if(elInstagramInput) elInstagramInput.value = configEmpresa.instagram || ""; document.getElementById("empresa-cnpj").value = configEmpresa.cnpj; document.getElementById("empresa-endereco").value = configEmpresa.endereco; document.getElementById("empresa-pix").value = configEmpresa.pix; const elTempoMin = document.getElementById("empresa-tempo-min"); if(elTempoMin) elTempoMin.value = configEmpresa.tempoEntregaMin ?? 30; const elTempoMax = document.getElementById("empresa-tempo-max"); if(elTempoMax) elTempoMax.value = configEmpresa.tempoEntregaMax ?? 50; const elTempoPreparo = document.getElementById("empresa-tempo-preparo"); if(elTempoPreparo) elTempoPreparo.value = configEmpresa.tempoPreparoCozinha ?? 20; const elAlertaAntecedencia = document.getElementById("empresa-alerta-antecedencia"); if(elAlertaAntecedencia) elAlertaAntecedencia.value = configEmpresa.alertaAntecedenciaMin ?? 10; renderTemposPreparoCategoria(); const elPinCozinha = document.getElementById("empresa-pin-cozinha"); if(elPinCozinha) elPinCozinha.value = configEmpresa.pinCozinha ?? "1234"; const elPinQuiosque = document.getElementById("empresa-pin-quiosque"); if(elPinQuiosque) elPinQuiosque.value = configEmpresa.pinQuiosque ?? "0000"; document.getElementById("logo-texto").value = logomarca.texto; document.getElementById("logo-estilo").value = logomarca.estilo; document.getElementById("subtitulo-texto").value = logomarca.subtitulo || ""; document.getElementById("logo-tamanho-range").value = logomarca.tamanho || 100; document.getElementById("logo-tamanho-label").innerText = (logomarca.tamanho || 100) + "%"; const elHeaderAlturaRange = document.getElementById("header-altura-range"); if(elHeaderAlturaRange) elHeaderAlturaRange.value = logomarca.alturaHeaderPct || 100; const elHeaderAlturaLabel = document.getElementById("header-altura-label"); if(elHeaderAlturaLabel) elHeaderAlturaLabel.innerText = (logomarca.alturaHeaderPct || 100) + "%"; if(logomarca.imagemBase64) {
                 if(logomarca.tipo === 'video') {
                     document.getElementById("preview-logo-area").innerHTML = `<video src="${logomarca.imagemBase64}" autoplay loop muted playsinline style="max-height:80px; max-width:120px; border-radius:12px;"></video>`;
                 } else {
@@ -7471,7 +7471,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 // quando só ficou salvo neste aparelho, sem ir pra nuvem.
                 const btnSalvar = document.querySelector('[onclick="salvarPromoNotif()"]');
                 let textoOriginalBtn = null;
-                if(btnSalvar) { textoOriginalBtn = btnSalvar.innerHTML; btnSalvar.disabled = true; btnSalvar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando para a nuvem...'; }
+                if(btnSalvar) { textoOriginalBtn = btnSalvar.innerHTML; btnSalvar.disabled = true; btnSalvar.innerHTML = '<i class="ph ph-spinner czk-ic-spin"></i> Enviando para a nuvem...'; }
                 try {
                     await czkSave("czk_promo_notif", promoNotifConfig);
                     if(tamanhoVideoKB > 4000) {
@@ -7969,7 +7969,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
                 const cupomEl = document.getElementById("biscoito-cupom-resultado");
                 if(biscoitoConfig.cupomSorteio) {
-                    cupomEl.innerHTML = `<i class="fas fa-gift mr-1"></i> Cupom da sorte: ${biscoitoConfig.cupomSorteio}`;
+                    cupomEl.innerHTML = `<i class="ph ph-gift mr-1"></i> Cupom da sorte: ${biscoitoConfig.cupomSorteio}`;
                     cupomEl.classList.remove("hidden");
                 } else {
                     cupomEl.classList.add("hidden");
@@ -7996,7 +7996,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         //  ADMIN: ENTREGADORES CRUD
         // =========================================================================
         function carregarEntregadores() { const salvas = czkGet("czk_entregadores"); if(salvas && salvas.length) entregadores = salvas; else { entregadores = [{ login:"entregador1", senha:"123456", whatsapp:"" },{ login:"entregador2", senha:"123456", whatsapp:"" },{ login:"entregador3", senha:"123456", whatsapp:"" }]; czkSave("czk_entregadores", entregadores); } renderizarEntregadoresAdmin(); }
-        function renderizarEntregadoresAdmin() { const container = document.getElementById("lista-entregadores-admin"); if(!container) return; container.innerHTML = entregadores.map((e,idx) => `<div class="flex flex-wrap gap-2 items-center mb-2"><input type="text" value="${e.login}" id="entregador-login-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white"><input type="text" value="${e.senha}" id="entregador-senha-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white"><input type="tel" value="${e.whatsapp||''}" id="entregador-whats-${idx}" placeholder="WhatsApp" class="flex-1 rounded-xl p-2 bg-black/50 text-white"><button onclick="removerEntregadorAdmin(${idx})" class="bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded-xl"><i class="fas fa-trash-alt"></i></button></div>`).join(''); }
+        function renderizarEntregadoresAdmin() { const container = document.getElementById("lista-entregadores-admin"); if(!container) return; container.innerHTML = entregadores.map((e,idx) => `<div class="flex flex-wrap gap-2 items-center mb-2"><input type="text" value="${e.login}" id="entregador-login-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white"><input type="text" value="${e.senha}" id="entregador-senha-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white"><input type="tel" value="${e.whatsapp||''}" id="entregador-whats-${idx}" placeholder="WhatsApp" class="flex-1 rounded-xl p-2 bg-black/50 text-white"><button onclick="removerEntregadorAdmin(${idx})" class="bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded-xl"><i class="ph ph-trash"></i></button></div>`).join(''); }
         function adicionarEntregadorAdmin() { const login = document.getElementById("novo-login-entregador").value.trim(); const senha = document.getElementById("nova-senha-entregador").value.trim(); const whats = document.getElementById("novo-whats-entregador").value.trim(); if(!login || !senha) return czkAlert("Preencha login e senha."); entregadores.push({ login, senha, whatsapp:whats }); renderizarEntregadoresAdmin(); document.getElementById("novo-login-entregador").value = ""; document.getElementById("nova-senha-entregador").value = ""; document.getElementById("novo-whats-entregador").value = ""; }
         function removerEntregadorAdmin(idx) { if(entregadores.length <= 1) return czkAlert("Deve haver pelo menos um entregador."); entregadores.splice(idx,1); renderizarEntregadoresAdmin(); }
         function salvarEntregadores() { entregadores.forEach((e,idx) => { e.login = document.getElementById(`entregador-login-${idx}`).value.trim(); e.senha = document.getElementById(`entregador-senha-${idx}`).value.trim(); e.whatsapp = document.getElementById(`entregador-whats-${idx}`).value.trim(); }); czkSave("czk_entregadores", entregadores); czkAlert("Entregadores salvos!"); }
@@ -8013,7 +8013,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         function renderizarGarconsAdmin() {
             const container = document.getElementById("lista-garcons-admin");
             if(!container) return;
-            container.innerHTML = garcons.length === 0 ? `<p class="text-center text-white/50 py-3 text-sm">Nenhum garçom cadastrado ainda.</p>` : garcons.map((g,idx) => `<div class="flex flex-wrap gap-2 items-center mb-2"><input type="text" value="${g.login}" id="garcom-login-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white min-w-[100px]"><input type="text" value="${g.senha}" id="garcom-senha-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white min-w-[100px]"><input type="text" value="${g.nome||''}" id="garcom-nome-${idx}" placeholder="Nome" class="flex-1 rounded-xl p-2 bg-black/50 text-white min-w-[100px]"><button onclick="removerGarcomAdmin(${idx})" class="text-blue-500 px-2"><i class="fas fa-trash-alt"></i></button></div>`).join('');
+            container.innerHTML = garcons.length === 0 ? `<p class="text-center text-white/50 py-3 text-sm">Nenhum garçom cadastrado ainda.</p>` : garcons.map((g,idx) => `<div class="flex flex-wrap gap-2 items-center mb-2"><input type="text" value="${g.login}" id="garcom-login-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white min-w-[100px]"><input type="text" value="${g.senha}" id="garcom-senha-${idx}" class="flex-1 rounded-xl p-2 bg-black/50 text-white min-w-[100px]"><input type="text" value="${g.nome||''}" id="garcom-nome-${idx}" placeholder="Nome" class="flex-1 rounded-xl p-2 bg-black/50 text-white min-w-[100px]"><button onclick="removerGarcomAdmin(${idx})" class="text-blue-500 px-2"><i class="ph ph-trash"></i></button></div>`).join('');
         }
         function adicionarGarcomAdmin() {
             const loginEl = document.getElementById("novo-login-garcom"), senhaEl = document.getElementById("nova-senha-garcom"), nomeEl = document.getElementById("novo-nome-garcom");
@@ -8095,7 +8095,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 : `${nomesMesas.join(', ')} estão prontas pra servir!`;
             const toast = document.createElement("div");
             toast.className = "czk-toast-garcom-pronto";
-            toast.innerHTML = `<i class="fas fa-bell"></i><span>${texto}</span>`;
+            toast.innerHTML = `<i class="ph ph-bell"></i><span>${texto}</span>`;
             document.body.appendChild(toast);
             setTimeout(() => toast.remove(), 6000);
         }
@@ -8141,7 +8141,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             document.querySelectorAll(".czk-toast-chamado-garcom").forEach(el => el.remove());
             const toast = document.createElement("div");
             toast.className = "czk-toast-chamado-garcom";
-            toast.innerHTML = `<i class="fas fa-bell"></i><span>Garçom chamado! Já estamos avisando.</span>`;
+            toast.innerHTML = `<i class="ph ph-bell"></i><span>Garçom chamado! Já estamos avisando.</span>`;
             document.body.appendChild(toast);
             setTimeout(() => toast.remove(), 5000);
         }
@@ -8218,16 +8218,16 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const temAlerta = pedidosProntos > 0;
                 const estaChamando = !!chamadosGarcom[m.numero];
                 return `<button onclick="abrirMesaComoGarcom('${m.numero}')" class="relative text-left rounded-2xl p-4 border-2 transition ${estaChamando ? 'czk-mesa-chamando-sirene' : (temAlerta ? 'border-emerald-400 bg-emerald-900/30 animate-pulse' : (livre ? 'border-emerald-600/50 bg-emerald-900/10 hover:bg-emerald-900/25' : 'border-amber-500/60 bg-amber-900/15 hover:bg-amber-900/25'))}">
-                    ${estaChamando ? `<span class="czk-badge-chamando-garcom"><i class="fas fa-bell"></i> Chamando!</span>` : (temAlerta ? `<span class="absolute -top-2.5 -left-2.5 bg-emerald-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-lg flex items-center gap-1"><i class="fas fa-bell"></i> Pronto!</span>` : '')}
-                    ${comandaAberta ? `<span onclick="verResumoMesaGarcom('${m.numero}', event)" title="Ver o que já foi pedido" class="absolute top-2.5 right-2.5 w-7 h-7 flex items-center justify-center rounded-full bg-black/30 hover:bg-black/50 text-amber-300 text-xs"><i class="fas fa-receipt"></i></span>` : ''}
+                    ${estaChamando ? `<span class="czk-badge-chamando-garcom"><i class="ph ph-bell"></i> Chamando!</span>` : (temAlerta ? `<span class="absolute -top-2.5 -left-2.5 bg-emerald-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-lg flex items-center gap-1"><i class="ph ph-bell"></i> Pronto!</span>` : '')}
+                    ${comandaAberta ? `<span onclick="verResumoMesaGarcom('${m.numero}', event)" title="Ver o que já foi pedido" class="absolute top-2.5 right-2.5 w-7 h-7 flex items-center justify-center rounded-full bg-black/30 hover:bg-black/50 text-amber-300 text-xs"><i class="ph ph-receipt"></i></span>` : ''}
                     <div class="flex items-center justify-between mb-2 pr-6">
                         <span class="font-bold text-white">${m.nome ? m.nome : `Mesa ${m.numero}`}</span>
-                        <i class="fas fa-circle text-[8px] ${livre ? 'text-emerald-500' : 'text-amber-400'}"></i>
+                        <i class="ph-fill ph-circle text-[8px] ${livre ? 'text-emerald-500' : 'text-amber-400'}"></i>
                     </div>
                     <p class="text-xs ${livre ? 'text-emerald-400' : 'text-amber-300'} font-semibold">${livre ? 'Livre' : `R$ ${comandaAberta.total.toFixed(2)}`}</p>
                     ${comandaAberta ? `<p class="text-[10px] text-white/40 mt-1">${comandaAberta.pedidosIds.length} pedido(s) · aberta às ${comandaAberta.abertaEm}</p>` : ''}
-                    ${temAlerta ? `<p class="text-[11px] text-emerald-300 font-bold mt-1"><i class="fas fa-utensils"></i> ${pedidosProntos} item(ns) pronto(s) pra servir</p>` : ''}
-                    ${estaChamando ? `<button onclick="event.stopPropagation(); resolverChamadoGarcom('${m.numero}')" class="mt-2 w-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1.5"><i class="fas fa-check"></i> Verificar / Atender</button>` : ''}
+                    ${temAlerta ? `<p class="text-[11px] text-emerald-300 font-bold mt-1"><i class="ph ph-fork-knife"></i> ${pedidosProntos} item(ns) pronto(s) pra servir</p>` : ''}
+                    ${estaChamando ? `<button onclick="event.stopPropagation(); resolverChamadoGarcom('${m.numero}')" class="mt-2 w-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1.5"><i class="ph ph-check"></i> Verificar / Atender</button>` : ''}
                 </button>`;
             }).join('');
         }
@@ -8350,7 +8350,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 } else {
                     czkAlert("Este navegador não suporta tela cheia. No iPhone/iPad, use 'Adicionar à Tela de Início' pelo Safari.");
                 }
-                const icone = document.getElementById("icone-modo-quiosque"); if(icone) icone.className = "fas fa-compress";
+                const icone = document.getElementById("icone-modo-quiosque"); if(icone) icone.className = "ph ph-arrows-in";
             } else {
                 document.getElementById("pin-quiosque-input").value = "";
                 document.getElementById("modal-pin-quiosque").style.display = "flex";
@@ -8363,7 +8363,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 if(document.exitFullscreen) document.exitFullscreen().catch(()=>{});
                 else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
                 try { if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e) {}
-                const icone = document.getElementById("icone-modo-quiosque"); if(icone) icone.className = "fas fa-expand";
+                const icone = document.getElementById("icone-modo-quiosque"); if(icone) icone.className = "ph ph-arrows-out";
             } else {
                 czkAlert("PIN incorreto.");
             }
@@ -8421,7 +8421,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             if (!container) return;
             container.innerHTML = mesas.length ? mesas.map(m => `
                 <button onclick="ativarMesaFixa('${m.numero}')" class="w-full bg-black/30 hover:bg-black/50 border border-amber-700/40 rounded-xl py-2.5 px-3 text-left font-semibold flex items-center gap-2 text-white">
-                    <i class="fas fa-chair text-amber-400"></i> ${m.nome ? m.nome : `Mesa ${m.numero}`}
+                    <i class="ph ph-chair text-amber-400"></i> ${m.nome ? m.nome : `Mesa ${m.numero}`}
                 </button>
             `).join('') : `<p class="text-center text-white/50 text-sm py-4">Nenhuma mesa cadastrada ainda. Cadastre em Admin → Mesas.</p>`;
         }
@@ -8685,15 +8685,15 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                             <div>
                                 <p class="font-bold text-white">${m.nome ? m.nome : `Mesa ${m.numero}`}</p>
                                 <p class="text-xs text-white/50 break-all max-w-xs">${link}</p>
-                                ${estaChamando ? `<p class="text-xs text-red-400 font-bold mt-1"><i class="fas fa-bell"></i> Chamando o garçom!</p>` : ''}
-                                ${comandaAberta ? `<p class="text-xs text-emerald-400 font-bold mt-1"><i class="fas fa-circle text-[6px]"></i> Comanda aberta — R$ ${comandaAberta.total.toFixed(2)}</p>` : `<p class="text-xs text-white/40 mt-1">Livre</p>`}
+                                ${estaChamando ? `<p class="text-xs text-red-400 font-bold mt-1"><i class="ph ph-bell"></i> Chamando o garçom!</p>` : ''}
+                                ${comandaAberta ? `<p class="text-xs text-emerald-400 font-bold mt-1"><i class="ph-fill ph-circle text-[6px]"></i> Comanda aberta — R$ ${comandaAberta.total.toFixed(2)}</p>` : `<p class="text-xs text-white/40 mt-1">Livre</p>`}
                             </div>
                         </div>
                         <div class="flex flex-col gap-2 items-stretch">
-                            ${estaChamando ? `<button onclick="resolverChamadoGarcom('${m.numero}')" class="bg-red-600 hover:bg-red-500 px-4 py-1.5 rounded-lg text-xs font-bold"><i class="fas fa-check"></i> Verificar</button>` : ''}
-                            <a href="${qrSrc}" target="_blank" class="bg-blue-700 hover:bg-blue-600 px-4 py-1.5 rounded-lg text-xs font-bold text-center"><i class="fas fa-qrcode"></i> Abrir/Imprimir QR</a>
-                            ${comandaAberta ? `<button onclick="fecharComandaAdmin(${comandaAberta.id})" class="bg-emerald-700 hover:bg-emerald-600 px-4 py-1.5 rounded-lg text-xs font-bold"><i class="fas fa-check-double"></i> Fechar Comanda</button>` : ''}
-                            <button onclick="removerMesaAdmin(${m.id})" class="bg-red-800/70 hover:bg-red-700 px-4 py-1.5 rounded-lg text-xs font-bold"><i class="fas fa-trash-alt"></i> Remover</button>
+                            ${estaChamando ? `<button onclick="resolverChamadoGarcom('${m.numero}')" class="bg-red-600 hover:bg-red-500 px-4 py-1.5 rounded-lg text-xs font-bold"><i class="ph ph-check"></i> Verificar</button>` : ''}
+                            <a href="${qrSrc}" target="_blank" class="bg-blue-700 hover:bg-blue-600 px-4 py-1.5 rounded-lg text-xs font-bold text-center"><i class="ph ph-qr-code"></i> Abrir/Imprimir QR</a>
+                            ${comandaAberta ? `<button onclick="fecharComandaAdmin(${comandaAberta.id})" class="bg-emerald-700 hover:bg-emerald-600 px-4 py-1.5 rounded-lg text-xs font-bold"><i class="ph ph-checks"></i> Fechar Comanda</button>` : ''}
+                            <button onclick="removerMesaAdmin(${m.id})" class="bg-red-800/70 hover:bg-red-700 px-4 py-1.5 rounded-lg text-xs font-bold"><i class="ph ph-trash"></i> Remover</button>
                         </div>
                     </div>`;
                 }).join('');
@@ -8855,10 +8855,10 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             if (!input) return;
             if (input.type === "password") {
                 input.type = "text";
-                btn.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                btn.innerHTML = '<i class="ph ph-eye-slash"></i>';
             } else {
                 input.type = "password";
-                btn.innerHTML = '<i class="fas fa-eye"></i>';
+                btn.innerHTML = '<i class="ph ph-eye"></i>';
             }
         }
 
@@ -9126,7 +9126,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             ranking = ranking.slice(0, 10);
             const container = document.getElementById('rel-lista-clientes');
             if (!container) return;
-            container.innerHTML = ranking.length ? ranking.map((c, i) => `<div class="flex items-center justify-between bg-[#16243c] rounded-lg px-3 py-2 text-sm gap-2 flex-wrap"><span class="text-white/80 truncate"><span class="text-blue-400 font-bold">#${i + 1}</span> ${c.nome}</span><span class="flex items-center gap-2 flex-wrap"><span class="text-white/70 text-xs whitespace-nowrap">${c.qtd} pedido${c.qtd > 1 ? 's' : ''} · <span class="text-emerald-400 font-semibold">R$ ${c.total.toFixed(2)}</span></span><button onclick="abrirModalCupomCliente('${c.id}', '${(c.nomeCompleto || c.nome).replace(/'/g, "\\'")}', '${c.whatsapp || ''}')" class="bg-blue-600/60 hover:bg-blue-500 text-white px-2 py-1 rounded-lg text-xs font-semibold transition-all"><i class="fas fa-gift mr-1"></i> Oferecer</button></span></div>`).join('') : `<p class="text-center text-white/50 text-sm py-4">Nenhum pedido no período.</p>`;
+            container.innerHTML = ranking.length ? ranking.map((c, i) => `<div class="flex items-center justify-between bg-[#16243c] rounded-lg px-3 py-2 text-sm gap-2 flex-wrap"><span class="text-white/80 truncate"><span class="text-blue-400 font-bold">#${i + 1}</span> ${c.nome}</span><span class="flex items-center gap-2 flex-wrap"><span class="text-white/70 text-xs whitespace-nowrap">${c.qtd} pedido${c.qtd > 1 ? 's' : ''} · <span class="text-emerald-400 font-semibold">R$ ${c.total.toFixed(2)}</span></span><button onclick="abrirModalCupomCliente('${c.id}', '${(c.nomeCompleto || c.nome).replace(/'/g, "\\'")}', '${c.whatsapp || ''}')" class="bg-blue-600/60 hover:bg-blue-500 text-white px-2 py-1 rounded-lg text-xs font-semibold transition-all"><i class="ph ph-gift mr-1"></i> Oferecer</button></span></div>`).join('') : `<p class="text-center text-white/50 text-sm py-4">Nenhum pedido no período.</p>`;
         }
 
         function renderListaBairros() {
@@ -9165,7 +9165,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const barraWidth = Math.max(20, Math.min(100, percentual * 1.5)); // Barra visual
                 const corNome = nome === '[Bairro não informado]' ? 'text-white/50 italic' : (nome === 'Retirada na loja' ? 'text-amber-300' : 'text-white/80');
                 const corBarra = nome === '[Bairro não informado]' ? 'bg-gray-600/40' : (nome === 'Retirada na loja' ? 'bg-amber-500/60' : 'bg-blue-600/60');
-                const icone = nome === 'Retirada na loja' ? '<i class="fas fa-store mr-1"></i>' : '';
+                const icone = nome === 'Retirada na loja' ? '<i class="nxi-lu-store mr-1"></i>' : '';
                 
                 return `<div class="space-y-1">
                     <div class="flex items-center justify-between">
@@ -9453,7 +9453,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 : `🎁 Você ganhou um brinde: <strong>${oferta.itemBrinde ? oferta.itemBrinde.nome : 'Cortesia'}</strong> — já está no seu carrinho!`;
 
             banner.classList.remove('hidden');
-            banner.innerHTML = `<div class="czk-banner-neon czk-neon-rosa bg-gradient-to-r from-pink-600/90 to-rose-600/90 flex items-center gap-2 text-white"><i class="fas fa-gift czk-banner-neon-icon"></i><span class="flex-1">${textoOferta}</span><button onclick="abrirModalCarrinho()" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap">Ver carrinho</button></div>`;
+            banner.innerHTML = `<div class="czk-banner-neon czk-neon-rosa bg-gradient-to-r from-pink-600/90 to-rose-600/90 flex items-center gap-2 text-white"><i class="ph ph-gift czk-banner-neon-icon"></i><span class="flex-1">${textoOferta}</span><button onclick="abrirModalCarrinho()" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap">Ver carrinho</button></div>`;
 
             if (!oferta.popupVisto) {
                 oferta.popupVisto = true;
@@ -9549,7 +9549,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
             const classeCompacta = compacto ? ' czk-banner-neon-compact' : '';
             const estiloMargem = comMargem ? ' style="margin-top:8px;"' : '';
-            return `<div class="czk-banner-neon czk-neon-verde bg-gradient-to-r from-emerald-600/90 to-teal-600/90 flex items-center gap-2 text-white${classeCompacta}"${estiloMargem}><i class="fas fa-tag czk-banner-neon-icon"></i><span class="flex-1">${texto}</span><button onclick="aplicarCupomDestaqueApp('${cupom.codigo.replace(/'/g, "\\'")}')" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap">Usar agora</button><button onclick="${onCloseJs}" class="text-white/70 hover:text-white text-2xl leading-none">&times;</button></div>`;
+            return `<div class="czk-banner-neon czk-neon-verde bg-gradient-to-r from-emerald-600/90 to-teal-600/90 flex items-center gap-2 text-white${classeCompacta}"${estiloMargem}><i class="ph ph-tag czk-banner-neon-icon"></i><span class="flex-1">${texto}</span><button onclick="aplicarCupomDestaqueApp('${cupom.codigo.replace(/'/g, "\\'")}')" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap">Usar agora</button><button onclick="${onCloseJs}" class="text-white/70 hover:text-white text-2xl leading-none">&times;</button></div>`;
         }
 
         function verificarCupomPublicoDestaque() {
@@ -9684,7 +9684,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                         else if (cupom.tipo === 'brinde') texto = `um cupom de <strong>brinde de cortesia</strong> (${cupom.codigo}${cupom.itemBrinde ? ': ' + cupom.itemBrinde.nome : ''})`;
                         else texto = `um cupom de <strong>desconto</strong> (${cupom.codigo})`;
                         banner.classList.remove('hidden');
-                        banner.innerHTML = `<div class="czk-banner-neon czk-neon-verde bg-gradient-to-r from-emerald-600/90 to-teal-600/90 flex items-center gap-2 text-white rounded-xl p-3"><i class="fas fa-tag czk-banner-neon-icon"></i><span class="flex-1 text-sm">Ei, você tem ${texto}. Deseja incluir no pedido?</span><button onclick="incluirBeneficioNaConfirmacao('cupom', '${cupom.codigo.replace(/'/g, "\\'")}')" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap text-xs px-3 py-2">Incluir</button></div>`;
+                        banner.innerHTML = `<div class="czk-banner-neon czk-neon-verde bg-gradient-to-r from-emerald-600/90 to-teal-600/90 flex items-center gap-2 text-white rounded-xl p-3"><i class="ph ph-tag czk-banner-neon-icon"></i><span class="flex-1 text-sm">Ei, você tem ${texto}. Deseja incluir no pedido?</span><button onclick="incluirBeneficioNaConfirmacao('cupom', '${cupom.codigo.replace(/'/g, "\\'")}')" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap text-xs px-3 py-2">Incluir</button></div>`;
                         return;
                     }
                 }
@@ -9698,7 +9698,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const jaNoCarrinho = carrinho.some(i => i.ofertaId === oferta.id);
                 if (!jaNoCarrinho) {
                     banner.classList.remove('hidden');
-                    banner.innerHTML = `<div class="czk-banner-neon czk-neon-rosa bg-gradient-to-r from-pink-600/90 to-rose-600/90 flex items-center gap-2 text-white rounded-xl p-3"><i class="fas fa-gift czk-banner-neon-icon"></i><span class="flex-1 text-sm">Ei, você tem um <strong>brinde de cortesia</strong> (${oferta.itemBrinde.nome}). Deseja incluir no pedido?</span><button onclick="incluirBeneficioNaConfirmacao('brinde', ${oferta.id})" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap text-xs px-3 py-2">Incluir</button></div>`;
+                    banner.innerHTML = `<div class="czk-banner-neon czk-neon-rosa bg-gradient-to-r from-pink-600/90 to-rose-600/90 flex items-center gap-2 text-white rounded-xl p-3"><i class="ph ph-gift czk-banner-neon-icon"></i><span class="flex-1 text-sm">Ei, você tem um <strong>brinde de cortesia</strong> (${oferta.itemBrinde.nome}). Deseja incluir no pedido?</span><button onclick="incluirBeneficioNaConfirmacao('brinde', ${oferta.id})" class="czk-banner-neon-btn bg-white/20 hover:bg-white/30 rounded-lg font-bold whitespace-nowrap text-xs px-3 py-2">Incluir</button></div>`;
                 }
             }
         }
@@ -9732,12 +9732,12 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 if (c.diasSemPedido >= 90) corBadge = 'bg-red-900/40 text-red-300';
                 else if (c.diasSemPedido >= 60) corBadge = 'bg-orange-900/40 text-orange-300';
                 return `<div class="flex items-center justify-between bg-[#16243c] rounded-lg px-3 py-2 text-sm gap-2 flex-wrap">
-                    <span class="text-white/80 flex-1"><i class="fas fa-user text-white/40 mr-1"></i>${c.nome}${c.whatsapp ? ` <span class="text-white/40 text-xs">· ${c.whatsapp}</span>` : ''}</span>
+                    <span class="text-white/80 flex-1"><i class="ph ph-user text-white/40 mr-1"></i>${c.nome}${c.whatsapp ? ` <span class="text-white/40 text-xs">· ${c.whatsapp}</span>` : ''}</span>
                     <span class="flex items-center gap-2 flex-wrap">
                         <span class="text-white/60 text-xs">${c.qtd} pedido${c.qtd > 1 ? 's' : ''} · R$ ${c.total.toFixed(2)}</span>
                         <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${corBadge}">${c.diasSemPedido} dias</span>
                         <button onclick="abrirModalCupomCliente('${c.id}', '${c.nome}', '${c.whatsapp || ''}')" class="bg-blue-600/60 hover:bg-blue-500 text-white px-2 py-1 rounded-lg text-xs font-semibold transition-all">
-                            <i class="fas fa-gift mr-1"></i> Oferecer
+                            <i class="ph ph-gift mr-1"></i> Oferecer
                         </button>
                     </span>
                 </div>`;
@@ -10182,9 +10182,9 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 return;
             }
             const badge = (status) => {
-                if (status === 'esgotado') return `<span class="text-red-400 text-[11px] font-semibold whitespace-nowrap"><i class="fas fa-ban mr-1"></i>Esgotado</span>`;
-                if (status === 'baixo') return `<span class="text-yellow-400 text-[11px] font-semibold whitespace-nowrap"><i class="fas fa-triangle-exclamation mr-1"></i>Baixo</span>`;
-                return `<span class="text-emerald-400 text-[11px] font-semibold whitespace-nowrap"><i class="fas fa-check-circle mr-1"></i>OK</span>`;
+                if (status === 'esgotado') return `<span class="text-red-400 text-[11px] font-semibold whitespace-nowrap"><i class="ph ph-prohibit mr-1"></i>Esgotado</span>`;
+                if (status === 'baixo') return `<span class="text-yellow-400 text-[11px] font-semibold whitespace-nowrap"><i class="ph ph-warning mr-1"></i>Baixo</span>`;
+                return `<span class="text-emerald-400 text-[11px] font-semibold whitespace-nowrap"><i class="ph ph-check-circle mr-1"></i>OK</span>`;
             };
             tbody.innerHTML = d.itens.map(i => `<tr class="border-t border-blue-800/20">
                 <td class="p-3">${i.nome}</td>
@@ -10436,10 +10436,10 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                     <button onclick="filtrarNichoAdmin(event,'${nc.key}')"
                         class="nicho-admin-btn ${nichoAdminAtual === nc.key ? 'nicho-admin-btn-ativo' : 'nicho-admin-btn-inativo'} text-xs font-bold pl-2 pr-1.5 py-1.5 rounded-full whitespace-nowrap cursor-grab active:cursor-grabbing flex items-center gap-1.5"
                         title="Arraste para reordenar">
-                        <i class="fas fa-grip-vertical text-[9px] opacity-40"></i>${nc.label}
+                        <i class="ph ph-dots-six-vertical text-[9px] opacity-40"></i>${nc.label}
                     </button>
-                    <button onclick="renomearAbaCardapio(event,'${nc.key}')" class="w-6 h-6 shrink-0 bg-blue-600 hover:bg-blue-500 rounded-full text-white text-[11px] flex items-center justify-center" title="Renomear aba"><i class="fas fa-pen"></i></button>
-                    <button onclick="removerAbaCardapio(event,'${nc.key}')" class="w-6 h-6 shrink-0 bg-red-600 hover:bg-red-500 rounded-full text-white text-[12px] flex items-center justify-center" title="Remover aba"><i class="fas fa-times"></i></button>
+                    <button onclick="renomearAbaCardapio(event,'${nc.key}')" class="w-6 h-6 shrink-0 bg-blue-600 hover:bg-blue-500 rounded-full text-white text-[11px] flex items-center justify-center" title="Renomear aba"><i class="ph ph-pencil-simple"></i></button>
+                    <button onclick="removerAbaCardapio(event,'${nc.key}')" class="w-6 h-6 shrink-0 bg-red-600 hover:bg-red-500 rounded-full text-white text-[12px] flex items-center justify-center" title="Remover aba"><i class="ph ph-x"></i></button>
                 </div>
             `).join('');
             html += `<button onclick="filtrarNichoAdmin(event,'todos')" class="nicho-admin-btn ${nichoAdminAtual === 'todos' ? 'nicho-admin-btn-ativo' : 'nicho-admin-btn-inativo'} text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap">TODOS</button>`;
@@ -10627,7 +10627,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
         reader.readAsDataURL(file);
     });
 }
-        function renderAdminProdutos() { if(!Array.isArray(produtos)) produtos = []; const container = document.getElementById("admin-produtos-list"); if(!container) return; const listaFiltrada = nichoAdminAtual === "todos" ? produtos : produtos.filter(p => p.categoria === nichoAdminAtual); if(listaFiltrada.length === 0) { container.innerHTML = `<div class="text-center text-blue-400/70 text-sm py-8">Nenhum produto neste nicho ainda. Clique em "Novo Item" para adicionar.</div>`; return; } container.innerHTML = listaFiltrada.map(p => `<div class="bg-black/50 p-3 rounded-xl border border-blue-800"><label class="text-white/50 text-[10px] block mb-0.5">Nome do prato</label><input id="nome-${p.id}" value="${p.nome}" placeholder="Ex: Combinado Salmão 20 peças" class="w-full bg-black/60 rounded p-2 mb-1"><label class="text-white/50 text-[10px] block mb-0.5">Preço (R$)</label><input id="preco-${p.id}" value="${p.preco}" type="number" step="0.01" placeholder="Ex: 45.90" class="w-full bg-black/60 rounded p-2 mb-1"><label class="text-white/50 text-[10px] block mb-0.5">Aba / categoria do cardápio</label><select id="cat-${p.id}" class="w-full bg-black/60 rounded p-2 mb-1">${categoriasCardapio.map(nc => `<option value="${nc.key}" ${p.categoria===nc.key?'selected':''}>${nc.label}</option>`).join('')}</select><div class="flex items-center gap-2 bg-blue-950/40 border border-blue-700/40 rounded p-2 mb-1"><input type="checkbox" id="carrossel-${p.id}" ${(p.destaqueCarrossel ?? (p.categoria==='promocao')) ? 'checked' : ''} class="w-4 h-4 accent-blue-500"><label for="carrossel-${p.id}" class="text-blue-300 text-xs font-semibold"><i class="fas fa-fire mr-1"></i>Exibir no Carrossel de Destaques (promocional)</label></div><label class="text-white/50 text-[10px] block mb-0.5">Imagem do prato</label><div class="flex gap-2"><input id="img-url-${p.id}" value="${p.img}" class="flex-1 bg-black/60 rounded p-2 mb-1" placeholder="Cole a URL da imagem ou anexe um arquivo"><input type="file" id="img-file-${p.id}" accept="image/*" class="hidden"><button onclick="document.getElementById('img-file-${p.id}').click()" class="bg-blue-800 px-2 rounded"><i class="fas fa-paperclip"></i></button></div><label class="text-white/50 text-[10px] block mb-0.5">Descrição do prato</label><textarea id="desc-${p.id}" placeholder="Ex: 10 peças de salmão, 5 de kani e 5 hot rolls" class="w-full bg-black/60 rounded p-2 mb-1">${p.desc}</textarea><details class="mt-1" ontoggle="czkCarregarSlotsCombinarPreguicoso(this, ${p.id})"><summary class="text-blue-400 text-xs cursor-pointer">Opções avançadas (Tipo / Recheio / Acompanha)</summary><label class="text-white/50 text-[10px] block mt-2">Tipos — Rótulo e Preço lado a lado</label><div style="display:grid; grid-template-columns:minmax(0,220px) 100px; gap:6px; max-width:340px;"><span class="text-white/40 text-[9px]">Rótulo (nome da opção)</span><span class="text-white/40 text-[9px]">Preço (R$)</span><textarea id="tipos-label-${p.id}" class="w-full bg-black/60 rounded p-2 text-xs" rows="${Math.max(3, (p.tipos||[]).length + 1)}" placeholder="1 unidade&#10;2 unidades&#10;3 unidades" oninput="czkSincronizarLinhasTipos(${p.id})">${(p.tipos||[]).map(t=>t.label).join('\n')}</textarea><textarea id="tipos-preco-${p.id}" class="w-full bg-black/60 rounded p-2 text-xs" rows="${Math.max(3, (p.tipos||[]).length + 1)}" placeholder="R$ 40,50&#10;R$ 80,00&#10;R$ 129,90" oninput="czkSincronizarLinhasTipos(${p.id})">${(p.tipos||[]).map(t=>t.preco).join('\n')}</textarea></div><label class="text-white/50 text-[10px] block mt-2">Recheios — 1 por linha</label><textarea id="recheios-${p.id}" class="w-full bg-black/60 rounded p-2 text-xs" rows="2" placeholder="Salmão cru">${(p.recheios||[]).join('\n')}</textarea><label class="text-white/50 text-[10px] block mt-2">Acompanha — 1 por linha, formato: emoji Rótulo</label><textarea id="acompanha-${p.id}" class="w-full bg-black/60 rounded p-2 text-xs" rows="2" placeholder="🥒 Pepino">${(p.acompanhamentos||[]).map(a=>`${a.emoji} ${a.label}`).join('\n')}</textarea><label class="text-white/50 text-[10px] block mt-2">Itens para combinar — até 3 sugestões (exibidas ao cliente no carrinho, tipo "Deseja incluir X?"), cada uma com seu próprio desconto</label><div id="combinar-slots-${p.id}" data-carregado="0"><p class="text-white/30 text-[10px] italic mt-1">Abra esta seção pra carregar as opções de combinar.</p></div><p class="text-white/30 text-[9px] mt-1 leading-snug">Quando o cliente adicionar "${p.nome}" ao carrinho e abrir a tela pra finalizar o pedido, esses itens aparecem como sugestões com desconto — só os que ele ainda não tiver no carrinho. Deixe "Nenhum" pra não usar aquele slot.</p></details><button onclick="removerProduto(${p.id})" class="text-blue-400 text-sm mt-2">Remover</button></div>`).join(''); listaFiltrada.forEach(p => { document.getElementById(`img-file-${p.id}`)?.addEventListener("change", async (e) => { const file = e.target.files[0]; if(!file) return; try { const dataUrl = await czkComprimirImagem(file, 800, 800, 0.82); document.getElementById(`img-url-${p.id}`).value = dataUrl; } catch(err) { console.warn('[Compressão] falhou, usando original', err); const reader = new FileReader(); reader.onload = ev => { document.getElementById(`img-url-${p.id}`).value = ev.target.result; }; reader.readAsDataURL(file); } }); });
+        function renderAdminProdutos() { if(!Array.isArray(produtos)) produtos = []; const container = document.getElementById("admin-produtos-list"); if(!container) return; const listaFiltrada = nichoAdminAtual === "todos" ? produtos : produtos.filter(p => p.categoria === nichoAdminAtual); if(listaFiltrada.length === 0) { container.innerHTML = `<div class="text-center text-blue-400/70 text-sm py-8">Nenhum produto neste nicho ainda. Clique em "Novo Item" para adicionar.</div>`; return; } container.innerHTML = listaFiltrada.map(p => `<div class="bg-black/50 p-3 rounded-xl border border-blue-800"><label class="text-white/50 text-[10px] block mb-0.5">Nome do prato</label><input id="nome-${p.id}" value="${p.nome}" placeholder="Ex: Combinado Salmão 20 peças" class="w-full bg-black/60 rounded p-2 mb-1"><label class="text-white/50 text-[10px] block mb-0.5">Preço (R$)</label><input id="preco-${p.id}" value="${p.preco}" type="number" step="0.01" placeholder="Ex: 45.90" class="w-full bg-black/60 rounded p-2 mb-1"><label class="text-white/50 text-[10px] block mb-0.5">Aba / categoria do cardápio</label><select id="cat-${p.id}" class="w-full bg-black/60 rounded p-2 mb-1">${categoriasCardapio.map(nc => `<option value="${nc.key}" ${p.categoria===nc.key?'selected':''}>${nc.label}</option>`).join('')}</select><div class="flex items-center gap-2 bg-blue-950/40 border border-blue-700/40 rounded p-2 mb-1"><input type="checkbox" id="carrossel-${p.id}" ${(p.destaqueCarrossel ?? (p.categoria==='promocao')) ? 'checked' : ''} class="w-4 h-4 accent-blue-500"><label for="carrossel-${p.id}" class="text-blue-300 text-xs font-semibold"><i class="nxi-lu-flame mr-1"></i>Exibir no Carrossel de Destaques (promocional)</label></div><label class="text-white/50 text-[10px] block mb-0.5">Imagem do prato</label><div class="flex gap-2"><input id="img-url-${p.id}" value="${p.img}" class="flex-1 bg-black/60 rounded p-2 mb-1" placeholder="Cole a URL da imagem ou anexe um arquivo"><input type="file" id="img-file-${p.id}" accept="image/*" class="hidden"><button onclick="document.getElementById('img-file-${p.id}').click()" class="bg-blue-800 px-2 rounded"><i class="ph ph-paperclip"></i></button></div><label class="text-white/50 text-[10px] block mb-0.5">Descrição do prato</label><textarea id="desc-${p.id}" placeholder="Ex: 10 peças de salmão, 5 de kani e 5 hot rolls" class="w-full bg-black/60 rounded p-2 mb-1">${p.desc}</textarea><details class="mt-1" ontoggle="czkCarregarSlotsCombinarPreguicoso(this, ${p.id})"><summary class="text-blue-400 text-xs cursor-pointer">Opções avançadas (Tipo / Recheio / Acompanha)</summary><label class="text-white/50 text-[10px] block mt-2">Tipos — Rótulo e Preço lado a lado</label><div style="display:grid; grid-template-columns:minmax(0,220px) 100px; gap:6px; max-width:340px;"><span class="text-white/40 text-[9px]">Rótulo (nome da opção)</span><span class="text-white/40 text-[9px]">Preço (R$)</span><textarea id="tipos-label-${p.id}" class="w-full bg-black/60 rounded p-2 text-xs" rows="${Math.max(3, (p.tipos||[]).length + 1)}" placeholder="1 unidade&#10;2 unidades&#10;3 unidades" oninput="czkSincronizarLinhasTipos(${p.id})">${(p.tipos||[]).map(t=>t.label).join('\n')}</textarea><textarea id="tipos-preco-${p.id}" class="w-full bg-black/60 rounded p-2 text-xs" rows="${Math.max(3, (p.tipos||[]).length + 1)}" placeholder="R$ 40,50&#10;R$ 80,00&#10;R$ 129,90" oninput="czkSincronizarLinhasTipos(${p.id})">${(p.tipos||[]).map(t=>t.preco).join('\n')}</textarea></div><label class="text-white/50 text-[10px] block mt-2">Recheios — 1 por linha</label><textarea id="recheios-${p.id}" class="w-full bg-black/60 rounded p-2 text-xs" rows="2" placeholder="Salmão cru">${(p.recheios||[]).join('\n')}</textarea><label class="text-white/50 text-[10px] block mt-2">Acompanha — 1 por linha, formato: emoji Rótulo</label><textarea id="acompanha-${p.id}" class="w-full bg-black/60 rounded p-2 text-xs" rows="2" placeholder="🥒 Pepino">${(p.acompanhamentos||[]).map(a=>`${a.emoji} ${a.label}`).join('\n')}</textarea><label class="text-white/50 text-[10px] block mt-2">Itens para combinar — até 3 sugestões (exibidas ao cliente no carrinho, tipo "Deseja incluir X?"), cada uma com seu próprio desconto</label><div id="combinar-slots-${p.id}" data-carregado="0"><p class="text-white/30 text-[10px] italic mt-1">Abra esta seção pra carregar as opções de combinar.</p></div><p class="text-white/30 text-[9px] mt-1 leading-snug">Quando o cliente adicionar "${p.nome}" ao carrinho e abrir a tela pra finalizar o pedido, esses itens aparecem como sugestões com desconto — só os que ele ainda não tiver no carrinho. Deixe "Nenhum" pra não usar aquele slot.</p></details><button onclick="removerProduto(${p.id})" class="text-blue-400 text-sm mt-2">Remover</button></div>`).join(''); listaFiltrada.forEach(p => { document.getElementById(`img-file-${p.id}`)?.addEventListener("change", async (e) => { const file = e.target.files[0]; if(!file) return; try { const dataUrl = await czkComprimirImagem(file, 800, 800, 0.82); document.getElementById(`img-url-${p.id}`).value = dataUrl; } catch(err) { console.warn('[Compressão] falhou, usando original', err); const reader = new FileReader(); reader.onload = ev => { document.getElementById(`img-url-${p.id}`).value = ev.target.result; }; reader.readAsDataURL(file); } }); });
         }
 // =========================================================================
         //  ESTOQUE (por ficha técnica / receita)
@@ -10807,7 +10807,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                 return `<div class="bg-black/50 p-3 rounded-xl border ${qtd <= 0 ? 'border-red-600/60' : (baixo ? 'border-yellow-600/60' : 'border-blue-800')}">
                     <div class="flex items-center gap-2 mb-2">
                         <input value="${ing.nome}" onchange="atualizarCampoIngrediente(${ing.id}, 'nome', this.value)" placeholder="Ex: Arroz, Nori, Salmão" class="flex-1 bg-black/60 rounded p-2 text-sm font-semibold text-white min-w-0">
-                        <button onclick="removerIngrediente(${ing.id})" class="text-red-400 hover:text-red-300 px-2 shrink-0"><i class="fas fa-trash"></i></button>
+                        <button onclick="removerIngrediente(${ing.id})" class="text-red-400 hover:text-red-300 px-2 shrink-0"><i class="ph ph-trash"></i></button>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
@@ -10829,7 +10829,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                             <input value="${alerta}" type="number" step="any" min="0" placeholder="Ex: 5" onchange="atualizarCampoIngrediente(${ing.id}, 'alerta', this.value)" class="w-full bg-black/60 rounded p-2 text-xs">
                         </div>
                     </div>
-                    ${qtd <= 0 ? `<p class="text-red-400 text-[11px] mt-2"><i class="fas fa-ban mr-1"></i>Sem estoque</p>` : (baixo ? `<p class="text-yellow-400 text-[11px] mt-2"><i class="fas fa-triangle-exclamation mr-1"></i>Estoque baixo</p>` : '')}
+                    ${qtd <= 0 ? `<p class="text-red-400 text-[11px] mt-2"><i class="ph ph-prohibit mr-1"></i>Sem estoque</p>` : (baixo ? `<p class="text-yellow-400 text-[11px] mt-2"><i class="ph ph-warning mr-1"></i>Estoque baixo</p>` : '')}
                 </div>`;
             }).join('');
         }
@@ -10925,7 +10925,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                     <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
                         <div class="flex items-center gap-2 min-w-0"><img src="${p.img}" class="w-10 h-10 rounded-lg object-cover shrink-0" onerror="this.src='https://placehold.co/80x80/red/white?text=?'"><span class="text-white font-semibold truncate">${p.nome}</span></div>
                         <div class="flex items-center gap-1.5">
-                            ${esgotado ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-900/50 text-red-300"><i class="fas fa-ban mr-1"></i>Esgotado</span>` : (baixo ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-yellow-900/50 text-yellow-300"><i class="fas fa-triangle-exclamation mr-1"></i>Estoque baixo</span>` : (ativo ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-900/50 text-emerald-300"><i class="fas fa-check mr-1"></i>Disponível</span>` : ''))}
+                            ${esgotado ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-900/50 text-red-300"><i class="ph ph-prohibit mr-1"></i>Esgotado</span>` : (baixo ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-yellow-900/50 text-yellow-300"><i class="ph ph-warning mr-1"></i>Estoque baixo</span>` : (ativo ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-900/50 text-emerald-300"><i class="ph ph-check mr-1"></i>Disponível</span>` : ''))}
                         </div>
                     </div>
                     <div class="flex items-center gap-2 bg-blue-950/30 border border-blue-700/30 rounded-lg p-2 mb-2">
@@ -10944,11 +10944,11 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                                     </select>
                                     <input type="number" step="any" min="0" value="${r.qtd}" onchange="receitaAtualizarLinha(${p.id}, ${idx}, 'qtd', this.value)" class="w-16 bg-black/60 rounded p-1.5 text-xs text-center shrink-0">
                                     <span class="text-white/40 text-[10px] w-7 shrink-0">${unidadeAbrev(ing?.unidade)}</span>
-                                    <button onclick="receitaRemoverLinha(${p.id}, ${idx})" class="text-red-400 hover:text-red-300 px-1 shrink-0"><i class="fas fa-xmark"></i></button>
+                                    <button onclick="receitaRemoverLinha(${p.id}, ${idx})" class="text-red-400 hover:text-red-300 px-1 shrink-0"><i class="ph ph-x"></i></button>
                                 </div>`;
                             }).join('') : `<p class="text-white/30 text-[11px]">Nenhum insumo adicionado ainda.</p>`}
                         </div>
-                        <button type="button" onclick="receitaAdicionarLinha(${p.id})" class="mt-2 text-blue-400 hover:text-blue-300 text-xs font-semibold"><i class="fas fa-plus mr-1"></i>Adicionar insumo</button>
+                        <button type="button" onclick="receitaAdicionarLinha(${p.id})" class="mt-2 text-blue-400 hover:text-blue-300 text-xs font-semibold"><i class="ph ph-plus mr-1"></i>Adicionar insumo</button>
                     </div>
                     <div class="grid grid-cols-2 gap-2 mb-2">
                         <div class="bg-black/30 rounded-lg p-2">
@@ -10996,11 +10996,11 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
             const jaEstaCheio = painel.classList.contains('czk-cardapio-tela-cheia');
             if (!jaEstaCheio) {
                 painel.classList.add('czk-cardapio-tela-cheia');
-                if (icone) { icone.classList.remove('fa-expand'); icone.classList.add('fa-compress'); }
+                if (icone) { icone.classList.remove('ph-arrows-out'); icone.classList.add('ph-arrows-in'); }
                 if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
             } else {
                 painel.classList.remove('czk-cardapio-tela-cheia');
-                if (icone) { icone.classList.add('fa-expand'); icone.classList.remove('fa-compress'); }
+                if (icone) { icone.classList.add('ph-arrows-out'); icone.classList.remove('ph-arrows-in'); }
                 if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
             }
         }
@@ -11009,7 +11009,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                 const painel = document.getElementById('cardapio-crud');
                 if (painel) painel.classList.remove('czk-cardapio-tela-cheia');
                 const icone = document.getElementById('icone-cardapio-tela-cheia');
-                if (icone) { icone.classList.add('fa-expand'); icone.classList.remove('fa-compress'); }
+                if (icone) { icone.classList.add('ph-arrows-out'); icone.classList.remove('ph-arrows-in'); }
             }
         });
 
@@ -11111,8 +11111,8 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
             const iconeAndamento = document.getElementById('icone-titulo-andamento');
             const badgeNovos = document.getElementById('contador-pedidos-novos');
             const badgeAndamento = document.getElementById('contador-pedidos-andamento');
-            if (iconeNovos) { iconeNovos.classList.toggle('fa-bell', !cheia); iconeNovos.classList.toggle('fa-triangle-exclamation', cheia); }
-            if (iconeAndamento) { iconeAndamento.classList.toggle('fa-fire', !cheia); iconeAndamento.classList.toggle('fa-file-lines', cheia); }
+            if (iconeNovos) { iconeNovos.classList.toggle('ph-bell', !cheia); iconeNovos.classList.toggle('ph-warning', cheia); }
+            if (iconeAndamento) { iconeAndamento.classList.toggle('nxi-lu-flame', !cheia); iconeAndamento.classList.toggle('ph-file-text', cheia); }
             if (badgeNovos) badgeNovos.classList.toggle('czk-badge-cheia', cheia);
             if (badgeAndamento) badgeAndamento.classList.toggle('czk-badge-cheia', cheia);
         }
@@ -11123,14 +11123,14 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
             const jaEstaCheia = painel.classList.contains('czk-pedidos-tela-cheia');
             if (!jaEstaCheia) {
                 painel.classList.add('czk-pedidos-tela-cheia');
-                if (icone) { icone.classList.remove('fa-expand'); icone.classList.add('fa-compress'); }
+                if (icone) { icone.classList.remove('ph-arrows-out'); icone.classList.add('ph-arrows-in'); }
                 czkAplicarTemaColunasPedidos(true);
                 if (document.documentElement.requestFullscreen) {
                     document.documentElement.requestFullscreen().catch(() => {});
                 }
             } else {
                 painel.classList.remove('czk-pedidos-tela-cheia');
-                if (icone) { icone.classList.add('fa-expand'); icone.classList.remove('fa-compress'); }
+                if (icone) { icone.classList.add('ph-arrows-out'); icone.classList.remove('ph-arrows-in'); }
                 czkAplicarTemaColunasPedidos(false);
                 if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
             }
@@ -11142,7 +11142,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                 const painel = document.getElementById('admin-panel');
                 if (painel) painel.classList.remove('czk-pedidos-tela-cheia');
                 const icone = document.getElementById('icone-tela-cheia-pedidos');
-                if (icone) { icone.classList.add('fa-expand'); icone.classList.remove('fa-compress'); }
+                if (icone) { icone.classList.add('ph-arrows-out'); icone.classList.remove('ph-arrows-in'); }
                 czkAplicarTemaColunasPedidos(false);
             }
         });
@@ -11306,9 +11306,9 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
             const ss = String(totalSeg % 60).padStart(2, '0');
             const tempo = `${mm}:${ss}`;
             if (info.estado === 'tempo-atrasado') {
-                return `<i class="fas fa-triangle-exclamation"></i> -${tempo}`;
+                return `<i class="ph ph-warning"></i> -${tempo}`;
             }
-            return `<i class="far fa-clock"></i> ${tempo}`;
+            return `<i class="ph ph-clock"></i> ${tempo}`;
         }
 
         function cozinhaTicketHTML(p, coluna) {
@@ -11316,12 +11316,12 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
             const { estado } = info;
             const badgeTipo = p.tipoEntrega === 'mesa' ? `<span title="Mesa">🍽️ ${nomeMesa(p.numeroMesa)}</span>` : (p.tipoEntrega === 'retirada' ? '<span title="Retirada">🛍️</span>' : '<span title="Entrega">🏍️</span>');
             const itensHTML = (p.itens || []).map(i => `• ${i}`).join('<br>');
-            const obsHTML = p.observacoes ? `<p class="text-xs text-yellow-300 mt-2"><i class="fas fa-note-sticky mr-1"></i>${p.observacoes}</p>` : '';
-            const cancelamentoHTML = p.cancelamentoPendente ? `<p class="text-red-400 text-xs font-bold mb-1"><i class="fas fa-exclamation-triangle"></i> Cancelamento solicitado</p>` : '';
+            const obsHTML = p.observacoes ? `<p class="text-xs text-yellow-300 mt-2"><i class="ph ph-note mr-1"></i>${p.observacoes}</p>` : '';
+            const cancelamentoHTML = p.cancelamentoPendente ? `<p class="text-red-400 text-xs font-bold mb-1"><i class="ph ph-warning"></i> Cancelamento solicitado</p>` : '';
             let botaoHTML = '';
-            if (coluna === 'novo') botaoHTML = `<button onclick="iniciarPedidoCozinha(${p.id})" class="w-full mt-3 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-lg text-sm"><i class="fas fa-play mr-1"></i> Iniciar</button>`;
-            else if (coluna === 'preparo') botaoHTML = `<button onclick="prontoPedidoCozinha(${p.id})" class="w-full mt-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-lg text-sm"><i class="fas fa-check mr-1"></i> Pronto</button>`;
-            else botaoHTML = `<p class="text-center text-emerald-300/80 text-xs mt-3"><i class="fas fa-box-open mr-1"></i> Aguardando retirada/despacho</p>`;
+            if (coluna === 'novo') botaoHTML = `<button onclick="iniciarPedidoCozinha(${p.id})" class="w-full mt-3 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-lg text-sm"><i class="ph ph-play mr-1"></i> Iniciar</button>`;
+            else if (coluna === 'preparo') botaoHTML = `<button onclick="prontoPedidoCozinha(${p.id})" class="w-full mt-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-lg text-sm"><i class="ph ph-check mr-1"></i> Pronto</button>`;
+            else botaoHTML = `<p class="text-center text-emerald-300/80 text-xs mt-3"><i class="nxi-lu-package-open mr-1"></i> Aguardando retirada/despacho</p>`;
             // data-pedido-id e o id do cronômetro permitem que o "tick" ao vivo (a cada segundo) atualize
             // só o texto/cor do relógio, sem precisar redesenhar o ticket inteiro (evita piscar a tela).
             return `<div class="cozinha-ticket ${estado} ${info.nivelAtraso}" data-pedido-id="${p.id}" data-coluna="${coluna}">
@@ -11614,7 +11614,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                 btn.title = "Não disponível no seu plano atual — fale com o suporte para fazer upgrade.";
                 if(!btn.querySelector('.czk-cadeado-plano')) {
                     const icone = document.createElement('i');
-                    icone.className = 'fas fa-lock czk-cadeado-plano';
+                    icone.className = 'ph ph-lock czk-cadeado-plano';
                     btn.appendChild(icone);
                 }
             }
@@ -11684,8 +11684,8 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                             ${erro.dispositivo ? `<p class="text-white/30 text-[10px] mt-1 break-words">${czkEscaparHTML(erro.dispositivo)}</p>` : ''}
                         </div>
                         ${!erro.resolvido
-                            ? `<button onclick="marcarErroResolvido('${erro.id}')" class="shrink-0 bg-emerald-700/60 hover:bg-emerald-600 text-white text-[11px] px-2 py-1 rounded-lg"><i class="fas fa-check"></i> Resolver</button>`
-                            : `<span class="shrink-0 text-emerald-400 text-[11px]"><i class="fas fa-check-circle"></i> Resolvido</span>`}
+                            ? `<button onclick="marcarErroResolvido('${erro.id}')" class="shrink-0 bg-emerald-700/60 hover:bg-emerald-600 text-white text-[11px] px-2 py-1 rounded-lg"><i class="ph ph-check"></i> Resolver</button>`
+                            : `<span class="shrink-0 text-emerald-400 text-[11px]"><i class="ph ph-check-circle"></i> Resolvido</span>`}
                     </div>
                 </div>`;
             }).join('');
@@ -11856,10 +11856,10 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                 const login = item.entregador.login; 
                 const totalEntregas = item.pedidos.length; 
                 tabs += `<div class="flex items-center gap-2">
-                    <button class="entregador-subtab ${idx===0?'active bg-blue-900/40 text-blue-400':'text-white/70 hover:text-white'} px-3 py-1.5 rounded-full text-sm font-semibold flex items-center gap-2" data-entregador="${login}"><i class="fas fa-motorcycle"></i> ${login} (${totalEntregas} entregas)</button>
-                    <button onclick="gerarReciboEntregador('${login}', '${hoje}')" title="Enviar recibo para ${login} via WhatsApp" class="bg-green-600 hover:bg-green-500 text-white w-9 h-9 rounded-full flex items-center justify-center text-sm shrink-0"><i class="fab fa-whatsapp"></i></button>
+                    <button class="entregador-subtab ${idx===0?'active bg-blue-900/40 text-blue-400':'text-white/70 hover:text-white'} px-3 py-1.5 rounded-full text-sm font-semibold flex items-center gap-2" data-entregador="${login}"><i class="ph ph-moped"></i> ${login} (${totalEntregas} entregas)</button>
+                    <button onclick="gerarReciboEntregador('${login}', '${hoje}')" title="Enviar recibo para ${login} via WhatsApp" class="bg-green-600 hover:bg-green-500 text-white w-9 h-9 rounded-full flex items-center justify-center text-sm shrink-0"><i class="nxi-ri-whatsapp-line"></i></button>
                 </div>`; 
-                contents += `<div id="entregador-pedidos-${login}" class="entregador-pedidos ${idx===0?'active':''}">${item.pedidos.map(p => `<div class="bg-black/40 p-4 rounded-xl border border-yellow-600/50 mb-3"><div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-yellow-400 mb-1">${formatarNumeroPedido(p)}</p><p class="text-white font-bold"><i class="fas fa-user"></i> ${p.clienteNome}</p><p class="text-sm text-white/60"><i class="fas fa-map-marker-alt text-blue-400"></i> ${p.endereco}, ${p.cidade}</p><p class="text-sm text-white/60"><i class="fab fa-whatsapp text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="fas fa-credit-card"></i> ${p.metodo}</p><p class="text-xs ${p.status==='Entrega finalizada'?'text-blue-400':(p.status==='Cliente não encontrado'?'text-red-400':'text-green-400')} font-bold mt-1">Status: ${p.status}</p></div><div><p class="font-bold text-blue-400">R$ ${p.total.toFixed(2)}</p><p class="text-xs text-yellow-400">Você recebe: R$ ${czkTaxaRealEntregador(p).toFixed(2)}</p></div></div><div class="text-xs text-white/60 mt-2"><i class="far fa-clock"></i> Aceito em: ${formatarDataHora(p.dataHoraAceite)}</div>${p.dataHoraFinalizado?`<div class="text-xs text-white/60"><i class="fas fa-check-circle"></i> Finalizado em: ${formatarDataHora(p.dataHoraFinalizado)}</div>`:''}<div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div></div>`).join('')}</div>`; 
+                contents += `<div id="entregador-pedidos-${login}" class="entregador-pedidos ${idx===0?'active':''}">${item.pedidos.map(p => `<div class="bg-black/40 p-4 rounded-xl border border-yellow-600/50 mb-3"><div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-yellow-400 mb-1">${formatarNumeroPedido(p)}</p><p class="text-white font-bold"><i class="ph ph-user"></i> ${p.clienteNome}</p><p class="text-sm text-white/60"><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco}, ${p.cidade}</p><p class="text-sm text-white/60"><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="ph ph-credit-card"></i> ${p.metodo}</p><p class="text-xs ${p.status==='Entrega finalizada'?'text-blue-400':(p.status==='Cliente não encontrado'?'text-red-400':'text-green-400')} font-bold mt-1">Status: ${p.status}</p></div><div><p class="font-bold text-blue-400">R$ ${p.total.toFixed(2)}</p><p class="text-xs text-yellow-400">Você recebe: R$ ${czkTaxaRealEntregador(p).toFixed(2)}</p></div></div><div class="text-xs text-white/60 mt-2"><i class="ph ph-clock"></i> Aceito em: ${formatarDataHora(p.dataHoraAceite)}</div>${p.dataHoraFinalizado?`<div class="text-xs text-white/60"><i class="ph ph-check-circle"></i> Finalizado em: ${formatarDataHora(p.dataHoraFinalizado)}</div>`:''}<div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista">${p.itens.map(i=>`• ${i}`).join('<br>')}</div></div></div>`).join('')}</div>`; 
             }); 
             tabs += `</div>`; 
             contents += `</div>`; 
@@ -11914,7 +11914,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                     <p class="text-xs text-white/60 font-semibold uppercase mb-2">Endereços entregues</p>
                     ${listaHtml}
                 </div>
-                ${!entregador.whatsapp ? `<p class="text-xs text-yellow-600"><i class="fas fa-triangle-exclamation"></i> Este entregador não tem WhatsApp cadastrado — ao tocar em Enviar, o texto vai aparecer pra você copiar.</p>` : ''}
+                ${!entregador.whatsapp ? `<p class="text-xs text-yellow-600"><i class="ph ph-warning"></i> Este entregador não tem WhatsApp cadastrado — ao tocar em Enviar, o texto vai aparecer pra você copiar.</p>` : ''}
             `;
             document.getElementById('czk-modal-recibo-entregador').style.display = 'flex';
         }
@@ -12015,7 +12015,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
                 container.innerHTML = "<p class='text-center text-white/50 py-2 text-sm'>Nenhuma impressora cadastrada ainda.</p>";
                 return;
             }
-            container.innerHTML = impressorasConfig.lista.map((imp, idx) => `<div class="bg-black/30 p-3 rounded-xl flex flex-wrap justify-between items-center gap-2"><div><p class="text-white font-bold text-sm"><i class="fas fa-print text-blue-400"></i> ${imp.nome}</p><p class="text-white/50 text-xs">${imp.ip}:${imp.porta || 9100} · ${imp.largura || 80}mm · ${imp.codificacao === "utf8" ? "UTF-8" : "Sem acentos"}</p></div><div class="flex gap-2"><button onclick="imprimirTeste(${idx})" class="bg-blue-700 hover:bg-blue-600 px-3 py-1.5 rounded-lg text-xs"><i class="fas fa-vial"></i> Testar</button><button onclick="removerImpressora(${idx})" class="bg-red-700 hover:bg-red-600 px-3 py-1.5 rounded-lg text-xs"><i class="fas fa-trash"></i></button></div></div>`).join("");
+            container.innerHTML = impressorasConfig.lista.map((imp, idx) => `<div class="bg-black/30 p-3 rounded-xl flex flex-wrap justify-between items-center gap-2"><div><p class="text-white font-bold text-sm"><i class="ph ph-printer text-blue-400"></i> ${imp.nome}</p><p class="text-white/50 text-xs">${imp.ip}:${imp.porta || 9100} · ${imp.largura || 80}mm · ${imp.codificacao === "utf8" ? "UTF-8" : "Sem acentos"}</p></div><div class="flex gap-2"><button onclick="imprimirTeste(${idx})" class="bg-blue-700 hover:bg-blue-600 px-3 py-1.5 rounded-lg text-xs"><i class="ph ph-test-tube"></i> Testar</button><button onclick="removerImpressora(${idx})" class="bg-red-700 hover:bg-red-600 px-3 py-1.5 rounded-lg text-xs"><i class="ph ph-trash"></i></button></div></div>`).join("");
         }
 
         function adicionarImpressora() {
@@ -12218,7 +12218,7 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
             }
             window._czkPedidoParaImprimir = pedido;
             const lista = document.getElementById("czk-lista-impressoras-selecao");
-            lista.innerHTML = impressorasConfig.lista.map((imp, idx) => `<button onclick="selecionarImpressoraEImprimir(${idx})" class="w-full text-left bg-black/5 hover:bg-black/10 border border-blue-700/30 rounded-xl p-3 mb-2 flex items-center gap-2"><i class="fas fa-print text-blue-600"></i> <span class="font-semibold">${imp.nome}</span> <span class="text-xs opacity-50 ml-auto">${imp.ip}</span></button>`).join("");
+            lista.innerHTML = impressorasConfig.lista.map((imp, idx) => `<button onclick="selecionarImpressoraEImprimir(${idx})" class="w-full text-left bg-black/5 hover:bg-black/10 border border-blue-700/30 rounded-xl p-3 mb-2 flex items-center gap-2"><i class="ph ph-printer text-blue-600"></i> <span class="font-semibold">${imp.nome}</span> <span class="text-xs opacity-50 ml-auto">${imp.ip}</span></button>`).join("");
             document.getElementById("czk-modal-impressora").style.display = "flex";
         }
         function selecionarImpressoraEImprimir(idx) {
@@ -12805,7 +12805,7 @@ const czkVaiMostrarPromo = !clienteAtual
         var wrap = input.parentElement;
         if (cfg.novo) { wrap = document.createElement('div'); input.parentNode.insertBefore(wrap, input); }
         if (!wrap) return;
-        var icone = wrap.querySelector('.fa-search, .fa-magnifying-glass'); if (icone) icone.remove();
+        var icone = wrap.querySelector('.ph-magnifying-glass, .ph-magnifying-glass'); if (icone) icone.remove();
         wrap.classList.remove('relative', 'w-full', 'sm:w-80');
         wrap.classList.add('sek'); wrap.setAttribute('data-stroke', 'on');
         if (cfg.claro) wrap.classList.add('sek-claro');
