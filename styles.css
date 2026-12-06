@@ -1989,3 +1989,17 @@ body.modo-painel-noite #admin-panel, body.modo-painel-noite #entregador-panel {
 }
 #cor-painel-btn-dia .cor-painel-swatch   { background:#ffffff; border:1px solid rgba(30,60,120,.30); }
 #cor-painel-btn-noite .cor-painel-swatch { background:#0a1120; border:1px solid rgba(120,165,255,.35); }
+
+/* ===== Quadradinhos da tela "Alterar Cor Painel": preenchidos com a cor real de cada modo ===== */
+#cor-painel-btn-dia .cor-painel-swatch,
+#cor-painel-btn-dia:hover .cor-painel-swatch {
+    background-color:#e9eff9 !important;   /* azul claro (mesma cor do painel diurno) */
+    background-image:none !important;
+    border:2px solid rgba(30,60,120,.45) !important;
+}
+#cor-painel-btn-noite .cor-painel-swatch,
+#cor-painel-btn-noite:hover .cor-painel-swatch {
+    background-color:#060a13 !important;   /* quase preto (mesma cor do painel noturno) */
+    background-image:none !important;
+    border:2px solid rgba(120,165,255,.55) !important;
+}
