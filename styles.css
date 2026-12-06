@@ -167,7 +167,7 @@
         /* Telas de login e cadastro: cartão em branco transparente, deixando a foto de fundo aparecer */
         #screen-login .glass-card, #screen-auth .glass-card { background: rgba(255, 253, 246, 0.92); backdrop-filter: blur(14px); }
         /* Painéis do admin/entregador agora seguem o mesmo creme do restante do app */
-        :root { --nexo-painel-cor-dia: #FFF6E4; --nexo-painel-cor-noite: #101a2c; --nexo-cor-painel-atual: var(--nexo-painel-cor-dia); }
+        :root { --nexo-painel-cor-dia: #e9eff9; --nexo-painel-cor-noite: #060a13; --nexo-cor-painel-atual: var(--nexo-painel-cor-dia); }
         #admin-panel, #entregador-panel { background-color: var(--nexo-cor-painel-atual) !important; }
         /* Só aplica quando o admin está no modo noturno da "Cor Painel" (classe adicionada em
            aplicarCorPainelModo()). No modo diurno nenhuma dessas regras entra em ação. */
@@ -185,10 +185,10 @@
         .cor-painel-swatch-btn:hover { background: rgba(0,0,0,0.35); }
         .cor-painel-swatch-btn.cor-painel-ativo { border-color: #2563eb !important; background: rgba(37,99,235,0.18); color: #fff; }
         /* Cores específicas dos botões de cor painel */
-        #cor-painel-btn-dia { background: #FFF6E4; color: #000 !important; }
-        #cor-painel-btn-dia:hover { background: #ffe8c2; }
-        #cor-painel-btn-noite { background: #101a2c; color: #fff !important; }
-        #cor-painel-btn-noite:hover { background: #1a2844; }
+        #cor-painel-btn-dia { background: #e9eff9; color: #000 !important; }
+        #cor-painel-btn-dia:hover { background: #dbe5f6; }
+        #cor-painel-btn-noite { background: #060a13; color: #fff !important; }
+        #cor-painel-btn-noite:hover { background: #0f1a2e; }
         .cor-painel-swatch { width: 32px; height: 32px; border-radius: 4px; border: 2px solid #999; display: inline-block; }
         /* Itens do menu do cliente (Meus Endereços/Configurações/Meus Pedidos/Suporte): fundo branco com
            leve destaque só no hover — usa classe própria pra não ser pega pela regra de botões azuis abaixo */
