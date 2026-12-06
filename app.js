@@ -12888,3 +12888,16 @@ const czkVaiMostrarPromo = !clienteAtual
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
+
+
+// =========================================================================
+//  Animações dos ícones: PAUSA AUTOMÁTICA com a aba oculta.
+//  Põe a classe "czk-ia-pausada" no <html> quando a aba sai de vista
+//  (ver o CSS "animações dos ícones" em styles.css). Volta sozinho ao reabrir.
+// =========================================================================
+(function () {
+    var raiz = document.documentElement;
+    function atualizar() { raiz.classList.toggle('czk-ia-pausada', document.hidden); }
+    document.addEventListener('visibilitychange', atualizar);
+    atualizar();
+})();
