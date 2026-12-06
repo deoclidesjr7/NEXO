@@ -2059,3 +2059,22 @@ i.ph-spinner-gap,i.ph-arrow-clockwise,i.ph-arrows-clockwise,i.ph-spinner{animati
 .czk-btn-tema-painel .icone-tema-sol{ display:none !important; }
 body.modo-painel-noite .czk-btn-tema-painel .icone-tema-sol{ display:inline !important; }
 body.modo-painel-noite .czk-btn-tema-painel .icone-tema-lua{ display:none !important; }
+
+/* =====================================================================
+   TELA CHEIA: rolagem das duas colunas (correção definitiva)
+   Em vez de depender da altura herdada de vários containers (que não chegava nas listas),
+   cada lista ganha altura máxima própria = altura da tela - espaço do topo, igual ao modo
+   normal. Passou disso, a coluna rola sozinha; as duas rolam de forma independente.
+   Ajuste fino: se sobrar/faltar espaço embaixo, mude só o 180px.
+   ===================================================================== */
+#admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo #lista-pedidos-novos,
+#admin-panel.czk-pedidos-tela-cheia #subtab-andamento-conteudo #lista-pedidos-ativos {
+    flex: 0 1 auto !important;
+    height: auto !important;
+    max-height: calc(100vh - 180px) !important;
+    max-height: calc(100dvh - 180px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+}
