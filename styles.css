@@ -2078,3 +2078,19 @@ body.modo-painel-noite .czk-btn-tema-painel .icone-tema-lua{ display:none !impor
     overscroll-behavior: contain;
     padding-right: 4px;
 }
+
+
+/* =====================================================================
+   ABA DELIVERY: cada coluna rola sozinha (igual "Em andamento"), em tela normal e tela cheia.
+   Ajuste fino: mude só os valores de --nx-dl-off (espaço ocupado acima das listas).
+   ===================================================================== */
+#delivery-colunas .delivery-scroll {
+    --nx-dl-off: 300px;
+    max-height: calc(100vh - var(--nx-dl-off));
+    max-height: calc(100dvh - var(--nx-dl-off));
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+}
+#admin-panel.czk-pedidos-tela-cheia #delivery-colunas .delivery-scroll { --nx-dl-off: 200px; }
