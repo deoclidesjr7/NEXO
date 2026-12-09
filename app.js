@@ -4186,6 +4186,13 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // Estado do filtro de leitura das "Conversas de suporte" (clientes): 'todas' | 'nao_lidas' | 'lidas'.
         // Clicar de novo no filtro já ativo volta para 'todas'.
         let suporteFiltroLeitura = 'todas';
+        // Ao sair da tela de suporte, desliga os dois filtros (lista volta a mostrar todas as conversas).
+        function czkResetarFiltroSuporte() {
+            suporteFiltroLeitura = 'todas';
+            ["filtro-suporte-nao-lidas", "filtro-suporte-lidas"].forEach(id => {
+                document.getElementById(id)?.classList.remove("bg-blue-900/40", "text-blue-400");
+            });
+        }
         function filtrarSuporteLeitura(tipo) {
             suporteFiltroLeitura = (suporteFiltroLeitura === tipo) ? 'todas' : tipo;
             renderSuporteGeralAdmin();
@@ -4800,7 +4807,10 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const painelAberto = document.getElementById("admin-panel")?.style.display === "block";
             if(!adminLogado || !painelAberto) { bubble.classList.add("hidden"); return; }
             // some enquanto o próprio chat de suporte já está aberto, pra não ficar redundante
-            if(document.getElementById("modal-chat-suporte")?.style.display === "flex" && !czkChatSuporteAcopladoOculto()) { bubble.classList.add("hidden"); return; }
+            // exceção: filtro "Lidas" ligado na aba de suporte e chegou conversa nova escondida pelo filtro -> a bolinha avisa
+            let filtroEscondeNova = false;
+            try { filtroEscondeNova = czkSuporteTabVisivel() && suporteFiltroLeitura === 'lidas' && conversasSuporteNaoLidas().some(k => k.indexOf('geral_') === 0); } catch(e) {}
+            if(!filtroEscondeNova && document.getElementById("modal-chat-suporte")?.style.display === "flex" && !czkChatSuporteAcopladoOculto()) { bubble.classList.add("hidden"); return; }
             const total = contarMensagensSuporteNaoLidas();
             // se chegou mensagem nova, cancela um "fechei manualmente" anterior
             if(total > bolinhaSuporteUltimoTotal) bolinhaSuporteFechadaManualmente = false;
@@ -10381,6 +10391,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         //  ADMIN: NAVEGAÇÃO DE ABAS
         // =========================================================================
         function switchTab(tabId) { 
+            if(tabId !== "pedidos-ativos") czkResetarFiltroSuporte();
             document.querySelectorAll(".admin-tab-content").forEach(t=>t.classList.remove("active")); 
             document.getElementById(tabId).classList.add("active"); 
             // Mostra o "×" flutuante de "voltar pra Pedidos" em qualquer aba de Configurações;
@@ -10509,6 +10520,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                     btn.classList.remove(...classesAtivas);
                 }
             });
+            if(tab !== "suporte") czkResetarFiltroSuporte();
             const modalDoc = document.getElementById("modal-chat-suporte");
             if(modalDoc && modalDoc.classList.contains("suporte-docado")) {
                 const abaDona = (modalDoc.parentNode && modalDoc.parentNode.id === "cancel-chat-slot") ? 'cancelamentos' : 'suporte';
