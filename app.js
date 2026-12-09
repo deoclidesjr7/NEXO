@@ -4815,7 +4815,18 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             // se chegou mensagem nova, cancela um "fechei manualmente" anterior
             if(total > bolinhaSuporteUltimoTotal) bolinhaSuporteFechadaManualmente = false;
             bolinhaSuporteUltimoTotal = total;
-            if(total === 0 || bolinhaSuporteFechadaManualmente) { bubble.classList.add("hidden"); return; }
+            const miniAberto = miniChaveSuporte !== null;
+            const listaPop = document.getElementById("suporte-lista-pop");
+            if(total === 0 && !miniAberto) {
+                bubble.classList.add("hidden"); bubble.classList.remove("suporte-pisca");
+                if(listaPop) listaPop.style.display = "none";
+                return;
+            }
+            // pisca só quando há não lidas e nenhum popup (lista/mini chat) está aberto
+            const listaAberta = !!listaPop && listaPop.style.display === "block";
+            bubble.classList.toggle("suporte-pisca", total > 0 && !miniAberto && !listaAberta);
+            if(listaAberta) { renderListaPopSuporte(); }
+            if(miniAberto) renderMiniChatSuporte();
             const badge = document.getElementById("suporte-float-badge");
             if(badge) badge.textContent = total > 99 ? "99+" : total;
             bubble.classList.remove("hidden");
@@ -4844,17 +4855,97 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
         // Clique (sem ter arrastado) na bolinha: se só tem 1 conversa não lida, abre ela
         // direto; se tem mais de uma, abre a lista de "Conversas de suporte" no painel.
+        let miniChaveSuporte = null;
+        const czkEscMini = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+        function infoConversaSuporte(chave) {
+            const msgs = chatSuporte[chave] || [];
+            const naoLidas = msgs.filter(m => m.de === 'cliente' && !m.lidoAdmin).length;
+            if(typeof chave === 'string' && chave.indexOf('geral_') === 0) {
+                const meta = chatSuporteMeta[chave];
+                const cli = meta ? clientesCadastrados.find(c => c.whats === meta.clienteWhats) : null;
+                return { chave, msgs, naoLidas, nome: (cli && cli.nome) || (meta && meta.clienteNome) || 'Cliente', motivo: (meta && meta.motivo) || 'Suporte' };
+            }
+            const p = historicoPedidos.find(p => p.id == chave);
+            return { chave, msgs, naoLidas, nome: p ? p.clienteNome : 'Cliente', motivo: p ? 'Pedido ' + formatarNumeroPedido(p) : 'Pedido' };
+        }
+
+        function posicionarPopSuporte(el) {
+            const r = document.getElementById("suporte-float-bubble").getBoundingClientRect();
+            el.style.right = Math.max(10, window.innerWidth - r.right) + "px";
+            el.style.left = "auto";
+            if(r.top > 320) { el.style.bottom = (window.innerHeight - r.top + 10) + "px"; el.style.top = "auto"; }
+            else { el.style.top = (r.bottom + 10) + "px"; el.style.bottom = "auto"; }
+        }
+
+        function renderListaPopSuporte() {
+            const el = document.getElementById("suporte-lista-pop");
+            el.innerHTML = conversasSuporteNaoLidas().map(infoConversaSuporte).map(i =>
+                `<button class="suporte-pop-it" data-chave="${czkEscMini(i.chave)}" onclick="abrirMiniChatSuporte(this.dataset.chave)"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:#1d5fd6">${czkEscMini(i.nome)}</b><span class="suporte-pop-n">${i.naoLidas}</span></div><div class="suporte-pop-mot">Motivo: ${czkEscMini(i.motivo)}</div></button>`).join("");
+        }
+
+        function renderMiniChatSuporte() {
+            if(miniChaveSuporte === null) return;
+            const i = infoConversaSuporte(miniChaveSuporte);
+            document.getElementById("suporte-mini-nome").textContent = i.nome;
+            document.getElementById("suporte-mini-motivo").textContent = "Motivo: " + i.motivo;
+            const box = document.getElementById("suporte-mini-msgs");
+            box.innerHTML = i.msgs.map(m => `<div class="suporte-mini-m ${m.de === 'loja' ? 'loja' : ''}">${m.imagem ? '📷 Foto' : czkEscMini(m.texto)}</div>`).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function abrirMiniChatSuporte(chave) {
+            miniChaveSuporte = chave;
+            document.getElementById("suporte-lista-pop").style.display = "none";
+            renderMiniChatSuporte();
+            const mini = document.getElementById("suporte-mini");
+            posicionarPopSuporte(mini);
+            mini.style.display = "block";
+            atualizarBolinhaSuporte();
+        }
+
+        function fecharMiniChatSuporte() {
+            miniChaveSuporte = null;
+            document.getElementById("suporte-mini").style.display = "none";
+            atualizarBolinhaSuporte();
+        }
+
+        function enviarMiniChatSuporte() {
+            const inp = document.getElementById("suporte-mini-input");
+            const texto = (inp.value || "").trim();
+            if(!texto || miniChaveSuporte === null) return;
+            const antes = chatSuportePedidoAtual;
+            document.getElementById("chat-suporte-input").value = texto;
+            chatSuportePedidoAtual = miniChaveSuporte;
+            enviarMensagemSuporte(); // reaproveita envio + notificação push
+            chatSuportePedidoAtual = antes;
+            if(document.getElementById("modal-chat-suporte")?.style.display === "flex") renderChatSuporte();
+            marcarSuporteComoLidoAdmin(miniChaveSuporte); // responder = conversa lida
+            inp.value = "";
+            renderMiniChatSuporte();
+        }
+
+        function irParaSuporteMini() {
+            const k = miniChaveSuporte;
+            fecharMiniChatSuporte();
+            switchTab("pedidos-ativos");
+            switchSubTabPedidos("suporte");
+            setTimeout(() => abrirChatSuporte(k), 60);
+        }
+
+        // Clique (sem ter arrastado) na bolinha: abre/fecha a lista de conversas não lidas
+        // (ou fecha o mini chat, se estiver aberto).
         function cliqueBolinhaSuporte(event) {
             const bubble = document.getElementById("suporte-float-bubble");
             if(!bubble) return;
             if(bubble.dataset.arrastou === "1") { bubble.dataset.arrastou = "0"; return; }
-            const chaves = conversasSuporteNaoLidas();
-            if(chaves.length === 1) {
-                abrirChatSuporte(chaves[0]);
-            } else {
-                switchTab("pedidos-ativos");
-                switchSubTabPedidos("suporte");
-            }
+            if(miniChaveSuporte !== null) { fecharMiniChatSuporte(); return; }
+            const lista = document.getElementById("suporte-lista-pop");
+            if(lista.style.display === "block") { lista.style.display = "none"; atualizarBolinhaSuporte(); return; }
+            renderListaPopSuporte();
+            posicionarPopSuporte(lista);
+            lista.style.display = "block";
+            atualizarBolinhaSuporte();
         }
 
         // Torna a bolinha arrastável (mouse e toque), e "encosta" na borda mais
