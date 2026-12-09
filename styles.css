@@ -2117,3 +2117,10 @@ body.modo-painel-noite .nx-info-btn{color:#60a5fa !important}
 
 /* Delivery: "Pedidos finalizados" com a mesma largura de "Pedidos em rota" (1 card por linha na coluna) */
 #delivery-colunas #lista-pedidos-finalizados{grid-template-columns:minmax(0,1fr)}
+
+/* Pedidos: sem brilho/sombra de neon ao passar o mouse nos cards */
+#admin-panel:has(#pedidos-ativos.active) #pedidos-ativos .bg-black\/40:hover{box-shadow:none !important}
+
+/* Conversas de suporte: conversa selecionada com borda de 2px nos 4 lados (desenhada por dentro, sem corte) */
+#admin-panel:has(#pedidos-ativos.active) #lista-suporte-geral-admin > .suporte-item-ativo{box-shadow:none !important;border-width:2px !important;border-color:#1d4ed8 !important}
+body.modo-painel-noite #admin-panel:has(#pedidos-ativos.active) #lista-suporte-geral-admin > .suporte-item-ativo{border-color:#60a5fa !important}
