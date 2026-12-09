@@ -2094,3 +2094,9 @@ body.modo-painel-noite .czk-btn-tema-painel .icone-tema-lua{ display:none !impor
     padding-right: 4px;
 }
 #admin-panel.czk-pedidos-tela-cheia #delivery-colunas .delivery-scroll { --nx-dl-off: 200px; }
+
+
+/* Aba Delivery: botão "i" sem contorno; a mensagem (2 linhas) aparece ao lado, só com o mouse em cima */
+#delivery-info-pop{display:none;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;z-index:30;width:max-content;white-space:nowrap;padding:6px 12px;font-size:11px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#delivery-info-btn:hover + #delivery-info-pop,#delivery-info-btn:focus-visible + #delivery-info-pop{display:block}
+@media (max-width:760px){#delivery-info-pop{white-space:normal;width:min(300px,80vw);left:0;top:100%;transform:none;margin:8px 0 0}}
