@@ -4319,10 +4319,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             czkAtualizarTextoTurno();
             pop.style.display = pop.style.display === "none" ? "block" : "none";
         }
-        document.addEventListener("click", (e) => {
-            const pop = document.getElementById("delivery-info-pop");
-            if(pop && pop.style.display !== "none" && !pop.contains(e.target)) pop.style.display = "none";
-        });
+        // (o "i" agora é só hover via CSS; não setar style.display inline, senão o hover nunca mais mostra a mensagem)
 
         // Pedidos cuja entrega já saiu e ainda não foi concluída. Mostra os mesmos dados do
         // "Controle de Entregas" (cliente, endereço, whatsapp, pagamento, status, horário, itens,
