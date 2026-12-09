@@ -4247,10 +4247,90 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             if(chatSuportePedidoAtual === null && czkSuporteTabVisivel()) abrirChatSuporte(itens[0].chave);
         }
 
+        // ===== Aba "Delivery" (antiga "Finalizados"): duas colunas =====
+        // Esquerda: "Pedidos em rota" (entrega em andamento, com o nome do entregador).
+        // Direita: "Pedidos finalizados" (a lista que já existia).
+        // A estrutura é montada por aqui (idempotente), sem depender de mudar o HTML.
+        function czkMontarAbaDelivery() {
+            const cont = document.getElementById("subtab-finalizados-conteudo");
+            const btn = document.getElementById("subtab-btn-finalizados");
+            const lista = document.getElementById("lista-pedidos-finalizados");
+            if(btn && !btn.dataset.czkDelivery) {
+                const w = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
+                let n;
+                while((n = w.nextNode())) {
+                    if(n.nodeValue.indexOf("Finalizados") !== -1) { n.nodeValue = n.nodeValue.replace("Finalizados", "Delivery"); btn.dataset.czkDelivery = "1"; break; }
+                }
+            }
+            if(document.getElementById("lista-pedidos-em-rota")) return; // colunas já estão no index.html
+            if(!cont || !lista || cont.dataset.czkDelivery) return;
+            // título principal da aba: "Pedidos finalizados" -> "Delivery"
+            const w2 = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT);
+            let t;
+            while((t = w2.nextNode())) {
+                if(t.nodeValue.trim() === "Pedidos finalizados") { t.nodeValue = t.nodeValue.replace("Pedidos finalizados", "Delivery"); break; }
+            }
+            const descricao = Array.from(cont.querySelectorAll("p")).find(el => /Mostra apenas os pedidos finalizados/i.test(el.textContent));
+            const grade = document.createElement("div");
+            grade.id = "delivery-colunas";
+            grade.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start;margin-top:12px";
+            const colRota = document.createElement("div");
+            colRota.innerHTML = `
+                <h3 class="flex items-center gap-2 text-sm font-bold text-yellow-400 mb-3"><i class="nxi-lu-truck"></i> Pedidos em rota <span id="contador-em-rota-badge" class="text-xs px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300">0</span></h3>
+                <div id="lista-pedidos-em-rota" class="space-y-3"></div>`;
+            const colFim = document.createElement("div");
+            colFim.innerHTML = `<h3 class="flex items-center gap-2 text-sm font-bold text-emerald-400 mb-3"><i class="ph ph-checks"></i> Pedidos finalizados</h3>`;
+            lista.parentNode.insertBefore(grade, lista);
+            grade.appendChild(colRota);
+            grade.appendChild(colFim);
+            if(descricao) colFim.appendChild(descricao);
+            colFim.appendChild(lista);
+            cont.dataset.czkDelivery = "1";
+        }
+
+        // Pedidos cuja entrega já saiu e ainda não foi concluída. Mostra os mesmos dados do
+        // "Controle de Entregas" (cliente, endereço, whatsapp, pagamento, status, horário, itens,
+        // valor e quanto o entregador recebe) e o nome do entregador.
+        function renderPedidosEmRotaAdmin() {
+            czkMontarAbaDelivery();
+            const container = document.getElementById("lista-pedidos-em-rota");
+            if(!container) return;
+            const emRota = historicoPedidos
+                .filter(p => p.status === "Saiu para entrega" && p.entregador)
+                .sort((a, b) => (b.dataHoraAceite || 0) - (a.dataHoraAceite || 0));
+            const badge = document.getElementById("contador-em-rota-badge");
+            if(badge) badge.textContent = emRota.length;
+            container.innerHTML = emRota.length === 0
+                ? `<div class="text-center text-white/40 text-sm py-6">Nenhum pedido em rota agora.</div>`
+                : emRota.map(p => {
+                    const min = p.dataHoraAceite ? Math.max(0, Math.round((Date.now() - p.dataHoraAceite) / 60000)) : null;
+                    return `
+                    <div class="bg-black/40 border border-yellow-600/50 rounded-xl p-4">
+                        <div class="flex justify-between items-start flex-wrap gap-2">
+                            <p class="text-sm font-bold text-yellow-400">${formatarNumeroPedido(p)} · ${p.clienteNome}</p>
+                            <p class="text-right"><span class="text-base font-bold text-blue-400">R$ ${(p.total || 0).toFixed(2)}</span><br><span class="text-[11px] text-yellow-400">Você recebe: R$ ${czkTaxaRealEntregador(p).toFixed(2)}</span></p>
+                        </div>
+                        <p class="text-xs font-semibold text-blue-300 mt-2"><i class="ph ph-moped"></i> Entregador: ${p.entregador}</p>
+                        <div class="grid gap-y-1 mt-2 text-xs text-white/70">
+                            <p><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
+                            <p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp || '—'}</p>
+                            <p><i class="ph ph-credit-card"></i> ${p.metodo || '—'}</p>
+                        </div>
+                        <p class="text-xs font-semibold text-blue-400 mt-2">Status: ${p.status}</p>
+                        <p class="text-[11px] text-white/60 mt-1"><i class="ph ph-clock"></i> Aceito em: ${p.dataHoraAceite ? formatarDataHora(p.dataHoraAceite) : '—'}${min !== null ? ` · há ${min} min em rota` : ''}</p>
+                        <div class="mt-2 text-xs text-white/70"><strong>Itens:</strong> ${(p.itens || []).join(' · ')}</div>
+                    </div>`;
+                }).join('');
+        }
+        document.addEventListener("DOMContentLoaded", czkMontarAbaDelivery);
+        setInterval(() => { if(typeof adminLogado !== "undefined" && adminLogado) renderPedidosEmRotaAdmin(); }, 60000);
+
         // Lista, na aba "Finalizados", todo pedido cuja entrega já foi concluída (status "Entrega
         // finalizada"). Um pedido entra automaticamente aqui assim que o entregador marca a entrega
         // como concluída, e permanece nessa aba a partir daí.
         function renderPedidosFinalizadosAdmin() {
+            czkMontarAbaDelivery();
+            renderPedidosEmRotaAdmin();
             const container = document.getElementById("lista-pedidos-finalizados");
             if(!container) return;
             const termoBusca = (document.getElementById("busca-finalizados")?.value || "").trim().toLowerCase();
@@ -4276,7 +4356,8 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                             <p class="text-xs text-white/50">Finalizado em: ${p.dataHoraPedidoPronto ? formatarDataHora(p.dataHoraPedidoPronto) : '—'}</p>
                         </div>
                         <p class="text-xs text-white/60 mt-1">${p.data} às ${p.hora} · Total R$ ${p.total.toFixed(2)}</p>
-                        <p class="text-xs text-yellow-300 mt-1"><i class="ph ph-truck"></i> Status da entrega: ${p.status}${p.entregador ? ` · Entregador: ${p.entregador}` : ''}</p>
+                        <p class="text-xs text-yellow-300 mt-1"><i class="ph ph-truck"></i> Status da entrega: ${p.status}</p>
+                        ${p.entregador ? `<p class="text-xs font-semibold text-blue-300 mt-1"><i class="ph ph-moped"></i> Entregador: ${p.entregador}</p>` : ''}
                         <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 mt-2 text-xs text-white/70">
                             <p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp || '—'}</p>
                             <p><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo || '—'}</p>
