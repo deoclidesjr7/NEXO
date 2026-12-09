@@ -2106,3 +2106,14 @@ body.modo-painel-noite .czk-btn-tema-painel .icone-tema-lua{ display:none !impor
 #delivery-info-btn{color:#1d4ed8 !important}
 body.modo-painel-noite #delivery-info-pop{background:#0f1a2e !important;border-color:rgba(120,165,255,.32) !important;color:#e8eefb !important}
 body.modo-painel-noite #delivery-info-btn{color:#60a5fa !important}
+
+/* Botão "i" (balão ao passar o mouse) nas abas Cancelamentos, Retirada e Balcão: mesmo estilo do Delivery */
+.nx-info-pop{display:none;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;z-index:30;width:max-content;white-space:nowrap;padding:6px 12px;font-size:11px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25);background:#ffffff !important;border-color:rgba(30,60,120,.30) !important;color:#0d1730 !important}
+.nx-info-btn{color:#1d4ed8 !important}
+.nx-info-btn:hover + .nx-info-pop,.nx-info-btn:focus-visible + .nx-info-pop{display:block}
+body.modo-painel-noite .nx-info-pop{background:#0f1a2e !important;border-color:rgba(120,165,255,.32) !important;color:#e8eefb !important}
+body.modo-painel-noite .nx-info-btn{color:#60a5fa !important}
+@media (max-width:760px){.nx-info-pop{white-space:normal;width:min(300px,80vw);left:0;top:100%;transform:none;margin:8px 0 0}}
+
+/* Delivery: "Pedidos finalizados" com a mesma largura de "Pedidos em rota" (1 card por linha na coluna) */
+#delivery-colunas #lista-pedidos-finalizados{grid-template-columns:minmax(0,1fr)}
