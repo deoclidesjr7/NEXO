@@ -512,7 +512,7 @@
                     <button id="subtab-btn-suporte" onclick="switchSubTabPedidos('suporte')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-chat-circle-dots"></i> Conversas de suporte <span id="contador-suporte-badge" class="hidden bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
                     <button id="subtab-btn-retirada" onclick="switchSubTabPedidos('retirada')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-shopping-bag text-orange-400"></i> Retirada <span id="contador-retirada-badge" class="hidden bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
                     <button id="subtab-btn-balcao" onclick="switchSubTabPedidos('balcao')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-storefront text-amber-400"></i> Balcão <span id="contador-balcao-badge" class="hidden bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
-                    <button id="subtab-btn-finalizados" onclick="switchSubTabPedidos('finalizados')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-checks text-emerald-400"></i> Finalizados</button>
+                    <button id="subtab-btn-finalizados" onclick="switchSubTabPedidos('finalizados')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="nxi-lu-truck text-emerald-400"></i> Delivery</button>
                     </nav>
                     <div id="pedidos-subtabs-tray-end">
                         <button id="btn-tela-cheia-pedidos" onclick="czkToggleTelaCheiaPedidos()" title="Tela cheia (mais espaço pra ver os pedidos)" aria-label="Tela cheia" class="flex items-center"><i id="icone-tela-cheia-pedidos" class="ph ph-arrows-out"></i></button>
@@ -572,9 +572,18 @@
                 </div>
 
                 <div id="subtab-finalizados-conteudo" style="display:none;">
-                    <div class="flex justify-between items-center mb-5 flex-wrap gap-3"><h3 class="text-xl font-semibold text-emerald-400"><i class="ph ph-checks"></i> Pedidos finalizados</h3><div class="relative w-full sm:w-80"><i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i><input type="text" id="busca-finalizados" oninput="renderPedidosFinalizadosAdmin()" placeholder="Buscar por nome, telefone, rua, nº do pedido ou comida" class="w-full rounded-xl pl-9 pr-3 py-2.5 bg-[#16243c] border border-blue-800 text-white text-sm placeholder-slate-500"></div></div>
-                    <p class="text-white/50 text-xs mb-3">Mostra apenas os pedidos finalizados hoje (a partir da meia-noite). O histórico completo continua disponível na aba Histórico.</p>
-                    <div id="lista-pedidos-finalizados" class="space-y-3 overflow-y-auto"></div>
+                    <div class="flex justify-between items-center mb-5 flex-wrap gap-3"><h3 class="text-xl font-semibold text-emerald-400"><i class="nxi-lu-truck"></i> Delivery</h3><div class="relative w-full sm:w-80"><i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i><input type="text" id="busca-finalizados" oninput="renderPedidosFinalizadosAdmin()" placeholder="Buscar por nome, telefone, rua, nº do pedido ou comida" class="w-full rounded-xl pl-9 pr-3 py-2.5 bg-[#16243c] border border-blue-800 text-white text-sm placeholder-slate-500"></div></div>
+                    <div id="delivery-colunas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start;">
+                        <div>
+                            <h4 class="flex items-center gap-2 text-sm font-bold text-yellow-400 mb-3"><i class="ph ph-moped"></i> Pedidos em rota <span id="contador-em-rota-badge" class="text-xs px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300">0</span></h4>
+                            <div id="lista-pedidos-em-rota" class="space-y-3 overflow-y-auto"></div>
+                        </div>
+                        <div>
+                            <h4 class="flex items-center gap-2 text-sm font-bold text-emerald-400 mb-3"><i class="ph ph-checks"></i> Pedidos finalizados</h4>
+                            <p class="text-white/50 text-xs mb-3">Mostra apenas os pedidos finalizados hoje (a partir da meia-noite). O histórico completo continua disponível na aba Histórico.</p>
+                            <div id="lista-pedidos-finalizados" class="space-y-3 overflow-y-auto"></div>
+                        </div>
+                    </div>
                 </div>
             </div></div>
 
