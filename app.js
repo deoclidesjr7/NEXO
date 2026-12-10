@@ -5781,6 +5781,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         //  um entregador, é arrastável e some ao abrir a conversa correspondente)
         // =========================================================================
         let bolinhaEntregadorFechadaManualmente = false;
+        let miniLoginEntregador = null;
         let bolinhaEntregadorUltimoTotal = 0;
         let bolinhaEntregadorPosicionada = false;
 
@@ -5810,7 +5811,18 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const total = contarMensagensEntregadorNaoLidas();
             if(total > bolinhaEntregadorUltimoTotal) bolinhaEntregadorFechadaManualmente = false;
             bolinhaEntregadorUltimoTotal = total;
-            if(total === 0 || bolinhaEntregadorFechadaManualmente) { bubble.classList.add("hidden"); return; }
+            const miniAbertoEnt = miniLoginEntregador !== null;
+            const listaPopEnt = document.getElementById("entregador-lista-pop");
+            if((total === 0 && !miniAbertoEnt) || bolinhaEntregadorFechadaManualmente) {
+                bubble.classList.add("hidden"); bubble.classList.remove("entregador-pisca");
+                if(listaPopEnt) listaPopEnt.style.display = "none";
+                return;
+            }
+            // efeito de chamada só quando há não lidas e nenhum popup (lista/mini chat) está aberto
+            const listaAbertaEnt = !!listaPopEnt && listaPopEnt.style.display === "block";
+            bubble.classList.toggle("entregador-pisca", total > 0 && !miniAbertoEnt && !listaAbertaEnt);
+            if(listaAbertaEnt) renderListaPopEntregador();
+            if(miniAbertoEnt) renderMiniChatEntregador();
             const badge = document.getElementById("entregador-float-badge");
             if(badge) badge.textContent = total > 99 ? "99+" : total;
             bubble.classList.remove("hidden");
@@ -5834,6 +5846,8 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         function fecharBolinhaEntregador(event) {
             event.stopPropagation();
             bolinhaEntregadorFechadaManualmente = true;
+            miniLoginEntregador = null;
+            ["entregador-mini","entregador-lista-pop"].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = "none"; });
             document.getElementById("entregador-float-bubble")?.classList.add("hidden");
         }
 
@@ -5843,9 +5857,81 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const bubble = document.getElementById("entregador-float-bubble");
             if(!bubble) return;
             if(bubble.dataset.arrastou === "1") { bubble.dataset.arrastou = "0"; return; }
+            if(miniLoginEntregador !== null) { fecharMiniChatEntregador(); return; }
+            const lista = document.getElementById("entregador-lista-pop");
+            if(lista.style.display === "block") { lista.style.display = "none"; atualizarBolinhaEntregador(); return; }
             const logins = loginsEntregadorNaoLidos();
+            if(logins.length === 1) { abrirMiniChatEntregador(logins[0]); return; }
+            renderListaPopEntregador();
+            posicionarPopEntregador(lista);
+            lista.style.display = "block";
+            atualizarBolinhaEntregador();
+        }
+
+        // ===== Mini cartão de chat com entregador (abre a partir da bolinha) =====
+
+        function posicionarPopEntregador(el) {
+            const r = document.getElementById("entregador-float-bubble").getBoundingClientRect();
+            el.style.right = Math.max(10, window.innerWidth - r.right) + "px";
+            el.style.left = "auto";
+            if(r.top > 320) { el.style.bottom = (window.innerHeight - r.top + 10) + "px"; el.style.top = "auto"; }
+            else { el.style.top = (r.bottom + 10) + "px"; el.style.bottom = "auto"; }
+        }
+
+        function renderListaPopEntregador() {
+            const el = document.getElementById("entregador-lista-pop");
+            el.innerHTML = loginsEntregadorNaoLidos().map(login => {
+                const n = (chatEntregadores[login] || []).filter(m => m.de === 'entregador' && !m.lidoAdmin).length;
+                return `<button class="suporte-pop-it" data-login="${czkEscMini(login)}" onclick="abrirMiniChatEntregador(this.dataset.login)"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:#1d5fd6">${czkEscMini(login)}</b><span class="suporte-pop-n">${n}</span></div><div class="suporte-pop-mot">Entregador</div></button>`;
+            }).join("");
+        }
+
+        function renderMiniChatEntregador() {
+            if(miniLoginEntregador === null) return;
+            document.getElementById("entregador-mini-nome").textContent = miniLoginEntregador;
+            const box = document.getElementById("entregador-mini-msgs");
+            box.innerHTML = (chatEntregadores[miniLoginEntregador] || []).map(m => `<div class="suporte-mini-m ${m.de === 'admin' ? 'loja' : ''}">${m.imagem ? '📷 Foto' : czkEscMini(m.texto)}</div>`).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function abrirMiniChatEntregador(login) {
+            miniLoginEntregador = login;
+            document.getElementById("entregador-lista-pop").style.display = "none";
+            renderMiniChatEntregador();
+            const mini = document.getElementById("entregador-mini");
+            posicionarPopEntregador(mini);
+            mini.style.display = "block";
+            marcarEntregadorComoLidoAdmin(login);
+            atualizarBolinhaEntregador();
+        }
+
+        function fecharMiniChatEntregador() {
+            miniLoginEntregador = null;
+            document.getElementById("entregador-mini").style.display = "none";
+            atualizarBolinhaEntregador();
+        }
+
+        function enviarMiniChatEntregador() {
+            const inp = document.getElementById("entregador-mini-input");
+            const texto = (inp.value || "").trim();
+            const login = miniLoginEntregador;
+            if(!texto || login === null) return;
+            if(!chatEntregadores[login]) chatEntregadores[login] = [];
+            chatEntregadores[login].push({ de: 'admin', texto, hora: Date.now(), lidoAdmin: true, lidoEntregador: false });
+            czkSave("czk_chat_entregadores", chatEntregadores);
+            inp.value = "";
+            marcarEntregadorComoLidoAdmin(login);
+            renderMiniChatEntregador();
+            if(typeof renderChatAdminConversa === "function") renderChatAdminConversa(login);
+            if(typeof renderListaEntregadoresChatAdmin === "function") renderListaEntregadoresChatAdmin();
+            atualizarBolinhaEntregador();
+        }
+
+        function irParaEntregadorMini() {
+            const login = miniLoginEntregador;
+            fecharMiniChatEntregador();
             switchTab("mapa-entregadores");
-            if(logins.length === 1) abrirChatAdminComEntregador(logins[0]);
+            if(login) setTimeout(() => abrirChatAdminComEntregador(login), 60);
         }
 
         // Torna a bolinha arrastável (mouse e toque), igual à bolinha de suporte.
