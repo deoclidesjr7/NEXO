@@ -1417,14 +1417,18 @@ body.modo-painel-noite #admin-panel:has(#pedidos-ativos.active) {
 
 /* número do pedido (#0089) em mono ciano */
 #admin-panel:has(#pedidos-ativos.active) #pedidos-ativos .bg-black\/40 .flex.justify-between.items-start > div > p:first-child {
-    font-family:var(--tk-mono); font-size:13px; font-weight:700; letter-spacing:.04em; color:var(--tk-cyan) !important;
+    font-family:'Inter',system-ui,sans-serif; font-size:16px; font-weight:700; letter-spacing:0; font-variant-numeric:tabular-nums; color:var(--tk-cyan) !important;
 }
 /* total + botão de imprimir */
 #admin-panel:has(#pedidos-ativos.active) #pedidos-ativos .czk-caixa-valor-pedido {
     background:transparent !important; border-color:transparent !important; padding:0 !important; gap:10px !important;
 }
 #admin-panel:has(#pedidos-ativos.active) #pedidos-ativos .czk-caixa-valor-pedido span {
-    color:var(--tk-blue) !important; font-family:var(--tk-mono); font-weight:700 !important; font-size:18px !important;
+    color:var(--tk-blue) !important; font-family:'Inter',system-ui,sans-serif; font-weight:700 !important; font-size:20px !important;
+    font-variant-numeric:tabular-nums; letter-spacing:-.01em;
+}
+#admin-panel:has(#pedidos-ativos.active) #pedidos-ativos .czk-caixa-valor-pedido span.czk-moeda {
+    color:var(--tk-dim) !important; font-size:13px !important; font-weight:600 !important;
 }
 #admin-panel:has(#pedidos-ativos.active) #pedidos-ativos .czk-caixa-valor-pedido button {
     background:var(--tk-surface) !important; border:1px solid var(--tk-line2) !important; color:var(--tk-accent) !important;
@@ -2122,3 +2126,16 @@ body.modo-painel-noite .nx-info-btn{color:#60a5fa !important}
 /* Conversas de suporte: conversa selecionada com borda de 2px nos 4 lados (desenhada por dentro, sem corte) */
 #admin-panel:has(#pedidos-ativos.active) #lista-suporte-geral-admin > .suporte-item-ativo{box-shadow:none !important;border-width:2px !important;border-color:#1d4ed8 !important}
 body.modo-painel-noite #admin-panel:has(#pedidos-ativos.active) #lista-suporte-geral-admin > .suporte-item-ativo{border-color:#60a5fa !important}
+
+
+/* ===== Linhas de frete / desconto / cupom / troco / cortesia (paleta profissional) ===== */
+.czk-x-neutro { color:#334155 !important; font-weight:600; }
+.czk-x-dim    { color:#64748b !important; font-weight:400; }
+.czk-x-atencao{ color:#b45309 !important; font-weight:600; }
+.czk-x-benef  { color:#15803d !important; font-weight:600; }
+.czk-x-origem { color:#64748b !important; font-weight:400; }
+body.modo-painel-noite .czk-x-neutro { color:#cbd5e1 !important; }
+body.modo-painel-noite .czk-x-dim    { color:#94a3b8 !important; }
+body.modo-painel-noite .czk-x-atencao{ color:#fbbf24 !important; }
+body.modo-painel-noite .czk-x-benef  { color:#4ade80 !important; }
+body.modo-painel-noite .czk-x-origem { color:#94a3b8 !important; }
