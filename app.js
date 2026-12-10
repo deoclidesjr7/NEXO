@@ -4136,8 +4136,11 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const badge = document.getElementById("contador-cancelamentos-badge");
             if(badge) { badge.textContent = pendentes.length; badge.classList.toggle("hidden", pendentes.length === 0); }
 
+            // bloco "Solicitações pendentes" só aparece quando há solicitação
+            const blocoPendentes = pendentesContainer.parentElement;
+            if(blocoPendentes) blocoPendentes.classList.toggle("hidden", pendentes.length === 0);
             pendentesContainer.innerHTML = pendentes.length === 0
-                ? `<div class="text-center text-white/40 text-sm py-6">Nenhuma solicitação pendente.</div>`
+                ? ``
                 : pendentes.map(p => `
                     <div class="bg-yellow-950/20 border border-yellow-600/50 rounded-xl p-4">
                         <div class="flex justify-between items-start flex-wrap gap-2">
