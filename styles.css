@@ -705,7 +705,6 @@
             min-width: 20px; height: 20px; padding: 0 4px;
             border-radius: 999px;
             display: flex; align-items: center; justify-content: center;
-            border: 2px solid #101a2c;
             pointer-events: none;
         }
         .suporte-float-x {
@@ -748,7 +747,6 @@
             min-width: 20px; height: 20px; padding: 0 4px;
             border-radius: 999px;
             display: flex; align-items: center; justify-content: center;
-            border: 2px solid #101a2c;
             pointer-events: none;
         }
         .entregador-float-x {
