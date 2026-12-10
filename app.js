@@ -4870,12 +4870,43 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             return { chave, msgs, naoLidas, nome: p ? p.clienteNome : 'Cliente', motivo: p ? 'Pedido ' + formatarNumeroPedido(p) : 'Pedido' };
         }
 
+        // Posiciona um cartão (lista/mini chat) ao lado da bolinha, no lado que cabe,
+        // sem nunca sair da tela.
+        function czkPosicionarPopNaBolinha(el, bubbleId) {
+            const bubble = document.getElementById(bubbleId);
+            if(!el || !bubble) return;
+            const r = bubble.getBoundingClientRect();
+            const estavaOculto = getComputedStyle(el).display === "none";
+            if(estavaOculto) { el.style.visibility = "hidden"; el.style.display = "block"; }
+            const w = el.offsetWidth, h = el.offsetHeight;
+            if(estavaOculto) { el.style.display = "none"; el.style.visibility = ""; }
+            const vw = window.innerWidth, vh = window.innerHeight, m = 10;
+            const lim = (v, min, max) => Math.max(min, Math.min(v, max));
+            let left, top;
+            const cabeDireita = vw - r.right - m >= w + m, cabeEsquerda = r.left - m >= w + m;
+            if(cabeDireita || cabeEsquerda) {
+                const naEsquerdaDaTela = (r.left + r.width / 2) < vw / 2;
+                left = (naEsquerdaDaTela ? cabeDireita : !cabeEsquerda) ? r.right + m : r.left - m - w;
+                top = r.bottom - h;
+            } else {
+                left = r.left + r.width / 2 - w / 2;
+                top = (r.top - m - h >= m) ? r.top - m - h : r.bottom + m;
+            }
+            el.style.left = lim(left, m, vw - w - m) + "px";
+            el.style.top = lim(top, m, vh - h - m) + "px";
+            el.style.right = "auto"; el.style.bottom = "auto";
+        }
+
+        // Reposiciona os cartões abertos depois de arrastar uma bolinha.
+        function czkReposicionarPopsBolinhas() {
+            [["suporte-lista-pop","suporte-float-bubble"],["suporte-mini","suporte-float-bubble"],["entregador-lista-pop","entregador-float-bubble"],["entregador-mini","entregador-float-bubble"]].forEach(([id, b]) => {
+                const el = document.getElementById(id);
+                if(el && el.style.display === "block") czkPosicionarPopNaBolinha(el, b);
+            });
+        }
+
         function posicionarPopSuporte(el) {
-            const r = document.getElementById("suporte-float-bubble").getBoundingClientRect();
-            el.style.right = Math.max(10, window.innerWidth - r.right) + "px";
-            el.style.left = "auto";
-            if(r.top > 320) { el.style.bottom = (window.innerHeight - r.top + 10) + "px"; el.style.top = "auto"; }
-            else { el.style.top = (r.bottom + 10) + "px"; el.style.bottom = "auto"; }
+            czkPosicionarPopNaBolinha(el, "suporte-float-bubble");
         }
 
         function renderListaPopSuporte() {
@@ -4979,14 +5010,8 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 arrastando = false;
                 bubble.classList.remove("arrastando");
                 bubble.dataset.arrastou = moveuBastante ? "1" : "0";
-                if(moveuBastante) {
-                    const rect = bubble.getBoundingClientRect();
-                    const encostaEsquerda = (rect.left + rect.width / 2) < (window.innerWidth / 2);
-                    bubble.style.transition = "left .25s ease, right .25s ease";
-                    if(encostaEsquerda) { bubble.style.left = "10px"; bubble.style.right = "auto"; }
-                    else { bubble.style.left = "auto"; bubble.style.right = "10px"; }
-                    setTimeout(() => { bubble.style.transition = ""; }, 260);
-                }
+                // solta onde o usuário largou (sem encostar na borda) e reposiciona cartões abertos
+                if(moveuBastante) czkReposicionarPopsBolinhas();
             }
             bubble.addEventListener("pointerdown", (e) => {
                 if(e.target.closest(".suporte-float-x")) return;
@@ -5871,11 +5896,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // ===== Mini cartão de chat com entregador (abre a partir da bolinha) =====
 
         function posicionarPopEntregador(el) {
-            const r = document.getElementById("entregador-float-bubble").getBoundingClientRect();
-            el.style.right = Math.max(10, window.innerWidth - r.right) + "px";
-            el.style.left = "auto";
-            if(r.top > 320) { el.style.bottom = (window.innerHeight - r.top + 10) + "px"; el.style.top = "auto"; }
-            else { el.style.top = (r.bottom + 10) + "px"; el.style.bottom = "auto"; }
+            czkPosicionarPopNaBolinha(el, "entregador-float-bubble");
         }
 
         function renderListaPopEntregador() {
@@ -5964,14 +5985,8 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 arrastando = false;
                 bubble.classList.remove("arrastando");
                 bubble.dataset.arrastou = moveuBastante ? "1" : "0";
-                if(moveuBastante) {
-                    const rect = bubble.getBoundingClientRect();
-                    const encostaEsquerda = (rect.left + rect.width / 2) < (window.innerWidth / 2);
-                    bubble.style.transition = "left .25s ease, right .25s ease";
-                    if(encostaEsquerda) { bubble.style.left = "10px"; bubble.style.right = "auto"; }
-                    else { bubble.style.left = "auto"; bubble.style.right = "10px"; }
-                    setTimeout(() => { bubble.style.transition = ""; }, 260);
-                }
+                // solta onde o usuário largou (sem encostar na borda) e reposiciona cartões abertos
+                if(moveuBastante) czkReposicionarPopsBolinhas();
             }
             bubble.addEventListener("pointerdown", (e) => {
                 if(e.target.closest(".entregador-float-x")) return;
