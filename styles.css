@@ -2139,3 +2139,13 @@ body.modo-painel-noite .czk-x-dim    { color:#94a3b8 !important; }
 body.modo-painel-noite .czk-x-atencao{ color:#fbbf24 !important; }
 body.modo-painel-noite .czk-x-benef  { color:#4ade80 !important; }
 body.modo-painel-noite .czk-x-origem { color:#94a3b8 !important; }
+
+/* Itens dos pedidos novos/em andamento: 14px, quantidade em negrito */
+#admin-panel:has(#pedidos-ativos.active) #lista-pedidos-novos .czk-itens-pedido-lista,
+#admin-panel:has(#pedidos-ativos.active) #lista-pedidos-ativos .czk-itens-pedido-lista { font-size:14px; line-height:1.5; color:var(--tk-fg) !important; }
+#lista-pedidos-novos .czk-qtd, #lista-pedidos-ativos .czk-qtd { font-weight:700; }
+/* Botões do pedido em andamento (delivery): uma linha, Finalizar antes do seletor */
+#lista-pedidos-ativos .czk-acoes-entrega { flex-wrap:nowrap !important; }
+#lista-pedidos-ativos .czk-acoes-entrega .czk-btn-finalizar { order:-1; white-space:nowrap; flex-shrink:0; }
+#lista-pedidos-ativos .czk-acoes-entrega select { flex:1 1 0; min-width:0; }
+#lista-pedidos-ativos .czk-acoes-entrega button:not(.czk-btn-finalizar) { white-space:nowrap; flex-shrink:0; }
