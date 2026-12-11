@@ -3651,6 +3651,9 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         
         function renderOpcoesPedido(pedidoId) {
             return `<div id="menu-opcoes-${pedidoId}" style="display: none; position: absolute; top: 40px; right: 0; background: white; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 100; min-width: 220px; flex-direction: column;" class="absolute">
+                <button onclick="czkEditarPedido(${pedidoId})" style="padding: 10px 14px; text-align: left; border: none; background: transparent; cursor: pointer; font-size: 13px; color: #333; display: flex; align-items: center; gap: 10px;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='transparent'">
+                    <span>✏️</span> Editar pedido
+                </button>
                 <button onclick="abrirChatCliente(${pedidoId})" style="padding: 10px 14px; text-align: left; border: none; background: transparent; cursor: pointer; font-size: 13px; color: #333; display: flex; align-items: center; gap: 10px;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='transparent'">
                     <span>💬</span> Abrir Chat c/ Cliente
                 </button>
@@ -3719,8 +3722,110 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             fecharMenuOpcoes(pedidoId);
         }
 
+        // =========================================================================
+        //  EM ANDAMENTO v2 — cards com cronômetro por urgência, filtro por tipo, resumo
+        //  e edição de pedido. Mesmo padrão visual do Delivery (tokens --tk-*, dia/noite).
+        //  Pedido novo = status "Em preparo"; em andamento = "Em produção" (ver czkStatusLabel).
+        // =========================================================================
+        let czkAndTipoFiltro = "todos";
+        let czkAndEntSel = {}; // entregador escolhido em cada card (sobrevive ao redesenho da lista)
+        const CZK_AND_NOVO_ATENCAO_MIN = 3; // "Aguardando aceite": amarelo em 3 min
+        const CZK_AND_NOVO_ATRASO_MIN = 5;  // e vermelho em 5 min
+        const CZK_AND_TIPOS = [["todos", "Todos"], ["entrega", "Delivery"], ["retirada", "Retirada"], ["mesa", "Balcão"]];
+        const czkAndBRL = v => "R$ " + (Number(v) || 0).toFixed(2).replace(".", ",");
+        function czkAndTipo(p) { return p.tipoEntrega === 'retirada' ? 'retirada' : (p.tipoEntrega === 'mesa' ? 'mesa' : 'entrega'); }
+        function czkAndRotuloTipo(t) { return ({ entrega: "Delivery", retirada: "Retirada", mesa: "Balcão" })[t] || "Delivery"; }
+        function czkAndFmt(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+        // Cronômetro do card. Novo: tempo esperando o aceite. Em preparo: usa o MESMO cálculo da cozinha
+        // (tempo padrão/por categoria e aviso de antecedência das configurações da cozinha).
+        function czkAndTempo(p) {
+            if(p.status === "Em preparo") {
+                const ms = Date.now() - p.id, min = ms / 60000;
+                const atrasado = min >= CZK_AND_NOVO_ATRASO_MIN;
+                return { cls: atrasado ? "and-bad" : (min >= CZK_AND_NOVO_ATENCAO_MIN ? "and-warn" : "and-ok"), txt: "Aguardando aceite " + czkAndFmt(ms), restante: -min, atrasado };
+            }
+            const info = czkTempoCozinha(p);
+            const ms = Math.abs(info.restanteMin) * 60000;
+            return {
+                cls: info.estado === 'tempo-atrasado' ? "and-bad" : (info.estado === 'tempo-atencao' ? "and-warn" : "and-ok"),
+                txt: info.restanteMin > 0 ? "Faltam " + czkAndFmt(ms) + " para o prazo" : "Atrasado " + czkAndFmt(ms),
+                restante: info.restanteMin, atrasado: info.estado === 'tempo-atrasado'
+            };
+        }
+        function czkBadgeAlterado(p) {
+            if(!p || !p.alterado) return '';
+            const hora = p.alterado.em ? new Date(p.alterado.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+            const vezes = p.alterado.vezes > 1 ? ` (${p.alterado.vezes}x)` : '';
+            return `<span class="and-tag and-tag-alt" title="Pedido editado${hora ? ' às ' + hora : ''}${p.alterado.totalOriginal != null ? ' · valor original ' + czkAndBRL(p.alterado.totalOriginal) : ''}">✏️ Alterado${vezes}</span>`;
+        }
+        function czkAndRenderFiltro() {
+            const box = document.getElementById("andamento-filtro-tipo");
+            if(!box) return;
+            box.innerHTML = CZK_AND_TIPOS.map(([k, r]) => `<button type="button" class="dlv-f${czkAndTipoFiltro === k ? " on" : ""}" onclick="czkAndSetTipo('${k}')">${r}</button>`).join("");
+        }
+        function czkAndSetTipo(k) { czkAndTipoFiltro = k; renderPedidosAtivos(); }
+        function czkAndRenderResumo() {
+            const el = document.getElementById("andamento-resumo");
+            if(!el) return;
+            const ativos = historicoPedidos.filter(p => p.status === "Em preparo" || p.status === "Em produção" || p.status === "Cliente não encontrado");
+            const novos = ativos.filter(p => p.status === "Em preparo").length;
+            const atrasados = ativos.filter(p => czkAndTempo(p).atrasado).length;
+            el.innerHTML = `<span class="dlv-pill"><b>${novos}</b> novos</span><span class="dlv-pill"><b>${ativos.length - novos}</b> em preparo</span><span class="dlv-pill${atrasados ? " dlv-pill-bad" : ""}"><b>${atrasados}</b> atrasados</span>`;
+        }
+        function czkAndCardHTML(p) {
+            const e = czkEscMini, t = czkAndTempo(p), tipo = czkAndTipo(p);
+            const novo = p.status === "Em preparo", cnf = p.status === "Cliente não encontrado";
+            const taxa = tipo === 'entrega' ? (Number(p.freteValor) || 0) : 0;
+            const itens = (p.itens || []).map(i => '<div>• ' + e(i).replace(/(\sx\d+)$/, '<b>$1</b>') + '</div>').join('');
+            const linhas = [];
+            if(tipo === 'entrega') {
+                const real = czkTaxaRealEntregador(p);
+                if(taxa === 0 && real > 0) linhas.push(`Taxa (cliente): R$ 0,00 (grátis) · entregador recebe ${czkAndBRL(real)}`);
+                else if(taxa > 0 && real !== taxa) linhas.push(`Entregador recebe ${czkAndBRL(real)}`);
+            }
+            if(p.trocoPara) linhas.push(`Troco para: R$ ${e(p.trocoPara)}`);
+            (p.beneficiosAplicados || []).forEach(b => {
+                if(b.tipo === 'desconto') linhas.push(`<span class="and-ben">Desconto aplicado: -${czkAndBRL(b.valor)} · ${e(b.origem)}</span>`);
+                else if(b.tipo === 'frete') linhas.push(`<span class="and-ben">Frete grátis · ${e(b.origem)}</span>`);
+                else if(b.tipo === 'brinde') linhas.push(`<span class="and-ben">Brinde: ${e(b.nomeItem || '')} · ${e(b.origem)}</span>`);
+            });
+            if(p.observacoes) linhas.push(`<b>Obs:</b> ${e(p.observacoes)}`);
+            if(p.notaInterna) linhas.push(`<b>Nota interna:</b> ${e(p.notaInterna)}`);
+            const local = tipo === 'retirada' ? 'Retirada no local — não sai para entrega'
+                : (tipo === 'mesa' ? e(nomeMesa(p.numeroMesa)) + (p.nomeGarcom ? ' · garçom ' + e(p.nomeGarcom) : '')
+                : e(p.endereco || '—') + (p.cidade ? ', ' + e(p.cidade) : ''));
+            const ent = czkAndEntSel[p.id] || "";
+            const btnPrint = `<button type="button" class="and-btn" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i> Imprimir</button>`;
+            let acts;
+            if(novo) {
+                acts = `<button type="button" class="and-btn am" onclick="aceitarPedidoAdmin(${p.id})"><i class="ph ph-check"></i> Aceitar pedido</button>` + btnPrint;
+            } else if(tipo === 'entrega') {
+                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>`
+                    + `<select id="entregador-direto-${p.id}" class="and-btn and-sel" aria-label="Entregador" onchange="czkAndEntSel[${p.id}]=this.value"><option value="">Selecione o entregador...</option>${entregadores.map(x => `<option value="${e(x.login)}"${ent === x.login ? " selected" : ""}>${e(x.login)}</option>`).join("")}</select>`
+                    + `<button type="button" class="and-btn p" onclick="entregarParaEntregadorAdmin(${p.id})"><i class="ph ph-moped"></i> Entregar p/</button>`
+                    + `<button type="button" class="and-btn and-ico" title="Imprimir" aria-label="Imprimir" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i></button>`;
+            } else if(tipo === 'mesa') {
+                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>`
+                    + `<select id="garcom-direto-${p.id}" class="and-btn and-sel" aria-label="Garçom"><option value="">Selecione o garçom...</option>${garcons.map(g => `<option value="${e(g.login)}">${e(g.nome || g.login)}</option>`).join("")}</select>`
+                    + `<button type="button" class="and-btn p" onclick="atribuirAoGarcomAdmin(${p.id})"><i class="nxi-lu-concierge-bell"></i> Atribuir</button>` + btnPrint;
+            } else {
+                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>` + btnPrint;
+            }
+            const servir = (tipo === 'mesa' && !novo) ? `<div class="and-servir"><button type="button" class="and-btn" onclick="toggleItensAndamento(${p.id})"><i class="nxi-lu-concierge-bell"></i> ${andamentoItensExpandidos[p.id] ? 'Esconder itens' : 'Servir itens'}</button>${andamentoItensExpandidos[p.id] ? `<div style="margin-top:8px">${gerarStatusItensPedidosMesaHTML([p])}</div>` : ''}</div>` : '';
+            return `<article class="and-card ${t.cls}" data-pid="${p.id}">`
+                + `<div class="and-kb" role="button" tabindex="0" aria-label="Mais opções" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>`
+                + (p.cancelamentoPendente ? `<p class="and-ban"><i class="ph ph-warning"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>` : '')
+                + (cnf ? `<p class="and-ban"><i class="nxi-lu-user-x"></i> O entregador não encontrou o cliente — pedido voltou pra loja. Reatribua um entregador ou entre em contato.</p>` : '')
+                + `<div class="and-hd"><p class="and-tt"><small>${e(formatarNumeroPedido(p))}</small>${e(p.clienteNome || p.cliente || '')}<span class="and-tag">${czkAndRotuloTipo(tipo)}</span>${czkBadgeAlterado(p)}${p.prioridade === 'alta' ? '<span class="and-tag and-tag-prio">⭐ Prioridade</span>' : ''}</p>`
+                + `<p class="and-tot">${czkAndBRL(p.total)}${taxa > 0 ? `<small>taxa de entrega ${czkAndBRL(taxa)}</small>` : ''}${p.alterado ? `<small>antes ${czkAndBRL(p.alterado.totalOriginal)}</small>` : ''}</p></div>`
+                + `<div class="and-row"><span class="and-timer"><i></i><span class="and-tm">${t.txt}</span></span><span class="and-st">${e(czkStatusLabel(p.status))}</span></div>`
+                + `<div><p class="and-addr">${local}</p><p class="and-meta"><span>${e(p.whatsapp || '—')}</span><span>${e(p.metodo || '—')}</span></p>${linhas.length ? `<p class="and-meta and-ex">${linhas.map(l => `<span>${l}</span>`).join('')}</p>` : ''}</div>`
+                + `<div class="and-itens">${itens}</div><div class="and-acts">${acts}</div>${servir}</article>`;
+        }
         function renderPedidosAtivos() {
             if(typeof czkAvisosLimpar === 'function') czkAvisosLimpar();
+            czkAndRenderFiltro();
+            czkAndRenderResumo();
             const termoBusca = (document.getElementById("busca-pedidos-ativos")?.value || "").trim().toLowerCase();
             const bateComBusca = (p) => {
                 if(!termoBusca) return true;
@@ -3735,24 +3840,180 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 ].join(' | ').toLowerCase();
                 return alvo.includes(termoBusca);
             };
+            const passa = (p) => bateComBusca(p) && (czkAndTipoFiltro === "todos" || czkAndTipo(p) === czkAndTipoFiltro);
 
-            const novos = historicoPedidos.filter(p => p.status === "Em preparo" && bateComBusca(p));
-            const andamento = historicoPedidos.filter(p => (p.status === "Em produção" || p.status === "Cliente não encontrado") && bateComBusca(p));
+            // mais urgentes no topo: novos = esperando há mais tempo; em andamento = menos tempo até o prazo
+            const novos = historicoPedidos.filter(p => p.status === "Em preparo" && passa(p)).sort((a, b) => a.id - b.id);
+            const andamento = historicoPedidos.filter(p => (p.status === "Em produção" || p.status === "Cliente não encontrado") && passa(p))
+                .sort((a, b) => ((b.status === "Cliente não encontrado") - (a.status === "Cliente não encontrado")) || (czkAndTempo(a).restante - czkAndTempo(b).restante));
 
             const containerNovos = document.getElementById("lista-pedidos-novos");
             const contadorNovos = document.getElementById("contador-pedidos-novos");
             if(contadorNovos) contadorNovos.innerText = novos.length;
-            if(containerNovos) {
-                containerNovos.innerHTML = novos.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido novo.</p>" : novos.map(p => `<div class="bg-black/40 p-4 rounded-xl border ${p.cancelamentoPendente ? 'border-red-600 ring-1 ring-red-600/60' : (p.tipoEntrega === 'retirada' ? 'border-orange-500/70' : 'border-yellow-600/60')}" style="position: relative;"><div style="position: absolute; top: 12px; right: 12px; background: #e5e7eb; color: #1f2937; border: none; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold;" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>${p.cancelamentoPendente ? '<p class="czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="ph ph-warning"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>' : ''}<div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-yellow-400 mb-1">${formatarNumeroPedido(p)}${czkBadgeRetiradaPedido(p)}</p><p class="text-white font-bold"><i class="ph ph-user"></i> ${p.clienteNome}</p>${czkLinhaEnderecoPedido(p)}<p class="text-sm text-white/60"><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}<p class="text-xs text-yellow-400 font-bold mt-1">Status: ${czkStatusLabel(p.status)}</p></div></div><div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista mt-1">${p.itens.map(czkItemPedidoHTML).join('<br>')}</div></div><div style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 4px; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;"><button onclick="aceitarPedidoAdmin(${p.id})" class="bg-yellow-400 hover:bg-yellow-300 text-[#16233d] px-4 py-1.5 rounded-lg text-sm font-bold"><i class="ph ph-check"></i> Aceitar Pedido</button><div class="czk-caixa-valor-pedido" style="background: #dc2626; border: 2px solid #b91c1c; border-radius: 6px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;"><span style="color: white; font-weight: 800; font-size: 15px;"><span class="czk-moeda">R$</span> ${p.total.toFixed(2).replace('.', ',')}</span><button onclick="imprimirPedido(${p.id})" style="background: #1e3a8a; border: none; color: white; padding: 4px 8px; border-radius: 4px; cursor: pointer; display: flex; align-items: center;"><i class="ph ph-printer"></i></button></div></div></div>`).join('');
-            }
+            if(containerNovos) containerNovos.innerHTML = novos.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido novo.</p>" : novos.map(czkAndCardHTML).join('');
 
             const container = document.getElementById("lista-pedidos-ativos");
             const contadorAndamento = document.getElementById("contador-pedidos-andamento");
             if(contadorAndamento) contadorAndamento.innerText = andamento.length;
-            if(container) {
-                container.innerHTML = andamento.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido em andamento.</p>" : andamento.map(p => `<div class="bg-black/40 p-4 rounded-xl border ${p.cancelamentoPendente ? 'border-red-600 ring-1 ring-red-600/60' : (p.status === 'Cliente não encontrado' ? 'border-red-500 ring-1 ring-red-500/60' : (p.tipoEntrega === 'retirada' ? 'border-orange-500/70' : 'border-blue-800/50'))}" style="position: relative;"><div style="position: absolute; top: 12px; right: 12px; background: #e5e7eb; color: #1f2937; border: none; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold;" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>${p.cancelamentoPendente ? '<p class="czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="ph ph-warning"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>' : ''}${p.status === 'Cliente não encontrado' ? `<p class="czk-banner-nao-encontrado czk-aviso-pedido-banner text-red-400 text-xs font-bold mb-2"><i class="nxi-lu-user-x"></i> O entregador não encontrou o cliente — pedido voltou pra loja. Reatribua um entregador ou entre em contato.</p>` : ''}<div class="flex justify-between items-start flex-wrap gap-2"><div><p class="text-xs font-bold text-blue-400 mb-1">${formatarNumeroPedido(p)}${czkBadgeRetiradaPedido(p)}</p><p class="text-white font-bold"><i class="ph ph-user"></i> ${p.clienteNome}</p>${czkLinhaEnderecoPedido(p)}<p class="text-sm text-white/60"><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p class="text-sm text-white/60"><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}<p class="text-xs ${p.status === 'Cliente não encontrado' ? 'text-red-400' : 'text-blue-300'} font-bold mt-1">Status: ${czkStatusLabel(p.status)}</p></div></div><div class="mt-2 text-sm text-white/80"><strong>Itens:</strong><div class="text-xs text-white/60 czk-itens-pedido-lista mt-1">${p.itens.map(czkItemPedidoHTML).join('<br>')}</div></div><div style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 4px; padding-top: 6px; display: flex; justify-content: flex-end;"><div class="czk-caixa-valor-pedido" style="background: #dc2626; border: 2px solid #b91c1c; border-radius: 6px; padding: 6px 10px; display: flex; align-items: center; gap: 6px;"><span style="color: white; font-weight: 800; font-size: 15px;"><span class="czk-moeda">R$</span> ${p.total.toFixed(2).replace('.', ',')}</span><button onclick="imprimirPedido(${p.id})" style="background: #1e3a8a; border: none; color: white; padding: 4px 8px; border-radius: 4px; cursor: pointer; display: flex; align-items: center;"><i class="ph ph-printer"></i></button></div></div><div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-white/10${(p.tipoEntrega !== 'retirada' && p.tipoEntrega !== 'mesa') ? ' czk-acoes-entrega' : ''}">${p.tipoEntrega === 'retirada' ? `<p class="text-xs text-orange-300"><i class="nxi-lu-store"></i> Pedido de retirada — não precisa atribuir entregador.</p>` : (p.tipoEntrega === 'mesa' ? `<select id=\"garcom-direto-${p.id}\" class=\"rounded-lg p-2 text-sm text-white border-blue-800 bg-[#16233d]\"><option value=\"\">Selecione o garçom...</option>${garcons.map(g => `<option value=\"${g.login}\">${g.nome || g.login}</option>`).join('')}</select><button onclick=\"atribuirAoGarcomAdmin(${p.id})\" class=\"bg-purple-600 hover:bg-purple-500 text-white px-4 py-1.5 rounded-lg text-sm font-bold\"><i class=\"nxi-lu-concierge-bell\"></i> Atribuir</button>` : `<select id="entregador-direto-${p.id}" class="rounded-lg p-2 text-sm text-white border-blue-800 bg-[#16233d]"><option value="">Selecione o entregador...</option>${entregadores.map(e => `<option value="${e.login}">${e.login}</option>`).join('')}</select><button onclick="entregarParaEntregadorAdmin(${p.id})" class="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded-lg text-sm font-bold"><i class="ph ph-moped"></i> Entregar p/</button>`)}<button onclick="finalizarPedidoAdmin(${p.id})" class="czk-btn-finalizar bg-white hover:bg-gray-200 text-[#16233d] border border-blue-300 px-4 py-1.5 rounded-lg text-sm font-bold"><i class="ph ph-checks"></i> ${p.tipoEntrega === 'mesa' ? 'Finalizar Pedido' : 'Pedido pronto'}</button></div>${p.tipoEntrega === 'mesa' ? `<div class="mt-3 pt-3 border-t border-white/10"><button onclick="toggleItensAndamento(${p.id})" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="nxi-lu-concierge-bell"></i> ${andamentoItensExpandidos[p.id] ? 'Esconder itens' : 'Servir itens'}</button>${andamentoItensExpandidos[p.id] ? `<div class="mt-2">${gerarStatusItensPedidosMesaHTML([p])}</div>` : ''}</div>` : ''}</div>`).join('');
-            }
+            if(container) container.innerHTML = andamento.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido em andamento.</p>" : andamento.map(czkAndCardHTML).join('');
         }
+        // cronômetro ao vivo: só atualiza texto/cor dos cards e o resumo (sem redesenhar a lista)
+        setInterval(() => {
+            if(typeof adminLogado === "undefined" || !adminLogado) return;
+            const cards = document.querySelectorAll(".and-card[data-pid]");
+            if(!cards.length) return;
+            cards.forEach(c => {
+                const p = historicoPedidos.find(x => String(x.id) === c.dataset.pid);
+                if(!p) return;
+                const t = czkAndTempo(p);
+                c.classList.remove("and-ok", "and-warn", "and-bad");
+                c.classList.add(t.cls);
+                const tm = c.querySelector(".and-tm");
+                if(tm && tm.textContent !== t.txt) tm.textContent = t.txt;
+            });
+            czkAndRenderResumo();
+        }, 1000);
+
+        // ---------- EDITAR PEDIDO (menu ⋮) ----------
+        // Corrige dados que o cliente esqueceu/errou: nome, WhatsApp, endereço, pagamento, observação e itens.
+        // O total é recalculado pelos preços; taxa de entrega é mantida e o desconto percentual acompanha o novo subtotal.
+        let czkEd = null; // { p, itens, snap, recalc }
+        function czkEdItensDoPedido(p) {
+            if(Array.isArray(p.itensOriginais) && p.itensOriginais.length) {
+                return p.itensOriginais.map(i => ({ id: i.id, nome: i.nome, quantidade: i.quantidade, preco: Number(i.preco) || 0, comboOferta: !!i.comboOferta, precoOriginalCombo: i.precoOriginalCombo || null }));
+            }
+            return (p.itens || []).map(s => {
+                const m = String(s).match(/^(.*?)\s+x(\d+)$/);
+                const nome = m ? m[1].trim() : String(s), pr = produtos.find(x => x.nome === nome);
+                return { id: pr ? pr.id : null, nome, quantidade: m ? parseInt(m[2], 10) : 1, preco: pr ? Number(pr.preco) || 0 : 0 };
+            });
+        }
+        function czkEdRegraDesconto(p) {
+            const dv = Number(p.descontoValor) || 0;
+            if(dv <= 0) return { tipo: "nenhum" };
+            const cup = p.cupomCodigo ? (cupons || []).find(c => String(c.codigo).toUpperCase() === String(p.cupomCodigo).toUpperCase()) : null;
+            if(cup) return cup.tipo === 'fixo' ? { tipo: "fixo", valor: dv } : { tipo: "pct", valor: Number(cup.valor) || 0 };
+            const base = (Number(p.subtotalProdutos) || 0) + (Number(p.freteValor) || 0);
+            if(!p.cupomCodigo && base > 0) return { tipo: "pct", valor: Math.round(dv / base * 10000) / 100 }; // oferta especial (percentual)
+            return { tipo: "fixo", valor: dv };
+        }
+        function czkEdCalc(p, itens, metodo, recalc) {
+            if(!recalc) return { sub: Number(p.subtotalProdutos) || 0, desc: Number(p.descontoValor) || 0, total: Number(p.total) || 0, regra: czkEdRegraDesconto(p) };
+            const sub = itens.reduce((s, i) => s + i.preco * i.quantidade, 0);
+            const frete = Number(p.freteValor) || 0, regra = czkEdRegraDesconto(p), base = sub + frete;
+            let desc = regra.tipo === "pct" ? base * regra.valor / 100 : (regra.tipo === "fixo" ? regra.valor : 0);
+            desc = Math.round(Math.min(Math.max(desc, 0), base) * 100) / 100;
+            let acr = Math.max(0, Math.round(((Number(p.total) || 0) - ((Number(p.subtotalProdutos) || 0) + frete - (Number(p.descontoValor) || 0))) * 100) / 100);
+            if(metodo !== p.metodo) acr = metodo === "Cartão Crédito (na entrega)" ? (configEmpresa.taxaMaquininha || 0) : 0;
+            return { sub, frete, desc, acr, total: Math.round((sub + frete + acr - desc) * 100) / 100, regra };
+        }
+        function czkEditarPedido(pedidoId) {
+            fecharMenuOpcoes(pedidoId);
+            const p = historicoPedidos.find(x => x.id == pedidoId);
+            if(!p) return;
+            if(!["Em preparo", "Em produção", "Cliente não encontrado"].includes(p.status)) return czkAlert("Só é possível editar pedidos novos ou em andamento.");
+            const itens = czkEdItensDoPedido(p);
+            const soma = itens.reduce((s, i) => s + i.preco * i.quantidade, 0);
+            const recalc = !!(p.itensOriginais && p.itensOriginais.length) || Math.abs(soma - (Number(p.subtotalProdutos) || 0)) < 0.01;
+            const entrega = czkAndTipo(p) === 'entrega';
+            czkEd = { p, itens, recalc, snap: JSON.stringify([p.clienteNome, p.whatsapp, p.endereco, p.cidade, p.metodo, p.observacoes || '', itens.map(i => [i.nome, i.quantidade])]) };
+            const e = czkEscMini;
+            const metodos = Array.from(new Set(["Cartão Crédito (na entrega)"].concat(historicoPedidos.map(x => x.metodo).filter(Boolean), [p.metodo])));
+            const opts = [];
+            produtos.forEach(pr => {
+                if(Array.isArray(pr.tipos) && pr.tipos.length) pr.tipos.forEach(tp => opts.push({ id: pr.id, nome: pr.nome + " (" + String(tp.label).replace(/\s*\(.*\)$/, "") + ")", preco: Number(tp.preco) || 0 }));
+                else opts.push({ id: pr.id, nome: pr.nome, preco: Number(pr.preco) || 0 });
+            });
+            czkEd.opts = opts;
+            const ov = document.createElement("div");
+            ov.className = "and-ov"; ov.id = "and-ed-ov";
+            ov.innerHTML = `<div class="and-md" role="dialog" aria-modal="true" aria-label="Editar pedido"><h2>Editar pedido ${e(formatarNumeroPedido(p))}</h2>`
+                + `<label>Nome do cliente<input id="ced-cli" value="${e(p.clienteNome || p.cliente || '')}"></label>`
+                + `<label>WhatsApp<input id="ced-tel" value="${e(p.whatsapp || '')}"></label>`
+                + (entrega ? `<label>Endereço<input id="ced-end" value="${e(p.endereco || '')}"></label><label>Cidade<input id="ced-cid" value="${e(p.cidade || '')}"></label>` : '')
+                + `<label>Pagamento<select id="ced-pg"${p.pagamentoOnline ? ' disabled' : ''}>${metodos.map(m => `<option${m === p.metodo ? ' selected' : ''}>${e(m)}</option>`).join('')}</select></label>`
+                + (p.pagamentoOnline ? `<div class="and-nt">Pago online: a forma de pagamento não pode ser trocada, e mudar valores não altera a cobrança já feita.</div>` : '')
+                + `<label>Observação<textarea id="ced-obs" rows="2">${e(p.observacoes || '')}</textarea></label>`
+                + `<div><div class="and-nt" style="margin-bottom:6px;font-weight:700">Itens</div><div id="ced-it" style="display:grid;gap:6px"></div></div>`
+                + `<div class="and-add"><select id="ced-novo" aria-label="Item do cardápio">${opts.map((o, k) => `<option value="${k}">${e(o.nome)} — ${czkAndBRL(o.preco)}</option>`).join('')}</select><button type="button" class="and-btn" onclick="czkEdAcao('add')">Adicionar</button></div>`
+                + `<div class="and-sum" id="ced-sum"></div>`
+                + `<div class="and-nt">${recalc ? 'O total é recalculado pelos preços do cardápio. A taxa de entrega é mantida e o desconto percentual é recalculado sobre o novo subtotal.' : 'Este pedido é antigo e não tem os preços dos itens salvos: o total não será recalculado.'}</div>`
+                + `<div class="and-ar"><button type="button" class="and-btn" onclick="czkEdFechar()">Cancelar</button><button type="button" class="and-btn p" onclick="czkEdAcao('save')">Salvar alterações</button></div></div>`;
+            ov.addEventListener("click", ev => { if(ev.target === ov) czkEdFechar(); });
+            document.body.appendChild(ov);
+            czkEdRenderItens();
+            document.getElementById("ced-cli").focus();
+            document.addEventListener("keydown", czkEdTecla);
+        }
+        function czkEdTecla(ev) { if(ev.key === "Escape") czkEdFechar(); }
+        function czkEdFechar() {
+            const ov = document.getElementById("and-ed-ov");
+            if(ov) ov.remove();
+            document.removeEventListener("keydown", czkEdTecla);
+            czkEd = null;
+        }
+        function czkEdRenderItens() {
+            if(!czkEd) return;
+            const e = czkEscMini, { p, itens, recalc } = czkEd;
+            document.getElementById("ced-it").innerHTML = itens.length ? itens.map((i, k) => `<div class="and-ir"><button type="button" class="and-btn" aria-label="Diminuir" onclick="czkEdAcao('-',${k})">−</button><b>${i.quantidade}</b><button type="button" class="and-btn" aria-label="Aumentar" onclick="czkEdAcao('+',${k})">+</button><span class="and-in">${e(i.nome)}</span>${recalc ? `<span class="and-nt">${czkAndBRL(i.preco * i.quantidade)}</span>` : ''}<button type="button" class="and-btn and-rm" onclick="czkEdAcao('x',${k})">Remover</button></div>`).join('') : `<div class="and-nt">Nenhum item</div>`;
+            const metodo = (document.getElementById("ced-pg") || {}).value || p.metodo;
+            const c = czkEdCalc(p, itens, metodo, recalc);
+            const frete = Number(p.freteValor) || 0;
+            let h = '';
+            if(recalc) {
+                h += `<div><span>Subtotal</span><span>${czkAndBRL(c.sub)}</span></div>`;
+                if(frete) h += `<div><span>Taxa de entrega</span><span>${czkAndBRL(frete)}</span></div>`;
+                if(c.acr) h += `<div><span>Taxa da maquininha</span><span>${czkAndBRL(c.acr)}</span></div>`;
+                if(c.desc) h += `<div><span>Desconto${c.regra.tipo === 'pct' ? ' (' + c.regra.valor + '%)' : ''}</span><span>- ${czkAndBRL(c.desc)}</span></div>`;
+            }
+            document.getElementById("ced-sum").innerHTML = h + `<div><b>${recalc ? 'Novo total' : 'Total (mantido)'}</b><b>${czkAndBRL(c.total)}</b></div>`;
+        }
+        function czkEdAcao(a, k) {
+            if(!czkEd) return;
+            const { itens } = czkEd;
+            if(a === '-' && itens[k].quantidade > 1) itens[k].quantidade--;
+            else if(a === '+') itens[k].quantidade++;
+            else if(a === 'x') itens.splice(k, 1);
+            else if(a === 'add') {
+                const o = czkEd.opts[+document.getElementById("ced-novo").value];
+                const ja = itens.find(i => i.nome === o.nome && !i.comboOferta);
+                if(ja) ja.quantidade++; else itens.push({ id: o.id, nome: o.nome, quantidade: 1, preco: o.preco, comboOferta: false, precoOriginalCombo: null });
+            } else if(a === 'save') return czkEdSalvar();
+            czkEdRenderItens();
+        }
+        function czkEdSalvar() {
+            if(!czkEd) return;
+            const { p, itens, recalc } = czkEd;
+            const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : null; };
+            const cli = val("ced-cli");
+            if(!cli) return czkAlert("Informe o nome do cliente.");
+            if(!itens.length) return czkAlert("O pedido precisa ter ao menos um item.");
+            const entrega = czkAndTipo(p) === 'entrega';
+            const tel = val("ced-tel"), end = entrega ? val("ced-end") : p.endereco, cid = entrega ? val("ced-cid") : p.cidade;
+            const metodo = p.pagamentoOnline ? p.metodo : (val("ced-pg") || p.metodo), obs = val("ced-obs");
+            const snapNovo = JSON.stringify([cli, tel, end, cid, metodo, obs || '', itens.map(i => [i.nome, i.quantidade])]);
+            if(snapNovo === czkEd.snap) { czkEdFechar(); return czkAlert("Nenhuma alteração feita."); }
+            const c = czkEdCalc(p, itens, metodo, recalc), totalAntes = Number(p.total) || 0;
+            p.clienteNome = cli; p.whatsapp = tel; p.metodo = metodo; p.observacoes = obs || null;
+            if(entrega) { p.endereco = end; p.cidade = cid; }
+            p.itensOriginais = itens.map(i => ({ id: i.id, nome: i.nome, quantidade: i.quantidade, preco: i.preco, comboOferta: i.comboOferta || false, precoOriginalCombo: i.precoOriginalCombo || null }));
+            p.itens = itens.map(i => `${i.nome} x${i.quantidade}`);
+            if(recalc) {
+                p.subtotalProdutos = c.sub; p.descontoValor = c.desc; p.total = c.total;
+                (p.beneficiosAplicados || []).forEach(b => { if(b.tipo === 'desconto') b.valor = c.desc; });
+                const pct = p.taxaPlataformaPercentual || 0;
+                p.taxaPlataformaValor = Math.max(0, (c.sub + (configEmpresa.incideSobreFrete ? c.frete : 0)) - c.desc) * (pct / 100);
+                p.valorLiquidoLojista = p.total - p.taxaPlataformaValor;
+            }
+            const agora = Date.now(), a = p.alterado || { vezes: 0, totalOriginal: totalAntes, log: [] };
+            a.vezes++; a.em = agora; a.log = (a.log || []).concat([{ em: agora, de: totalAntes, para: p.total }]);
+            p.alterado = a;
+            czkSave("czk_pedidos", historicoPedidos);
+            czkEdFechar();
+            renderPedidosAtivos(); renderHistorico(); renderCozinhaPainel();
+            czkAlert(`Pedido ${formatarNumeroPedido(p)} atualizado e marcado como alterado.` + (recalc && p.total !== totalAntes ? ` Novo total: ${czkAndBRL(p.total)}.` : ''));
+        }
+
         function aceitarPedidoAdmin(pedidoId) { atualizarStatusPedido(pedidoId, "Em produção"); }
         function finalizarPedidoAdmin(pedidoId) {
             const pedido = historicoPedidos.find(p => p.id == pedidoId);
@@ -5251,7 +5512,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 </div>`;
             }).join('');
         }
-        function renderHistorico() { let pedidosFiltrados = historicoPedidos; if(filtroDataUnica) { const [ano,mes,dia] = filtroDataUnica.split('-'); const dataStr = `${dia}/${mes}/${ano}`; pedidosFiltrados = pedidosFiltrados.filter(p => p.data === dataStr); } if(buscaHistoricoTexto) { const termo = buscaHistoricoTexto.trim().toLowerCase(); pedidosFiltrados = pedidosFiltrados.filter(p => { const numero = (formatarNumeroPedido(p) || "").toLowerCase(); const nome = (p.clienteNome || p.cliente || "").toLowerCase(); const whatsapp = (p.whatsapp || "").toLowerCase(); const endereco = `${p.endereco || ""} ${p.cidade || ""}`.toLowerCase(); const itens = (p.itens || []).join(" ").toLowerCase(); return numero.includes(termo) || nome.includes(termo) || whatsapp.includes(termo) || endereco.includes(termo) || itens.includes(termo); }); } const container = document.getElementById("historico-pedidos"); if(!container) return; if(pedidosFiltrados.length === 0) { container.innerHTML = "<p class='text-center text-white/50'>Nenhum pedido encontrado.</p>"; return; } container.innerHTML = pedidosFiltrados.map(p => `<div class="bg-black/40 p-4 rounded-xl border border-blue-800/50"><div class="flex justify-between flex-wrap gap-2 border-b border-white/15 pb-2 mb-2"><p class="text-white font-bold"><span class="text-blue-400">${formatarNumeroPedido(p)}</span> · <i class="ph ph-user"></i> ${p.clienteNome || p.cliente}</p><p class="text-sm text-white/60"><i class="ph ph-calendar-blank"></i> ${p.data} às ${p.hora}</p></div><div class="grid md:grid-cols-2 gap-3 text-sm"><div><p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco}, ${p.cidade || ""}</p><p><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}</div><div><p class="font-semibold">Itens:</p><ul class="text-xs text-white/70 list-disc list-inside czk-itens-pedido-lista">${p.itens.map(i=>`<li>${i}</li>`).join('')}</ul><p class="font-bold text-blue-400 mt-2">Total: R$ ${p.total.toFixed(2)}</p><p class="text-xs ${(p.status === 'Entrega finalizada' || p.status === 'Cliente retirou') ? 'text-blue-400' : 'text-green-400'} mt-1">Status: ${czkStatusLabel(p.status || "Em preparo")}</p><button onclick="enviarNotificacaoEntrega('${p.whatsapp}', '${p.clienteNome || p.cliente}')" class="btn-entrega text-white px-3 py-1 rounded-lg text-xs mt-2"><i class="ph ph-moped"></i> Saindo para entrega</button> <button onclick="imprimirPedido(${p.id})" class="bg-blue-700 hover:bg-blue-600 px-3 py-1 rounded-lg text-xs mt-2"><i class="ph ph-printer"></i> Imprimir</button></div></div></div>`).join(''); }
+        function renderHistorico() { let pedidosFiltrados = historicoPedidos; if(filtroDataUnica) { const [ano,mes,dia] = filtroDataUnica.split('-'); const dataStr = `${dia}/${mes}/${ano}`; pedidosFiltrados = pedidosFiltrados.filter(p => p.data === dataStr); } if(buscaHistoricoTexto) { const termo = buscaHistoricoTexto.trim().toLowerCase(); pedidosFiltrados = pedidosFiltrados.filter(p => { const numero = (formatarNumeroPedido(p) || "").toLowerCase(); const nome = (p.clienteNome || p.cliente || "").toLowerCase(); const whatsapp = (p.whatsapp || "").toLowerCase(); const endereco = `${p.endereco || ""} ${p.cidade || ""}`.toLowerCase(); const itens = (p.itens || []).join(" ").toLowerCase(); return numero.includes(termo) || nome.includes(termo) || whatsapp.includes(termo) || endereco.includes(termo) || itens.includes(termo); }); } const container = document.getElementById("historico-pedidos"); if(!container) return; if(pedidosFiltrados.length === 0) { container.innerHTML = "<p class='text-center text-white/50'>Nenhum pedido encontrado.</p>"; return; } container.innerHTML = pedidosFiltrados.map(p => `<div class="bg-black/40 p-4 rounded-xl border border-blue-800/50"><div class="flex justify-between flex-wrap gap-2 border-b border-white/15 pb-2 mb-2"><p class="text-white font-bold"><span class="text-blue-400">${formatarNumeroPedido(p)}</span> · <i class="ph ph-user"></i> ${p.clienteNome || p.cliente}${czkBadgeAlterado(p)}</p><p class="text-sm text-white/60"><i class="ph ph-calendar-blank"></i> ${p.data} às ${p.hora}</p></div><div class="grid md:grid-cols-2 gap-3 text-sm"><div><p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp}</p><p><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco}, ${p.cidade || ""}</p><p><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo}</p>${czkExtrasPedidoHTML(p)}</div><div><p class="font-semibold">Itens:</p><ul class="text-xs text-white/70 list-disc list-inside czk-itens-pedido-lista">${p.itens.map(i=>`<li>${i}</li>`).join('')}</ul><p class="font-bold text-blue-400 mt-2">Total: R$ ${p.total.toFixed(2)}${p.alterado ? ` <span class="text-xs font-normal text-white/50">(original R$ ${Number(p.alterado.totalOriginal).toFixed(2)})</span>` : ''}</p><p class="text-xs ${(p.status === 'Entrega finalizada' || p.status === 'Cliente retirou') ? 'text-blue-400' : 'text-green-400'} mt-1">Status: ${czkStatusLabel(p.status || "Em preparo")}</p><button onclick="enviarNotificacaoEntrega('${p.whatsapp}', '${p.clienteNome || p.cliente}')" class="btn-entrega text-white px-3 py-1 rounded-lg text-xs mt-2"><i class="ph ph-moped"></i> Saindo para entrega</button> <button onclick="imprimirPedido(${p.id})" class="bg-blue-700 hover:bg-blue-600 px-3 py-1 rounded-lg text-xs mt-2"><i class="ph ph-printer"></i> Imprimir</button></div></div></div>`).join(''); }
         function enviarNotificacaoEntrega(whats, nome) { let numero = whats.replace(/\D/g,''); if(!numero.startsWith('55')) numero='55'+numero; const msg = `🍣 *${configEmpresa.nome}* 🍣\n\nOlá *${nome}*, seu pedido já saiu para entrega! 🛵\n⏱️ *Estimativa de chegada:* 15 a 30 minutos.\n\nAgradecemos pela preferência! ❤️`; const link = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`; const aba = window.open(link, '_blank'); if(!aba) window.location.href = link; }
         function filtrarPorDataUnica() { const data = document.getElementById("filtro-data-unica").value; if(!data) return czkAlert("Selecione uma data."); filtroDataUnica = data; renderHistorico(); }
         function limparFiltroDataUnica() { filtroDataUnica = null; document.getElementById("filtro-data-unica").value = ""; renderHistorico(); }
@@ -5281,7 +5542,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const totalSemEntrega = total - totalTaxaEntrega;
             const listaPedidosHtml = pedidos.length ? pedidos.map(p => {
                 const linhaTaxa = mostrarTaxas ? `<p class="text-[11px] text-yellow-400 mt-1"><i class="nxi-lu-truck"></i> Taxa de entrega: R$ ${(p.freteValor||0).toFixed(2)}</p>` : '';
-                return `<div class="bg-[#16243c] rounded-xl p-3 border border-blue-800/40 text-sm"><div class="flex justify-between flex-wrap gap-1"><span class="font-bold text-blue-300">${formatarNumeroPedido(p)} · ${p.clienteNome || p.cliente || ''}</span><span class="text-white/70 text-xs">${p.data} às ${p.hora || ''}</span></div><p class="text-white/80 text-xs mt-1">${(p.itens||[]).join(', ')}</p><p class="font-bold text-emerald-400 mt-1">R$ ${p.total.toFixed(2)}</p>${linhaTaxa}</div>`;
+                return `<div class="bg-[#16243c] rounded-xl p-3 border border-blue-800/40 text-sm"><div class="flex justify-between flex-wrap gap-1"><span class="font-bold text-blue-300">${formatarNumeroPedido(p)} · ${p.clienteNome || p.cliente || ''}${czkBadgeAlterado(p)}</span><span class="text-white/70 text-xs">${p.data} às ${p.hora || ''}</span></div><p class="text-white/80 text-xs mt-1">${(p.itens||[]).join(', ')}</p><p class="font-bold text-emerald-400 mt-1">R$ ${p.total.toFixed(2)}${p.alterado ? ` <span class="text-xs font-normal text-white/50">(original R$ ${Number(p.alterado.totalOriginal).toFixed(2)})</span>` : ''}</p>${linhaTaxa}</div>`;
             }).join('') : `<p class="text-center text-[#16233d]/50 py-6">Nenhum pedido encontrado nesse período.</p>`;
             const cardsTaxaHtml = mostrarTaxas ? `<div class="bg-[#16243c] rounded-xl p-4 border border-yellow-700/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="nxi-lu-truck"></i> Total de taxa de entrega</p><p class="text-2xl font-bold text-yellow-400">R$ ${totalTaxaEntrega.toFixed(2)}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-emerald-700/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="nxi-lu-wallet"></i> Faturamento sem entrega</p><p class="text-2xl font-bold text-emerald-400">R$ ${totalSemEntrega.toFixed(2)}</p></div>` : '';
             document.getElementById("relatorio-financas-conteudo").innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-2"><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="ph ph-chart-line"></i> Total de pedidos</p><p class="text-2xl font-bold text-white">${qtd}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="ph ph-currency-dollar"></i> Valor total</p><p class="text-2xl font-bold text-emerald-400">R$ ${total.toFixed(2)}</p></div><div class="bg-[#16243c] rounded-xl p-4 border border-blue-800/40 text-center"><p class="text-white/70 text-xs mb-1"><i class="ph ph-calculator"></i> Ticket médio</p><p class="text-2xl font-bold text-white">R$ ${media.toFixed(2)}</p></div>${cardsTaxaHtml}</div><div class="space-y-2">${listaPedidosHtml}</div>`;
@@ -5299,7 +5560,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const totalTaxaEntrega = pedidos.reduce((a,p)=>a+(p.freteValor||0),0);
             const totalSemEntrega = valorTotal - totalTaxaEntrega;
             const linhasTaxas = mostrarTaxas ? `\n🛵 Total de taxa de entrega: R$ ${totalTaxaEntrega.toFixed(2)}\n💼 Faturamento sem entrega: R$ ${totalSemEntrega.toFixed(2)}` : '';
-            const detalhes = pedidos.map(p => { const taxaTxt = mostrarTaxas ? ` (taxa de entrega: R$ ${(p.freteValor||0).toFixed(2)})` : ''; return `• Pedido ${formatarNumeroPedido(p)} - ${p.clienteNome} - R$ ${p.total.toFixed(2)}${taxaTxt} - ${p.endereco}, ${p.cidade}`; }).join("\n");
+            const detalhes = pedidos.map(p => { const taxaTxt = mostrarTaxas ? ` (taxa de entrega: R$ ${(p.freteValor||0).toFixed(2)})` : ''; return `• Pedido ${formatarNumeroPedido(p)} - ${p.clienteNome} - R$ ${p.total.toFixed(2)}${p.alterado ? ` [ALTERADO - original R$ ${Number(p.alterado.totalOriginal).toFixed(2)}]` : ''}${taxaTxt} - ${p.endereco}, ${p.cidade}`; }).join("\n");
             const msg = `📊 *RELATÓRIO DETALHADO - ${titulo}* 📊\n\n📅 Período: ${titulo}\n🧾 Total de pedidos: ${totalPedidos}\n💰 Valor total: R$ ${valorTotal.toFixed(2)}${linhasTaxas}\n🍣 *Produtos mais pedidos:*\n${maisPedidos || "Nenhum"}\n📌 *Detalhes:*\n${detalhes}\n\nEnviado automaticamente pelo sistema.`;
             const inputDestino = document.getElementById("relatorio-whatsapp-destino");
             const numeroDigitado = inputDestino ? inputDestino.value.trim() : '';
