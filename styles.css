@@ -2149,3 +2149,58 @@ body.modo-painel-noite .czk-x-origem { color:#94a3b8 !important; }
 #lista-pedidos-ativos .czk-acoes-entrega .czk-btn-finalizar { order:-1; white-space:nowrap; flex-shrink:0; }
 #lista-pedidos-ativos .czk-acoes-entrega select { flex:1 1 0; min-width:0; }
 #lista-pedidos-ativos .czk-acoes-entrega button:not(.czk-btn-finalizar) { white-space:nowrap; flex-shrink:0; }
+
+
+/* =====================================================================
+   DELIVERY v2: filtro por entregador, resumo, cards com cronômetro e mini chat.
+   Usa os tokens --tk-* (dia/noite), então acompanha o tema do painel sozinho.
+   ===================================================================== */
+.dlv-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:6px}
+.dlv-f{border:1px solid var(--tk-line2);background:var(--tk-surface2);color:var(--tk-dim);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.dlv-f:hover{color:var(--tk-fg)}
+.dlv-f.on{background:color-mix(in srgb,var(--tk-blue) 16%,transparent);color:var(--tk-blue);border-color:var(--tk-blue)}
+.dlv-mais{position:relative}
+.dlv-dd{position:absolute;top:calc(100% + 6px);left:0;min-width:210px;background:var(--tk-surface);border:1px solid var(--tk-line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:6px;z-index:40;display:grid}
+.dlv-dd button{border:0;background:none;color:var(--tk-fg);text-align:left;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:13px;cursor:pointer}
+.dlv-dd button:hover{background:var(--tk-hover)}
+.dlv-dd small{color:var(--tk-dim);font-weight:500}
+.dlv-resumo{display:flex;justify-content:flex-end;gap:8px;margin:0 0 16px;overflow-x:auto;flex-wrap:nowrap}
+.dlv-pill{font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--tk-surface2);color:var(--tk-dim);border:1px solid var(--tk-line);white-space:nowrap}
+.dlv-pill b{color:var(--tk-fg)}
+.dlv-pill-bad{border-color:var(--tk-bad)}.dlv-pill-bad b{color:var(--tk-bad)}
+@media (max-width:760px){.dlv-resumo{justify-content:flex-start}}
+
+.dlv-card{--c:var(--tk-ok);background:var(--tk-surface);color:var(--tk-fg);border:1px solid var(--tk-line);border-left:6px solid var(--c);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+.dlv-card.dlv-warn{--c:var(--tk-warn)}
+.dlv-card.dlv-bad{--c:var(--tk-bad)}
+.dlv-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.dlv-tt{margin:0;font-weight:700;font-size:16px}
+.dlv-tt small{color:var(--tk-blue);font-size:13px;margin-right:6px;font-weight:700}
+.dlv-tot{margin:0;text-align:right;font-weight:800;font-size:19px}
+.dlv-tot small{display:block;font-size:11px;font-weight:500;color:var(--tk-dim)}
+.dlv-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dlv-timer{display:inline-flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);font-weight:700;border-radius:10px;padding:5px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.dlv-timer i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.dlv-bad .dlv-timer i{animation:dlvPisca 1.2s infinite}
+@keyframes dlvPisca{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dlv-bad .dlv-timer i{animation:none}}
+.dlv-who{font-weight:600;font-size:13px}.dlv-who span{color:var(--tk-dim);font-weight:500}
+.dlv-addr{margin:0;font-weight:600;font-size:14.5px}
+.dlv-meta{margin:2px 0 0;color:var(--tk-dim);font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
+.dlv-itens{background:var(--tk-surface2);border:1px solid var(--tk-line);border-radius:10px;padding:8px 10px;font-size:13px}
+.dlv-itens b{color:var(--tk-dim);font-weight:600;margin-right:4px}
+.dlv-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dlv-btn{border:1px solid var(--tk-line2);background:var(--tk-surface);color:var(--tk-fg);border-radius:10px;padding:8px 13px;font-weight:600;font-size:13px;cursor:pointer}
+.dlv-btn:hover{border-color:var(--tk-blue)}
+.dlv-btn.p{background:var(--tk-blue);border-color:var(--tk-blue);color:#fff}
+body.modo-painel-noite .dlv-btn.p{color:#06121f}
+.dlv-fin{background:var(--tk-surface2);color:var(--tk-fg);border:1px solid var(--tk-line);border-radius:14px;padding:11px 14px;display:grid;gap:5px}
+.dlv-fin .dlv-tt{font-size:14px}
+.dlv-fin-ok{color:var(--tk-ok);font-weight:700;font-size:12px}
+.dlv-fin .dlv-btn{padding:4px 10px;font-size:12px;color:var(--tk-dim)}
+
+/* mini chat do Delivery (usa o visual do mini cartão do suporte) */
+.dlv-mini{right:16px;bottom:16px;width:300px}
+.dlv-seg{display:flex;gap:4px;padding:8px 8px 0}
+.dlv-seg button{flex:1;border:1px solid #e3e8f0;background:#f1f5fb;color:#6b7686;border-radius:8px;padding:5px;font-size:12px;font-weight:600;cursor:pointer}
+.dlv-seg button.on{background:#e3ecff;color:#1d4ed8;border-color:#1d4ed8}
