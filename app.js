@@ -4336,40 +4336,180 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // Pedidos cuja entrega já saiu e ainda não foi concluída. Mostra os mesmos dados do
         // "Controle de Entregas" (cliente, endereço, whatsapp, pagamento, status, horário, itens,
         // valor e quanto o entregador recebe) e o nome do entregador.
+        // ---- Delivery: filtro por entregador, resumo, cronômetro e chat (mini cartão) ----
+        const CZK_ROTA_ATENCAO_MIN = 30; // amarelo a partir daqui
+        const CZK_ROTA_ATRASO_MIN = 45;  // vermelho ("atrasado") a partir daqui
+        let czkDeliveryFiltro = "todos", czkDeliveryMaisAberto = false, czkDlvChat = null;
+
+        function czkNomeEntregador(login) {
+            const m = /^entregador\s*0*(\d+)$/i.exec(login || "");
+            return m ? "Entregador " + ("0" + m[1]).slice(-2) : (login || "—");
+        }
+        function czkEntregadoresDelivery() {
+            const set = new Set((entregadores || []).map(e => e.login).filter(Boolean));
+            historicoPedidos.forEach(p => { if(p.entregador && (p.status === "Saiu para entrega" || p.status === "Entrega finalizada")) set.add(p.entregador); });
+            return Array.from(set).sort((x, y) => x.localeCompare(y, "pt-BR", { numeric: true }));
+        }
+        function czkRenderFiltroDelivery() {
+            const box = document.getElementById("delivery-filtro-entregadores");
+            if(!box) return;
+            const lista = czkEntregadoresDelivery();
+            if(czkDeliveryFiltro !== "todos" && !lista.includes(czkDeliveryFiltro)) czkDeliveryFiltro = "todos";
+            const btn = (login, rotulo, ativo) => `<button type="button" class="dlv-f${ativo ? " on" : ""}" data-login="${czkEscMini(login)}" onclick="czkSetFiltroDelivery(this.dataset.login)">${czkEscMini(rotulo)}</button>`;
+            let h = lista.slice(0, 2).map(l => btn(l, czkNomeEntregador(l), czkDeliveryFiltro === l)).join("");
+            h += btn("todos", "Todos", czkDeliveryFiltro === "todos");
+            const extra = lista.slice(2); // o "Mais" só aparece se houver mais de 2 entregadores
+            if(extra.length) {
+                const sel = extra.includes(czkDeliveryFiltro);
+                const emRotaDe = l => historicoPedidos.filter(p => p.entregador === l && p.status === "Saiu para entrega").length;
+                h += `<span class="dlv-mais"><button type="button" class="dlv-f${sel ? " on" : ""}" onclick="czkToggleMaisDelivery(event)">${sel ? czkEscMini(czkNomeEntregador(czkDeliveryFiltro)) : "Mais (" + extra.length + ")"} ▾</button>`
+                    + (czkDeliveryMaisAberto ? `<div class="dlv-dd">${extra.map(l => `<button type="button" data-login="${czkEscMini(l)}" onclick="czkSetFiltroDelivery(this.dataset.login)">${czkEscMini(czkNomeEntregador(l))}<small>${emRotaDe(l)} em rota</small></button>`).join("")}</div>` : "")
+                    + `</span>`;
+            }
+            box.innerHTML = h;
+        }
+        function czkSetFiltroDelivery(login) { czkDeliveryFiltro = login; czkDeliveryMaisAberto = false; renderPedidosFinalizadosAdmin(); }
+        function czkToggleMaisDelivery(ev) { ev.stopPropagation(); czkDeliveryMaisAberto = !czkDeliveryMaisAberto; czkRenderFiltroDelivery(); }
+        document.addEventListener("click", () => { if(czkDeliveryMaisAberto) { czkDeliveryMaisAberto = false; czkRenderFiltroDelivery(); } });
+
+        function czkFmtRota(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+        function czkClasseRota(ms) { const m = ms / 60000; return m >= CZK_ROTA_ATRASO_MIN ? "dlv-bad" : (m >= CZK_ROTA_ATENCAO_MIN ? "dlv-warn" : "dlv-ok"); }
+        function czkTextoRota(ms) { return czkFmtRota(ms) + " em rota" + (ms / 60000 >= CZK_ROTA_ATRASO_MIN ? " · atrasado" : ""); }
+
+        function czkRenderResumoDelivery(emRota) {
+            const el = document.getElementById("delivery-resumo");
+            if(!el) return;
+            const agora = Date.now();
+            const comTempo = emRota.filter(p => p.dataHoraAceite);
+            const medio = comTempo.length ? Math.round(comTempo.reduce((s, p) => s + (agora - p.dataHoraAceite), 0) / comTempo.length / 60000) : 0;
+            const atrasados = comTempo.filter(p => (agora - p.dataHoraAceite) / 60000 >= CZK_ROTA_ATRASO_MIN).length;
+            const ativos = new Set(emRota.map(p => p.entregador)).size;
+            el.innerHTML = `<span class="dlv-pill"><b>${emRota.length}</b> em rota</span><span class="dlv-pill"><b>${ativos}</b> entregadores ativos</span><span class="dlv-pill">Tempo médio <b>${medio} min</b></span><span class="dlv-pill${atrasados ? " dlv-pill-bad" : ""}"><b>${atrasados}</b> atrasados</span>`;
+        }
+
+        // Pedidos cuja entrega já saiu e ainda não foi concluída.
         function renderPedidosEmRotaAdmin() {
             czkMontarAbaDelivery();
             const container = document.getElementById("lista-pedidos-em-rota");
             if(!container) return;
-            const emRota = historicoPedidos
+            const doTurno = historicoPedidos
                 .filter(p => p.status === "Saiu para entrega" && p.entregador)
                 .filter(p => { const t = p.dataHoraAceite; const w = czkJanelaTurno(); return !t || (t >= w.inicio && t <= w.fim); })
-                .sort((a, b) => (b.dataHoraAceite || 0) - (a.dataHoraAceite || 0));
+                .sort((a, b) => (a.dataHoraAceite || 0) - (b.dataHoraAceite || 0)); // mais antigos (mais atrasados) primeiro
+            czkRenderFiltroDelivery();
+            czkRenderResumoDelivery(doTurno);
+            const emRota = doTurno.filter(p => czkDeliveryFiltro === "todos" || p.entregador === czkDeliveryFiltro);
             const badge = document.getElementById("contador-em-rota-badge");
             if(badge) badge.textContent = emRota.length;
             container.innerHTML = emRota.length === 0
                 ? `<div class="text-center text-white/40 text-sm py-6">Nenhum pedido em rota neste turno.</div>`
                 : emRota.map(p => {
-                    const min = p.dataHoraAceite ? Math.max(0, Math.round((Date.now() - p.dataHoraAceite) / 60000)) : null;
+                    const ms = p.dataHoraAceite ? Date.now() - p.dataHoraAceite : 0;
+                    const e = czkEscMini;
                     return `
-                    <div class="bg-black/40 border border-yellow-600/50 rounded-xl p-4">
-                        <div class="flex justify-between items-start flex-wrap gap-2">
-                            <p class="text-sm font-bold text-yellow-400">${formatarNumeroPedido(p)} · ${p.clienteNome}</p>
-                            <p class="text-right"><span class="text-base font-bold text-blue-400">R$ ${(p.total || 0).toFixed(2)}</span><br><span class="text-[11px] text-yellow-400">Você recebe: R$ ${czkTaxaRealEntregador(p).toFixed(2)}</span></p>
+                    <div class="dlv-card ${p.dataHoraAceite ? czkClasseRota(ms) : "dlv-ok"}" data-ini="${p.dataHoraAceite || ""}">
+                        <div class="dlv-hd">
+                            <p class="dlv-tt"><small>${e(formatarNumeroPedido(p))}</small>${e(p.clienteNome)}</p>
+                            <p class="dlv-tot">R$ ${(p.total || 0).toFixed(2)}<small>entregador recebe R$ ${czkTaxaRealEntregador(p).toFixed(2)}</small></p>
                         </div>
-                        <p class="text-xs font-semibold text-blue-300 mt-2"><i class="ph ph-moped"></i> Entregador: ${p.entregador}</p>
-                        <div class="grid gap-y-1 mt-2 text-xs text-white/70">
-                            <p><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
-                            <p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp || '—'}</p>
-                            <p><i class="ph ph-credit-card"></i> ${p.metodo || '—'}</p>
+                        <div class="dlv-row">
+                            <span class="dlv-timer"><i></i><span class="dlv-tm">${p.dataHoraAceite ? czkTextoRota(ms) : "Saiu para entrega"}</span></span>
+                            <span class="dlv-who"><span>Entregador:</span> ${e(czkNomeEntregador(p.entregador))}</span>
                         </div>
-                        <p class="text-xs font-semibold text-blue-400 mt-2">Status: ${czkStatusLabel(p.status)}</p>
-                        <p class="text-[11px] text-white/60 mt-1"><i class="ph ph-clock"></i> Aceito em: ${p.dataHoraAceite ? formatarDataHora(p.dataHoraAceite) : '—'}${min !== null ? ` · há ${min} min em rota` : ''}</p>
-                        <div class="mt-2 text-xs text-white/70"><strong>Itens:</strong> ${(p.itens || []).join(' · ')}</div>
+                        <div>
+                            <p class="dlv-addr">${e(p.endereco || "—")}${p.cidade ? ", " + e(p.cidade) : ""}</p>
+                            <p class="dlv-meta"><span>${e(p.whatsapp || "—")}</span><span>${e(p.metodo || "—")}</span><span>Aceito ${p.dataHoraAceite ? e(formatarDataHora(p.dataHoraAceite)) : "—"}</span></p>
+                        </div>
+                        <div class="dlv-itens"><b>Itens</b> ${(p.itens || []).map(i => e(i)).join(" · ")}</div>
+                        <div class="dlv-acts">
+                            <button type="button" class="dlv-btn p" onclick="abrirChatDelivery(${p.id})"><i class="ph ph-chat-circle-text"></i> Chat</button>
+                            <button type="button" class="dlv-btn" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i> Imprimir</button>
+                        </div>
                     </div>`;
                 }).join('');
         }
         document.addEventListener("DOMContentLoaded", czkMontarAbaDelivery);
         setInterval(() => { if(typeof adminLogado !== "undefined" && adminLogado) renderPedidosEmRotaAdmin(); }, 60000);
+        // cronômetro ao vivo: só atualiza texto e cor dos cards (sem redesenhar a lista)
+        setInterval(() => {
+            document.querySelectorAll("#lista-pedidos-em-rota .dlv-card[data-ini]").forEach(c => {
+                const ini = Number(c.dataset.ini);
+                if(!ini) return;
+                const ms = Date.now() - ini;
+                c.classList.remove("dlv-ok", "dlv-warn", "dlv-bad");
+                c.classList.add(czkClasseRota(ms));
+                const t = c.querySelector(".dlv-tm");
+                if(t) t.textContent = czkTextoRota(ms);
+            });
+        }, 1000);
+
+        // ---- Mini chat do Delivery (mesmo cartão do suporte): Entregador ou Cliente, sem sair da tela ----
+        function czkPedidoDelivery(id) { return historicoPedidos.find(p => p.id == id); }
+        function abrirChatDelivery(pedidoId) {
+            czkDlvChat = { pedidoId, quem: "ent", n: -1 };
+            document.getElementById("delivery-mini").style.display = "block";
+            czkRenderChatDelivery();
+            setTimeout(() => document.getElementById("delivery-mini-input")?.focus(), 50);
+        }
+        function fecharChatDelivery() {
+            czkDlvChat = null;
+            const el = document.getElementById("delivery-mini");
+            if(el) el.style.display = "none";
+        }
+        function czkTrocarChatDelivery(quem) { if(!czkDlvChat) return; czkDlvChat.quem = quem; czkRenderChatDelivery(); }
+        function czkMsgsChatDelivery(p) { return czkDlvChat.quem === "ent" ? (chatEntregadores[p.entregador] || []) : (chatSuporte[p.id] || []); }
+        function czkRenderChatDelivery() {
+            if(!czkDlvChat) return;
+            const p = czkPedidoDelivery(czkDlvChat.pedidoId);
+            if(!p) { fecharChatDelivery(); return; }
+            const ent = czkDlvChat.quem === "ent";
+            document.getElementById("delivery-mini-nome").textContent = ent ? czkNomeEntregador(p.entregador) : (p.clienteNome || "Cliente");
+            document.getElementById("delivery-mini-sub").textContent = "Pedido " + formatarNumeroPedido(p) + (ent ? " · Entregador" : " · Cliente");
+            document.getElementById("dlv-seg-ent").classList.toggle("on", ent);
+            document.getElementById("dlv-seg-cli").classList.toggle("on", !ent);
+            const msgs = czkMsgsChatDelivery(p);
+            czkDlvChat.n = msgs.length;
+            const box = document.getElementById("delivery-mini-msgs");
+            box.innerHTML = msgs.length
+                ? msgs.map(m => { const minha = ent ? m.de === "admin" : m.de === "loja"; return `<div class="suporte-mini-m ${minha ? "loja" : ""}">${m.imagem ? "📷 Foto" : czkEscMini(m.texto)}</div>`; }).join("")
+                : `<div style="color:#6b7686;font-size:12px;text-align:center;margin:auto">Sem mensagens ainda.</div>`;
+            box.scrollTop = box.scrollHeight;
+            if(ent) marcarEntregadorComoLidoAdmin(p.entregador); else marcarSuporteComoLidoAdmin(p.id);
+        }
+        function enviarChatDelivery() {
+            if(!czkDlvChat) return;
+            const inp = document.getElementById("delivery-mini-input");
+            const texto = (inp.value || "").trim();
+            const p = czkPedidoDelivery(czkDlvChat.pedidoId);
+            if(!texto || !p) return;
+            if(czkDlvChat.quem === "ent") {
+                const login = p.entregador;
+                if(!login) return;
+                if(!chatEntregadores[login]) chatEntregadores[login] = [];
+                chatEntregadores[login].push({ de: 'admin', texto, hora: Date.now(), lidoAdmin: true, lidoEntregador: false });
+                czkSave("czk_chat_entregadores", chatEntregadores);
+                marcarEntregadorComoLidoAdmin(login);
+                if(typeof renderChatAdminConversa === "function") renderChatAdminConversa(login);
+                if(typeof renderListaEntregadoresChatAdmin === "function") renderListaEntregadoresChatAdmin();
+                atualizarBolinhaEntregador();
+            } else {
+                const antes = chatSuportePedidoAtual;
+                document.getElementById("chat-suporte-input").value = texto;
+                chatSuportePedidoAtual = p.id;
+                enviarMensagemSuporte(); // reaproveita envio + notificação push ao cliente
+                chatSuportePedidoAtual = antes;
+                if(document.getElementById("modal-chat-suporte")?.style.display === "flex") renderChatSuporte();
+                marcarSuporteComoLidoAdmin(p.id);
+            }
+            inp.value = "";
+            czkRenderChatDelivery();
+        }
+        // mensagens novas chegando enquanto o cartão está aberto
+        setInterval(() => {
+            if(!czkDlvChat) return;
+            const p = czkPedidoDelivery(czkDlvChat.pedidoId);
+            if(p && czkMsgsChatDelivery(p).length !== czkDlvChat.n) czkRenderChatDelivery();
+        }, 2500);
 
         // Lista, na aba "Finalizados", todo pedido cuja entrega já foi concluída (status "Entrega
         // finalizada"). Um pedido entra automaticamente aqui assim que o entregador marca a entrega
@@ -4384,6 +4524,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             // só entregas finalizadas pelos entregadores, dentro do turno
             const czkHoraEntregaFim = p => p.dataHoraFinalizado || p.dataHoraPedidoPronto || 0;
             let finalizados = historicoPedidos.filter(p => p.status === "Entrega finalizada" && p.entregador && czkHoraEntregaFim(p) >= janelaTurno.inicio && czkHoraEntregaFim(p) <= janelaTurno.fim);
+            if(czkDeliveryFiltro !== "todos") finalizados = finalizados.filter(p => p.entregador === czkDeliveryFiltro);
             if(termoBusca) {
                 finalizados = finalizados.filter(p => {
                     const alvo = [
@@ -4394,26 +4535,26 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 });
             }
             finalizados = finalizados.slice().sort((a, b) => czkHoraEntregaFim(b) - czkHoraEntregaFim(a));
+            const e = czkEscMini;
             container.innerHTML = finalizados.length === 0
                 ? `<div class="text-center text-white/40 text-sm py-6">Nenhuma entrega finalizada neste turno ainda.</div>`
-                : finalizados.map(p => `
-                    <div class="bg-black/40 border border-emerald-700/40 rounded-xl p-4">
-                        <div class="flex justify-between items-start flex-wrap gap-2">
-                            <p class="text-sm font-bold text-emerald-400">${formatarNumeroPedido(p)} · ${p.clienteNome}</p>
-                            <p class="text-xs text-white/50">Finalizado em: ${czkHoraEntregaFim(p) ? formatarDataHora(czkHoraEntregaFim(p)) : '—'}</p>
+                : finalizados.map(p => {
+                    const fim = czkHoraEntregaFim(p);
+                    const dur = (p.dataHoraAceite && p.dataHoraFinalizado) ? Math.max(0, Math.round((p.dataHoraFinalizado - p.dataHoraAceite) / 60000)) : null;
+                    return `
+                    <div class="dlv-fin">
+                        <div class="dlv-hd">
+                            <p class="dlv-tt"><small>${e(formatarNumeroPedido(p))}</small>${e(p.clienteNome)}</p>
+                            <span class="dlv-fin-ok">Finalizado em: ${fim ? e(formatarDataHora(fim)) : '—'}</span>
                         </div>
-                        <p class="text-xs text-white/60 mt-1">${p.data} às ${p.hora} · Total R$ ${p.total.toFixed(2)}</p>
-                        <p class="text-xs text-yellow-300 mt-1"><i class="ph ph-truck"></i> Status da entrega: ${czkStatusLabel(p.status)}</p>
-                        ${p.entregador ? `<p class="text-xs font-semibold text-blue-300 mt-1"><i class="ph ph-moped"></i> Entregador: ${p.entregador}</p>` : ''}
-                        <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 mt-2 text-xs text-white/70">
-                            <p><i class="nxi-ri-whatsapp-line text-green-400"></i> ${p.whatsapp || '—'}</p>
-                            <p><i class="ph ph-credit-card"></i> Pagamento: ${p.metodo || '—'}</p>
-                            <p class="sm:col-span-2"><i class="ph ph-map-pin text-blue-400"></i> ${p.endereco || '—'}${p.cidade ? ', ' + p.cidade : ''}</p>
+                        <p class="dlv-meta"><span>${e(czkNomeEntregador(p.entregador))}</span><span>R$ ${(p.total || 0).toFixed(2)}</span><span>${e(p.metodo || '—')}</span>${dur !== null ? `<span>${dur} min de rota</span>` : ''}</p>
+                        <p class="dlv-meta"><span>${e(p.endereco || '—')}${p.cidade ? ', ' + e(p.cidade) : ''}</span></p>
+                        <div class="dlv-row">
+                            <span class="dlv-meta"><span>${(p.itens || []).map(i => e(i)).join(' · ')}</span></span>
+                            <button type="button" class="dlv-btn" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i> Imprimir</button>
                         </div>
-                        <div class="mt-2 text-xs text-white/70"><strong>Itens:</strong> ${(p.itens || []).join(' · ')}</div>
-                        <button onclick="imprimirPedido(${p.id})" class="mt-3 bg-blue-700 hover:bg-blue-600 text-white text-xs px-3 py-2 rounded-lg"><i class="ph ph-printer"></i> Imprimir</button>
-                    </div>
-                `).join('');
+                    </div>`;
+                }).join('');
         }
 
         // Pedidos de retirada que já saíram da cozinha ("Pedido finalizado") mas ainda não
