@@ -566,7 +566,8 @@
                 </div>
 
                 <div id="subtab-finalizados-conteudo" style="display:none;">
-                    <div class="flex justify-between items-center mb-5 flex-wrap gap-3"><div class="relative flex items-center gap-2"><h3 class="text-xl font-semibold text-emerald-400"><i class="nxi-lu-truck"></i> Delivery</h3><button type="button" id="delivery-info-btn" aria-label="Informação sobre a aba Delivery" class="text-blue-400 flex items-center" style="background:none;border:none;padding:0;cursor:default"><i class="ph ph-info" style="font-size:19px"></i></button><div id="delivery-info-pop" class="glass-card-solid border border-blue-800/40 rounded-xl text-white/80">Mostra apenas os pedidos em rota e finalizados conforme estipulado horário do turno.<br>O histórico completo continua disponível na aba Histórico e Controle de Entrega.</div></div><div class="relative w-full sm:w-80"><i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i><input type="text" id="busca-finalizados" oninput="renderPedidosFinalizadosAdmin()" placeholder="Buscar por nome, telefone, rua, nº do pedido ou comida" class="w-full rounded-xl pl-9 pr-3 py-2.5 bg-[#16243c] border border-blue-800 text-white text-sm placeholder-slate-500"></div></div>
+                    <div class="flex justify-between items-center mb-2 flex-wrap gap-3"><div class="relative flex items-center gap-2 flex-wrap"><h3 class="text-xl font-semibold text-emerald-400"><i class="nxi-lu-truck"></i> Delivery</h3><button type="button" id="delivery-info-btn" aria-label="Informação sobre a aba Delivery" class="text-blue-400 flex items-center" style="background:none;border:none;padding:0;cursor:default"><i class="ph ph-info" style="font-size:19px"></i></button><div id="delivery-info-pop" class="glass-card-solid border border-blue-800/40 rounded-xl text-white/80">Mostra apenas os pedidos em rota e finalizados conforme estipulado horário do turno.<br>O histórico completo continua disponível na aba Histórico e Controle de Entrega.</div><div id="delivery-filtro-entregadores" class="dlv-filtros"></div></div><div class="relative w-full sm:w-80"><i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i><input type="text" id="busca-finalizados" oninput="renderPedidosFinalizadosAdmin()" placeholder="Buscar por nome, telefone, rua, nº do pedido ou comida" class="w-full rounded-xl pl-9 pr-3 py-2.5 bg-[#16243c] border border-blue-800 text-white text-sm placeholder-slate-500"></div></div>
+                    <div id="delivery-resumo" class="dlv-resumo"></div>
                     <div id="delivery-colunas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start;">
                         <div>
                             <h4 class="flex items-center gap-2 text-sm font-bold text-yellow-400 mb-3"><i class="ph ph-moped"></i> Pedidos em rota <span id="contador-em-rota-badge" class="text-xs px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300">0</span></h4>
@@ -1797,7 +1798,7 @@
     .suporte-mini-acoes{display:flex;align-items:center;gap:4px;flex-shrink:0}
     .suporte-mini-top button.suporte-mini-ir{width:26px;height:26px;padding:0;border:1.5px solid #6b7686;border-radius:6px;font-size:15px;display:flex;align-items:center;justify-content:center}
     .suporte-mini-top button.suporte-mini-ir:hover{background:#f1f5fb}
-    #suporte-mini-msgs,#entregador-mini-msgs{height:180px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:5px}
+    #suporte-mini-msgs,#entregador-mini-msgs,#delivery-mini-msgs{height:180px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:5px}
     .suporte-mini-m{max-width:85%;padding:6px 10px;border-radius:10px;background:#f1f5fb;align-self:flex-start;word-break:break-word}
     .suporte-mini-m.loja{align-self:flex-end;background:#1d5fd6;color:#fff}
     .suporte-mini-send{display:flex;gap:6px;padding:8px;border-top:1px solid #e3e8f0}
@@ -1814,6 +1815,15 @@
         <div class="suporte-mini-send"><input id="suporte-mini-input" type="text" placeholder="Digite sua resposta" autocomplete="off" onkeydown="if(event.key==='Enter')enviarMiniChatSuporte()"><button onclick="enviarMiniChatSuporte()">Enviar</button></div>
     </div>
 
+    <div id="delivery-mini" class="suporte-pop dlv-mini">
+        <div class="suporte-mini-top">
+            <div><div id="delivery-mini-nome" style="font-weight:600"></div><div id="delivery-mini-sub" class="suporte-pop-mot"></div></div>
+            <div class="suporte-mini-acoes"><button onclick="fecharChatDelivery()" title="Fechar" aria-label="Fechar">&times;</button></div>
+        </div>
+        <div class="dlv-seg"><button type="button" id="dlv-seg-ent" onclick="czkTrocarChatDelivery('ent')">Entregador</button><button type="button" id="dlv-seg-cli" onclick="czkTrocarChatDelivery('cli')">Cliente</button></div>
+        <div id="delivery-mini-msgs"></div>
+        <div class="suporte-mini-send"><input id="delivery-mini-input" type="text" placeholder="Digite uma mensagem" autocomplete="off" onkeydown="if(event.key==='Enter')enviarChatDelivery()"><button onclick="enviarChatDelivery()">Enviar</button></div>
+    </div>
     <div id="entregador-lista-pop" class="suporte-pop"></div>
     <div id="entregador-mini" class="suporte-pop">
         <div class="suporte-mini-top">
