@@ -2220,7 +2220,7 @@ body.modo-painel-noite .dlv-btn.p{color:#06121f}
 .and-tag-prio{color:var(--tk-warn)}
 .and-tot{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;border-top:1px solid var(--tk-line);padding-top:10px;font-size:13px;color:var(--tk-dim)}
 .and-tot-v{margin-left:auto;text-align:right;font-weight:600}
-.and-tot-v b{margin-left:6px;font-size:26px;font-weight:800;line-height:1;color:var(--tk-blue)}
+.and-tot-v b{margin-left:6px;font-size:19px;font-weight:800;line-height:1;color:var(--tk-blue)}
 .and-tot-v small{display:block;font-size:11px;font-weight:500}
 .and-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .and-timer{display:inline-flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);font-weight:700;border-radius:10px;padding:5px 10px;font-size:13px;font-variant-numeric:tabular-nums}
