@@ -3817,10 +3817,12 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 + (p.cancelamentoPendente ? `<p class="and-ban"><i class="ph ph-warning"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>` : '')
                 + (cnf ? `<p class="and-ban"><i class="nxi-lu-user-x"></i> O entregador não encontrou o cliente — pedido voltou pra loja. Reatribua um entregador ou entre em contato.</p>` : '')
                 + `<div class="and-hd"><p class="and-tt"><small>${e(formatarNumeroPedido(p))}</small>${e(p.clienteNome || p.cliente || '')}<span class="and-tag">${czkAndRotuloTipo(tipo)}</span>${czkBadgeAlterado(p)}${p.prioridade === 'alta' ? '<span class="and-tag and-tag-prio">⭐ Prioridade</span>' : ''}</p>`
-                + `<p class="and-tot">${czkAndBRL(p.total)}${taxa > 0 ? `<small>taxa de entrega ${czkAndBRL(taxa)}</small>` : ''}${p.alterado ? `<small>antes ${czkAndBRL(p.alterado.totalOriginal)}</small>` : ''}</p></div>`
+                + `</div>`
                 + `<div class="and-row"><span class="and-timer"><i></i><span class="and-tm">${t.txt}</span></span><span class="and-st">${e(czkStatusLabel(p.status))}</span></div>`
                 + `<div><p class="and-addr">${local}</p><p class="and-meta"><span>${e(p.whatsapp || '—')}</span><span>${e(p.metodo || '—')}</span></p>${linhas.length ? `<p class="and-meta and-ex">${linhas.map(l => `<span>${l}</span>`).join('')}</p>` : ''}</div>`
-                + `<div class="and-itens">${itens}</div><div class="and-acts">${acts}</div>${servir}</article>`;
+                + `<div class="and-itens">${itens}</div>`
+                + `<div class="and-tot">${taxa > 0 ? `<span>Taxa de entrega: ${czkAndBRL(taxa)}</span>` : ''}<span class="and-tot-v">${p.alterado ? `<small>antes ${czkAndBRL(p.alterado.totalOriginal)}</small>` : ''}Total<b>${czkAndBRL(p.total)}</b></span></div>`
+                + `<div class="and-acts">${acts}</div>${servir}</article>`;
         }
         function renderPedidosAtivos() {
             if(typeof czkAvisosLimpar === 'function') czkAvisosLimpar();
