@@ -3739,16 +3739,6 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // Cronômetro do card. Novo: tempo esperando o aceite. Em preparo: usa o MESMO cálculo da cozinha
         // (tempo padrão/por categoria e aviso de antecedência das configurações da cozinha).
         function czkAndTempo(p) {
-            // Colunas "Pronto" e "Em entrega" do novo quadro de Pedidos
-            if(p.status === "Pedido finalizado") {
-                const ms = Date.now() - (p.dataHoraPedidoPronto || p.id);
-                return { cls: "and-ok", txt: "Pronto há " + czkAndFmt(ms), restante: -(ms / 60000), atrasado: false };
-            }
-            if(p.status === "Saiu para entrega") {
-                const ms = p.dataHoraAceite ? Date.now() - p.dataHoraAceite : 0;
-                const cls = p.dataHoraAceite ? czkClasseRota(ms).replace("dlv-", "and-") : "and-ok";
-                return { cls, txt: p.dataHoraAceite ? czkTextoRota(ms) : "Saiu para entrega", restante: -(ms / 60000), atrasado: cls === "and-bad" };
-            }
             if(p.status === "Em preparo") {
                 const ms = Date.now() - p.id, min = ms / 60000;
                 const atrasado = min >= CZK_AND_NOVO_ATRASO_MIN;
@@ -3785,7 +3775,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         }
         function czkAndCardHTML(p) {
             const e = czkEscMini, t = czkAndTempo(p), tipo = czkAndTipo(p);
-            const novo = p.status === "Em preparo", cnf = p.status === "Cliente não encontrado", pronto = p.status === "Pedido finalizado", rota = p.status === "Saiu para entrega";
+            const novo = p.status === "Em preparo", cnf = p.status === "Cliente não encontrado";
             const taxa = tipo === 'entrega' ? (Number(p.freteValor) || 0) : 0;
             const itens = (p.itens || []).map(i => '<div>• ' + e(i).replace(/(\sx\d+)$/, '<b>$1</b>') + '</div>').join('');
             const linhas = [];
@@ -3802,42 +3792,29 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             });
             if(p.observacoes) linhas.push(`<b>Obs:</b> ${e(p.observacoes)}`);
             if(p.notaInterna) linhas.push(`<b>Nota interna:</b> ${e(p.notaInterna)}`);
-            if(rota) {
-                linhas.push(`Entregador: <b>${e(czkNomeEntregador(p.entregador))}</b>`);
-                linhas.push(`Entregador recebe ${czkAndBRL(czkTaxaRealEntregador(p))}`);
-            }
             const local = tipo === 'retirada' ? 'Retirada no local — não sai para entrega'
                 : (tipo === 'mesa' ? e(nomeMesa(p.numeroMesa)) + (p.nomeGarcom ? ' · garçom ' + e(p.nomeGarcom) : '')
                 : e(p.endereco || '—') + (p.cidade ? ', ' + e(p.cidade) : ''));
             const ent = czkAndEntSel[p.id] || "";
             const btnPrint = `<button type="button" class="and-btn" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i> Imprimir</button>`;
-            const btnRecusar = `<button type="button" class="and-btn rc" onclick="forcarCancelamentoAdmin(${p.id})">Recusar</button>`;
-            const btnAvancar = `<button type="button" class="and-btn p" onclick="finalizarPedidoAdmin(${p.id})">Avançar →</button>`;
-            const icoPrint = `<button type="button" class="and-btn and-ico" title="Imprimir" aria-label="Imprimir" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i></button>`;
-            const selEntregador = `<select id="entregador-direto-${p.id}" class="and-btn and-sel" aria-label="Entregador" onchange="czkAndEntSel[${p.id}]=this.value"><option value="">Selecione o entregador...</option>${entregadores.map(x => `<option value="${e(x.login)}"${ent === x.login ? " selected" : ""}>${e(x.login)}</option>`).join("")}</select>`;
-            const btnEntregar = `<button type="button" class="and-btn p" onclick="entregarParaEntregadorAdmin(${p.id})"><i class="ph ph-moped"></i> Entregar p/</button>`;
             let acts;
             if(novo) {
-                acts = btnRecusar + `<button type="button" class="and-btn am" onclick="aceitarPedidoAdmin(${p.id})">Aceitar</button>` + btnPrint;
-            } else if(rota) {
-                acts = `<button type="button" class="and-btn" onclick="abrirChatDelivery(${p.id})"><i class="ph ph-chat-circle-text"></i> Chat</button>` + btnPrint;
-            } else if(pronto) {
-                acts = (tipo === 'entrega')
-                    ? `<div class="and-acts-r2">${selEntregador}${btnEntregar}</div>` + icoPrint
-                    : `<button type="button" class="and-btn vd" title="Cliente retirou" onclick="marcarPedidoRetiradoAdmin(${p.id})">Finalizar ✓</button>` + btnPrint;
+                acts = `<button type="button" class="and-btn am" onclick="aceitarPedidoAdmin(${p.id})"><i class="ph ph-check"></i> Aceitar pedido</button>` + btnPrint;
             } else if(tipo === 'entrega') {
-                acts = btnRecusar + btnAvancar + icoPrint
-                    + `<div class="and-acts-r2">${selEntregador}${btnEntregar}</div>`;
+                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>`
+                    + `<select id="entregador-direto-${p.id}" class="and-btn and-sel" aria-label="Entregador" onchange="czkAndEntSel[${p.id}]=this.value"><option value="">Selecione o entregador...</option>${entregadores.map(x => `<option value="${e(x.login)}"${ent === x.login ? " selected" : ""}>${e(x.login)}</option>`).join("")}</select>`
+                    + `<button type="button" class="and-btn p" onclick="entregarParaEntregadorAdmin(${p.id})"><i class="ph ph-moped"></i> Entregar p/</button>`
+                    + `<button type="button" class="and-btn and-ico" title="Imprimir" aria-label="Imprimir" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i></button>`;
             } else if(tipo === 'mesa') {
-                acts = btnRecusar + btnAvancar + icoPrint
-                    + `<div class="and-acts-r2"><select id="garcom-direto-${p.id}" class="and-btn and-sel" aria-label="Garçom"><option value="">Selecione o garçom...</option>${garcons.map(g => `<option value="${e(g.login)}">${e(g.nome || g.login)}</option>`).join("")}</select>`
-                    + `<button type="button" class="and-btn p" onclick="atribuirAoGarcomAdmin(${p.id})"><i class="nxi-lu-concierge-bell"></i> Atribuir</button></div>`;
+                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>`
+                    + `<select id="garcom-direto-${p.id}" class="and-btn and-sel" aria-label="Garçom"><option value="">Selecione o garçom...</option>${garcons.map(g => `<option value="${e(g.login)}">${e(g.nome || g.login)}</option>`).join("")}</select>`
+                    + `<button type="button" class="and-btn p" onclick="atribuirAoGarcomAdmin(${p.id})"><i class="nxi-lu-concierge-bell"></i> Atribuir</button>` + btnPrint;
             } else {
-                acts = btnRecusar + btnAvancar + btnPrint;
+                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>` + btnPrint;
             }
             const servir = (tipo === 'mesa' && !novo) ? `<div class="and-servir"><button type="button" class="and-btn" onclick="toggleItensAndamento(${p.id})"><i class="nxi-lu-concierge-bell"></i> ${andamentoItensExpandidos[p.id] ? 'Esconder itens' : 'Servir itens'}</button>${andamentoItensExpandidos[p.id] ? `<div style="margin-top:8px">${gerarStatusItensPedidosMesaHTML([p])}</div>` : ''}</div>` : '';
             return `<article class="and-card ${t.cls}" data-pid="${p.id}">`
-                + (rota ? '' : `<div class="and-kb" role="button" tabindex="0" aria-label="Mais opções" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>`)
+                + `<div class="and-kb" role="button" tabindex="0" aria-label="Mais opções" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>`
                 + (p.cancelamentoPendente ? `<p class="and-ban"><i class="ph ph-warning"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>` : '')
                 + (cnf ? `<p class="and-ban"><i class="nxi-lu-user-x"></i> O entregador não encontrou o cliente — pedido voltou pra loja. Reatribua um entregador ou entre em contato.</p>` : '')
                 + `<div class="and-hd"><p class="and-tt"><small>${e(formatarNumeroPedido(p))}</small>${e(p.clienteNome || p.cliente || '')}<span class="and-tag">${czkAndRotuloTipo(tipo)}</span>${czkBadgeAlterado(p)}${p.prioridade === 'alta' ? '<span class="and-tag and-tag-prio">⭐ Prioridade</span>' : ''}</p>`
@@ -3873,24 +3850,204 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const andamento = historicoPedidos.filter(p => (p.status === "Em produção" || p.status === "Cliente não encontrado") && passa(p))
                 .sort((a, b) => ((b.status === "Cliente não encontrado") - (a.status === "Cliente não encontrado")) || (czkAndTempo(a).restante - czkAndTempo(b).restante));
 
-            // Quadro de 4 colunas: Em análise (novos) · Em preparo · Pronto · Em entrega
-            const prontos = historicoPedidos.filter(p => p.status === "Pedido finalizado" && czkAndTipo(p) !== 'mesa' && passa(p))
-                .sort((a, b) => (a.dataHoraPedidoPronto || a.id) - (b.dataHoraPedidoPronto || b.id));
-            const janelaTurno = czkJanelaTurno();
-            const emEntrega = historicoPedidos.filter(p => p.status === "Saiu para entrega" && p.entregador && passa(p)
-                    && (!p.dataHoraAceite || (p.dataHoraAceite >= janelaTurno.inicio && p.dataHoraAceite <= janelaTurno.fim)))
-                .sort((a, b) => (a.dataHoraAceite || 0) - (b.dataHoraAceite || 0));
-            const pintarColuna = (listaId, contId, valId, arr, vazio) => {
-                const c = document.getElementById(contId); if(c) c.innerText = arr.length;
-                const v = document.getElementById(valId); if(v) v.innerText = czkAndBRL(arr.reduce((s, p) => s + (Number(p.total) || 0), 0));
-                const l = document.getElementById(listaId);
-                if(l) l.innerHTML = arr.length === 0 ? `<p class="and-vazio">${vazio}</p>` : arr.map(czkAndCardHTML).join('');
-            };
-            pintarColuna("lista-pedidos-novos", "contador-pedidos-novos", "valor-pedidos-novos", novos, "Nenhum pedido novo.");
-            pintarColuna("lista-pedidos-ativos", "contador-pedidos-andamento", "valor-pedidos-andamento", andamento, "Nenhum pedido em preparo.");
-            pintarColuna("lista-pedidos-prontos", "contador-pedidos-prontos", "valor-pedidos-prontos", prontos, "Nenhum pedido pronto.");
-            pintarColuna("lista-pedidos-entrega", "contador-pedidos-entrega", "valor-pedidos-entrega", emEntrega, "Nenhum pedido em entrega.");
+            const containerNovos = document.getElementById("lista-pedidos-novos");
+            const contadorNovos = document.getElementById("contador-pedidos-novos");
+            if(contadorNovos) contadorNovos.innerText = novos.length;
+            if(containerNovos) containerNovos.innerHTML = novos.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido novo.</p>" : novos.map(czkAndCardHTML).join('');
+
+            const container = document.getElementById("lista-pedidos-ativos");
+            const contadorAndamento = document.getElementById("contador-pedidos-andamento");
+            if(contadorAndamento) contadorAndamento.innerText = andamento.length;
+            if(container) container.innerHTML = andamento.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido em andamento.</p>" : andamento.map(czkAndCardHTML).join('');
+
+            if(typeof czkKbRender === 'function') czkKbRender(true);
         }
+
+        // =====================================================================
+        //  NEXO · Quadro de pedidos (kanban): Em análise · Em preparo · Pronto · Em entrega
+        //  Só muda o visual/posição. Cada botão chama a MESMA função de antes:
+        //  aceitarPedidoAdmin, finalizarPedidoAdmin, entregarParaEntregadorAdmin,
+        //  atribuirAoGarcomAdmin, marcarPedidoRetiradoAdmin, abrirChatDelivery,
+        //  imprimirPedido, forcarCancelamentoAdmin, abrirMenuOpcoes...
+        // =====================================================================
+        const CZK_KB_COLS = [
+            { k: 'analise', n: 'Em análise', c: '#be123c' },
+            { k: 'preparo', n: 'Em preparo', c: '#f2a81d' },
+            { k: 'pronto',  n: 'Pronto',     c: '#1d4ed8' },
+            { k: 'entrega', n: 'Em entrega', c: '#047857' }
+        ];
+        let czkKbSig = "";
+        function czkKbColuna(p) {
+            if(p.status === "Em preparo") return 'analise';          // pedido novo, aguardando aceite
+            if(p.status === "Em produção") return 'preparo';
+            if(p.status === "Pedido finalizado" || p.status === "Cliente não encontrado") {
+                if(czkAndTipo(p) === 'mesa' && p.garcom) return null; // já foi pro garçom (aba Balcão)
+                return 'pronto';
+            }
+            if(p.status === "Saiu para entrega") return 'entrega';
+            return null;
+        }
+        function czkKbNoTurno(p) {
+            const t = p.dataHoraAceite, w = czkJanelaTurno();
+            return !t || (t >= w.inicio && t <= w.fim);
+        }
+        function czkKbFmt(ms) {
+            const s = Math.max(0, Math.floor(ms / 1000));
+            if(s >= 3600) return Math.floor(s / 3600) + "h " + ("0" + Math.floor(s % 3600 / 60)).slice(-2) + "min";
+            return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+        }
+        function czkKbChip(p) {
+            const col = czkKbColuna(p);
+            if(col === 'analise' || col === 'preparo') {
+                const t = czkAndTempo(p);
+                return { cls: t.cls === 'and-bad' ? 'r' : (t.cls === 'and-warn' ? 'y' : 'g'), txt: t.txt };
+            }
+            if(col === 'pronto') {
+                if(p.status === "Cliente não encontrado") return { cls: 'r', txt: 'Cliente não encontrado' };
+                if(!p.dataHoraPedidoPronto) return { cls: 'g', txt: 'Pronto' };
+                return { cls: 'g', txt: 'Pronto há ' + czkKbFmt(Date.now() - p.dataHoraPedidoPronto) };
+            }
+            if(col === 'entrega') {
+                if(!p.dataHoraAceite) return { cls: 'g', txt: 'Saiu para entrega' };
+                const ms = Date.now() - p.dataHoraAceite, c = czkClasseRota(ms);
+                return { cls: c === 'dlv-bad' ? 'r' : (c === 'dlv-warn' ? 'y' : 'g'), txt: czkTextoRota(ms) };
+            }
+            return { cls: 'g', txt: '' };
+        }
+        function czkKbCard(p, col) {
+            const e = czkEscMini, id = p.id, tipo = czkAndTipo(p), chip = czkKbChip(p);
+            const taxa = tipo === 'entrega' ? (Number(p.freteValor) || 0) : 0;
+            const itens = (p.itens || []).map(i => '<div>• ' + e(i).replace(/(\sx\d+)$/, '<b>$1</b>') + '</div>').join('');
+            const local = tipo === 'retirada' ? 'Retirada no local'
+                : (tipo === 'mesa' ? e(nomeMesa(p.numeroMesa)) + (p.nomeGarcom ? ' · garçom ' + e(p.nomeGarcom) : '')
+                : e(p.endereco || '—') + (p.cidade ? ', ' + e(p.cidade) : ''));
+            const meta = [];
+            if(p.whatsapp) meta.push(e(p.whatsapp));
+            if(tipo === 'mesa') meta.push('pagar no caixa'); else if(p.metodo) meta.push(e(p.metodo));
+            if(p.trocoPara) meta.push('Troco p/ R$ ' + e(p.trocoPara));
+            if(p.observacoes) meta.push(e(p.observacoes));
+            const extras = [];
+            (p.beneficiosAplicados || []).forEach(b => {
+                if(b.tipo === 'desconto') extras.push('Desconto: -' + czkAndBRL(b.valor) + ' · ' + e(b.origem));
+                else if(b.tipo === 'frete') extras.push('Frete grátis · ' + e(b.origem));
+                else if(b.tipo === 'brinde') extras.push('Brinde: ' + e(b.nomeItem || '') + ' · ' + e(b.origem));
+            });
+            if(p.notaInterna) extras.push('<b>Nota:</b> ' + e(p.notaInterna));
+            let esq = '';
+            if(col === 'entrega' && tipo === 'entrega') esq = 'Entregador recebe ' + czkAndBRL(czkTaxaRealEntregador(p));
+            else if(taxa > 0) esq = 'Taxa ' + czkAndBRL(taxa);
+            const btnImp = '<button type="button" class="kb-b pr" onclick="imprimirPedido(' + id + ')"><i class="ph ph-printer"></i> Imprimir</button>';
+            const btnImpIco = '<button type="button" class="kb-b ic" title="Imprimir" aria-label="Imprimir" onclick="imprimirPedido(' + id + ')"><i class="ph ph-printer"></i></button>';
+            const btnRec = '<button type="button" class="kb-b" onclick="forcarCancelamentoAdmin(' + id + ')">Recusar</button>';
+            let acts = '';
+            if(col === 'analise') {
+                acts = btnRec + '<button type="button" class="kb-b am" onclick="aceitarPedidoAdmin(' + id + ')">Aceitar</button>' + btnImp;
+            } else if(col === 'preparo') {
+                acts = btnRec + '<button type="button" class="kb-b p" onclick="finalizarPedidoAdmin(' + id + ')">Avançar →</button>' + btnImp;
+            } else if(col === 'pronto') {
+                if(tipo === 'entrega') {
+                    const ent = czkAndEntSel[id] || "";
+                    acts = '<button type="button" class="kb-b p" onclick="czkKbDespachar(' + id + ')">Despachar →</button>'
+                        + '<select id="entregador-direto-' + id + '" class="kb-sel" aria-label="Entregador" onchange="czkAndEntSel[' + id + ']=this.value"><option value="">Selecione o entregador...</option>'
+                        + entregadores.map(x => '<option value="' + e(x.login) + '"' + (ent === x.login ? ' selected' : '') + '>' + e(x.login) + '</option>').join('') + '</select>'
+                        + '<button type="button" class="kb-b p" onclick="entregarParaEntregadorAdmin(' + id + ')"><i class="ph ph-moped"></i> Entregar p/</button>' + btnImpIco;
+                } else if(tipo === 'mesa') {
+                    acts = '<select id="garcom-direto-' + id + '" class="kb-sel" aria-label="Garçom"><option value="">Selecione o garçom...</option>'
+                        + garcons.map(g => '<option value="' + e(g.login) + '">' + e(g.nome || g.login) + '</option>').join('') + '</select>'
+                        + '<button type="button" class="kb-b p" onclick="atribuirAoGarcomAdmin(' + id + ')"><i class="nxi-lu-concierge-bell"></i> Atribuir</button>' + btnImpIco;
+                } else {
+                    acts = '<button type="button" class="kb-b vd" onclick="marcarPedidoRetiradoAdmin(' + id + ')">Finalizar ✓</button>' + btnImpIco;
+                }
+            } else if(col === 'entrega') {
+                acts = '<button type="button" class="kb-b ch" onclick="abrirChatDelivery(' + id + ')">Chat</button>'
+                    + '<button type="button" class="kb-b vd" onclick="czkKbFinalizarEntrega(' + id + ')">Finalizar ✓</button>';
+            }
+            const servir = (tipo === 'mesa' && col !== 'analise') ? '<div class="kb-extra"><button type="button" class="kb-b pr" onclick="toggleItensAndamento(' + id + ')"><i class="nxi-lu-concierge-bell"></i> ' + (andamentoItensExpandidos[id] ? 'Esconder itens' : 'Servir itens') + '</button>' + (andamentoItensExpandidos[id] ? '<div style="margin-top:8px">' + gerarStatusItensPedidosMesaHTML([p]) + '</div>' : '') + '</div>' : '';
+            return '<article class="kb-card" data-pid="' + id + '">'
+                + '<div class="kb-more" role="button" tabindex="0" aria-label="Mais opções" onclick="abrirMenuOpcoes(' + id + ', event)">⋮' + renderOpcoesPedido(id) + '</div>'
+                + '<div class="kb-t1"><span class="kb-n">' + e(formatarNumeroPedido(p)) + '</span>' + e(p.clienteNome || p.cliente || '') + (tipo === 'mesa' ? '' : '') + '<span class="kb-tag">' + czkAndRotuloTipo(tipo) + '</span>' + czkBadgeAlterado(p) + (p.prioridade === 'alta' ? '<span class="and-tag-prio">⭐ Prioridade</span>' : '') + '</div>'
+                + (p.cancelamentoPendente ? '<p class="kb-ban">Cliente pediu cancelamento — veja a aba Cancelamentos</p>' : '')
+                + '<span class="kb-tm kb-' + chip.cls + '">' + chip.txt + '</span>'
+                + (col === 'entrega' && p.entregador ? '<p class="kb-m">Entregador: <b>' + e(czkNomeEntregador(p.entregador)) + '</b></p>' : '')
+                + '<p class="kb-ad">' + local + '</p>'
+                + (meta.length ? '<p class="kb-m">' + meta.join(' · ') + '</p>' : '')
+                + (extras.length ? '<p class="kb-m kb-ben">' + extras.join('<br>') + '</p>' : '')
+                + '<div class="kb-itens">' + itens + '</div>'
+                + '<div class="kb-row"><span>' + esq + '</span><span>' + (p.alterado ? '<small>antes ' + czkAndBRL(p.alterado.totalOriginal) + '</small>' : '') + 'Total<b>' + czkAndBRL(p.total) + '</b></span></div>'
+                + '<div class="kb-ac">' + acts + '</div>' + servir + '</article>';
+        }
+        function czkKbRender(forcar) {
+            const box = document.getElementById("kb-board");
+            if(!box || typeof historicoPedidos === "undefined") return;
+            const termo = (document.getElementById("busca-pedidos-ativos")?.value || "").trim().toLowerCase();
+            const passa = (p) => {
+                if(czkAndTipoFiltro !== "todos" && czkAndTipo(p) !== czkAndTipoFiltro) return false;
+                if(!termo) return true;
+                return [p.clienteNome || '', p.whatsapp || '', p.endereco || '', p.cidade || '', formatarNumeroPedido(p), (p.itens || []).join(' ')].join(' | ').toLowerCase().includes(termo);
+            };
+            const dados = {}; CZK_KB_COLS.forEach(c => dados[c.k] = []);
+            historicoPedidos.forEach(p => {
+                const k = czkKbColuna(p);
+                if(!k || !passa(p)) return;
+                if(k === 'entrega' && !czkKbNoTurno(p)) return;
+                dados[k].push(p);
+            });
+            dados.analise.sort((a, b) => a.id - b.id);
+            dados.preparo.sort((a, b) => czkAndTempo(a).restante - czkAndTempo(b).restante);
+            dados.pronto.sort((a, b) => (a.dataHoraPedidoPronto || a.id) - (b.dataHoraPedidoPronto || b.id));
+            dados.entrega.sort((a, b) => (a.dataHoraAceite || 0) - (b.dataHoraAceite || 0));
+            const sig = czkAndTipoFiltro + "|" + termo + "|" + CZK_KB_COLS.map(c => dados[c.k].map(p => [p.id, p.status, p.entregador || '', p.total, p.prioridade || '', p.cancelamentoPendente ? 1 : 0, p.alterado ? p.alterado.vezes : 0, p.notaInterna || '', p.garcom || ''].join(':')).join(',')).join('/')
+                + "|" + entregadores.length + "|" + garcons.length;
+            if(!forcar && sig === czkKbSig) return;
+            // não redesenha enquanto o usuário escolhe algo num seletor ou com o menu ⋮ aberto
+            const ae = document.activeElement;
+            if(!forcar && ae && ae.tagName === "SELECT" && box.contains(ae)) return;
+            if(!forcar && Array.from(box.querySelectorAll('[id^="menu-opcoes-"]')).some(m => m.style.display === 'flex')) return;
+            czkKbSig = sig;
+            box.innerHTML = CZK_KB_COLS.map(c => {
+                const lista = dados[c.k], soma = lista.reduce((s, p) => s + (Number(p.total) || 0), 0);
+                return '<section class="kb-col" style="--c:' + c.c + '"><div class="kb-ch">' + c.n + '<span class="kb-v">' + lista.length + ' · ' + czkAndBRL(soma) + '</span></div>'
+                    + (lista.length ? lista.map(p => czkKbCard(p, c.k)).join('') : '<div class="kb-vazio">Nenhum pedido</div>') + '</section>';
+            }).join('');
+        }
+        function czkKbDespachar(pedidoId) {
+            const p = historicoPedidos.find(x => x.id == pedidoId);
+            if(!p) return;
+            if(!pedidoPodeIrParaEntregador(p)) return czkAlert("Este pedido não é de entrega.");
+            czkNotificarPush('entregador', null, 'Novo pedido disponível 🛵', 'Há um pedido pronto para retirada e entrega.', { pedidoId: p.id });
+            czkAlert("Entregadores avisados! O pedido já está disponível no app deles. Para escolher um entregador, use \"Entregar p/\".");
+        }
+        function czkKbFinalizarEntrega(pedidoId) {
+            const p = historicoPedidos.find(x => x.id == pedidoId);
+            if(!p || p.status !== "Saiu para entrega") return czkAlert("Não é possível finalizar.");
+            atualizarStatusPedido(pedidoId, "Entrega finalizada", p.entregador);
+            czkAlert("✅ Pedido " + formatarNumeroPedido(p) + " entregue!");
+            renderPedidosAtivos();
+            if(typeof renderPedidosFinalizadosAdmin === 'function') renderPedidosFinalizadosAdmin();
+            if(typeof renderControleEntregas === 'function') renderControleEntregas();
+            if(typeof renderHistorico === 'function') renderHistorico();
+        }
+        function czkKbNovoPedido() { czkAlert("Novo pedido pelo caixa: em desenvolvimento."); }
+        function czkKbAltaDemanda() {
+            const b = document.getElementById("kb-alta"); if(!b) return;
+            b.classList.toggle("off");
+            b.querySelector("span").textContent = b.classList.contains("off") ? "Alta demanda" : "Alta demanda ativa";
+        }
+        // cronômetro ao vivo (só atualiza texto/cor) e atualização periódica do quadro
+        setInterval(() => {
+            if(typeof adminLogado === "undefined" || !adminLogado) return;
+            document.querySelectorAll(".kb-card[data-pid]").forEach(c => {
+                const p = historicoPedidos.find(x => String(x.id) === c.dataset.pid);
+                const el = c.querySelector(".kb-tm");
+                if(!p || !el) return;
+                const ch = czkKbChip(p);
+                if(el.textContent !== ch.txt) el.textContent = ch.txt;
+                const cls = "kb-tm kb-" + ch.cls;
+                if(el.className !== cls) el.className = cls;
+            });
+        }, 1000);
+        setInterval(() => { if(typeof adminLogado !== "undefined" && adminLogado) czkKbRender(); }, 3000);
+
         // cronômetro ao vivo: só atualiza texto/cor dos cards e o resumo (sem redesenhar a lista)
         setInterval(() => {
             if(typeof adminLogado === "undefined" || !adminLogado) return;
@@ -11134,10 +11291,6 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
         // Sub-abas dentro de "Pedidos": Cancelamentos (fica acima) e Em andamento.
         function switchSubTabPedidos(tab) {
-            // As abas agora ficam no menu lateral (visível em qualquer tela do admin): se o lojista estiver
-            // em Configurações, volta pra "Pedidos" antes de trocar de sub-aba.
-            const _painelPedidos = document.getElementById("pedidos-ativos");
-            if(_painelPedidos && !_painelPedidos.classList.contains("active")) abrirAbaPrincipalAdmin("pedidos-ativos");
             const abas = {
                 cancelamentos: { render: renderCancelamentosAdmin },
                 andamento: { render: renderPedidosAtivos },
