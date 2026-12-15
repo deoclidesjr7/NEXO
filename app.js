@@ -3739,6 +3739,16 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // Cronômetro do card. Novo: tempo esperando o aceite. Em preparo: usa o MESMO cálculo da cozinha
         // (tempo padrão/por categoria e aviso de antecedência das configurações da cozinha).
         function czkAndTempo(p) {
+            // Colunas "Pronto" e "Em entrega" do novo quadro de Pedidos
+            if(p.status === "Pedido finalizado") {
+                const ms = Date.now() - (p.dataHoraPedidoPronto || p.id);
+                return { cls: "and-ok", txt: "Pronto há " + czkAndFmt(ms), restante: -(ms / 60000), atrasado: false };
+            }
+            if(p.status === "Saiu para entrega") {
+                const ms = p.dataHoraAceite ? Date.now() - p.dataHoraAceite : 0;
+                const cls = p.dataHoraAceite ? czkClasseRota(ms).replace("dlv-", "and-") : "and-ok";
+                return { cls, txt: p.dataHoraAceite ? czkTextoRota(ms) : "Saiu para entrega", restante: -(ms / 60000), atrasado: cls === "and-bad" };
+            }
             if(p.status === "Em preparo") {
                 const ms = Date.now() - p.id, min = ms / 60000;
                 const atrasado = min >= CZK_AND_NOVO_ATRASO_MIN;
@@ -3775,7 +3785,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         }
         function czkAndCardHTML(p) {
             const e = czkEscMini, t = czkAndTempo(p), tipo = czkAndTipo(p);
-            const novo = p.status === "Em preparo", cnf = p.status === "Cliente não encontrado";
+            const novo = p.status === "Em preparo", cnf = p.status === "Cliente não encontrado", pronto = p.status === "Pedido finalizado", rota = p.status === "Saiu para entrega";
             const taxa = tipo === 'entrega' ? (Number(p.freteValor) || 0) : 0;
             const itens = (p.itens || []).map(i => '<div>• ' + e(i).replace(/(\sx\d+)$/, '<b>$1</b>') + '</div>').join('');
             const linhas = [];
@@ -3792,29 +3802,42 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             });
             if(p.observacoes) linhas.push(`<b>Obs:</b> ${e(p.observacoes)}`);
             if(p.notaInterna) linhas.push(`<b>Nota interna:</b> ${e(p.notaInterna)}`);
+            if(rota) {
+                linhas.push(`Entregador: <b>${e(czkNomeEntregador(p.entregador))}</b>`);
+                linhas.push(`Entregador recebe ${czkAndBRL(czkTaxaRealEntregador(p))}`);
+            }
             const local = tipo === 'retirada' ? 'Retirada no local — não sai para entrega'
                 : (tipo === 'mesa' ? e(nomeMesa(p.numeroMesa)) + (p.nomeGarcom ? ' · garçom ' + e(p.nomeGarcom) : '')
                 : e(p.endereco || '—') + (p.cidade ? ', ' + e(p.cidade) : ''));
             const ent = czkAndEntSel[p.id] || "";
             const btnPrint = `<button type="button" class="and-btn" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i> Imprimir</button>`;
+            const btnRecusar = `<button type="button" class="and-btn rc" onclick="forcarCancelamentoAdmin(${p.id})">Recusar</button>`;
+            const btnAvancar = `<button type="button" class="and-btn p" onclick="finalizarPedidoAdmin(${p.id})">Avançar →</button>`;
+            const icoPrint = `<button type="button" class="and-btn and-ico" title="Imprimir" aria-label="Imprimir" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i></button>`;
+            const selEntregador = `<select id="entregador-direto-${p.id}" class="and-btn and-sel" aria-label="Entregador" onchange="czkAndEntSel[${p.id}]=this.value"><option value="">Selecione o entregador...</option>${entregadores.map(x => `<option value="${e(x.login)}"${ent === x.login ? " selected" : ""}>${e(x.login)}</option>`).join("")}</select>`;
+            const btnEntregar = `<button type="button" class="and-btn p" onclick="entregarParaEntregadorAdmin(${p.id})"><i class="ph ph-moped"></i> Entregar p/</button>`;
             let acts;
             if(novo) {
-                acts = `<button type="button" class="and-btn am" onclick="aceitarPedidoAdmin(${p.id})"><i class="ph ph-check"></i> Aceitar pedido</button>` + btnPrint;
+                acts = btnRecusar + `<button type="button" class="and-btn am" onclick="aceitarPedidoAdmin(${p.id})">Aceitar</button>` + btnPrint;
+            } else if(rota) {
+                acts = `<button type="button" class="and-btn" onclick="abrirChatDelivery(${p.id})"><i class="ph ph-chat-circle-text"></i> Chat</button>` + btnPrint;
+            } else if(pronto) {
+                acts = (tipo === 'entrega')
+                    ? `<div class="and-acts-r2">${selEntregador}${btnEntregar}</div>` + icoPrint
+                    : `<button type="button" class="and-btn vd" title="Cliente retirou" onclick="marcarPedidoRetiradoAdmin(${p.id})">Finalizar ✓</button>` + btnPrint;
             } else if(tipo === 'entrega') {
-                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>`
-                    + `<select id="entregador-direto-${p.id}" class="and-btn and-sel" aria-label="Entregador" onchange="czkAndEntSel[${p.id}]=this.value"><option value="">Selecione o entregador...</option>${entregadores.map(x => `<option value="${e(x.login)}"${ent === x.login ? " selected" : ""}>${e(x.login)}</option>`).join("")}</select>`
-                    + `<button type="button" class="and-btn p" onclick="entregarParaEntregadorAdmin(${p.id})"><i class="ph ph-moped"></i> Entregar p/</button>`
-                    + `<button type="button" class="and-btn and-ico" title="Imprimir" aria-label="Imprimir" onclick="imprimirPedido(${p.id})"><i class="ph ph-printer"></i></button>`;
+                acts = btnRecusar + btnAvancar + icoPrint
+                    + `<div class="and-acts-r2">${selEntregador}${btnEntregar}</div>`;
             } else if(tipo === 'mesa') {
-                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>`
-                    + `<select id="garcom-direto-${p.id}" class="and-btn and-sel" aria-label="Garçom"><option value="">Selecione o garçom...</option>${garcons.map(g => `<option value="${e(g.login)}">${e(g.nome || g.login)}</option>`).join("")}</select>`
-                    + `<button type="button" class="and-btn p" onclick="atribuirAoGarcomAdmin(${p.id})"><i class="nxi-lu-concierge-bell"></i> Atribuir</button>` + btnPrint;
+                acts = btnRecusar + btnAvancar + icoPrint
+                    + `<div class="and-acts-r2"><select id="garcom-direto-${p.id}" class="and-btn and-sel" aria-label="Garçom"><option value="">Selecione o garçom...</option>${garcons.map(g => `<option value="${e(g.login)}">${e(g.nome || g.login)}</option>`).join("")}</select>`
+                    + `<button type="button" class="and-btn p" onclick="atribuirAoGarcomAdmin(${p.id})"><i class="nxi-lu-concierge-bell"></i> Atribuir</button></div>`;
             } else {
-                acts = `<button type="button" class="and-btn ok" onclick="finalizarPedidoAdmin(${p.id})"><i class="ph ph-checks"></i> Pedido pronto</button>` + btnPrint;
+                acts = btnRecusar + btnAvancar + btnPrint;
             }
             const servir = (tipo === 'mesa' && !novo) ? `<div class="and-servir"><button type="button" class="and-btn" onclick="toggleItensAndamento(${p.id})"><i class="nxi-lu-concierge-bell"></i> ${andamentoItensExpandidos[p.id] ? 'Esconder itens' : 'Servir itens'}</button>${andamentoItensExpandidos[p.id] ? `<div style="margin-top:8px">${gerarStatusItensPedidosMesaHTML([p])}</div>` : ''}</div>` : '';
             return `<article class="and-card ${t.cls}" data-pid="${p.id}">`
-                + `<div class="and-kb" role="button" tabindex="0" aria-label="Mais opções" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>`
+                + (rota ? '' : `<div class="and-kb" role="button" tabindex="0" aria-label="Mais opções" onclick="abrirMenuOpcoes(${p.id}, event)">⋮${renderOpcoesPedido(p.id)}</div>`)
                 + (p.cancelamentoPendente ? `<p class="and-ban"><i class="ph ph-warning"></i> Cliente solicitou cancelamento — veja a aba Cancelamentos</p>` : '')
                 + (cnf ? `<p class="and-ban"><i class="nxi-lu-user-x"></i> O entregador não encontrou o cliente — pedido voltou pra loja. Reatribua um entregador ou entre em contato.</p>` : '')
                 + `<div class="and-hd"><p class="and-tt"><small>${e(formatarNumeroPedido(p))}</small>${e(p.clienteNome || p.cliente || '')}<span class="and-tag">${czkAndRotuloTipo(tipo)}</span>${czkBadgeAlterado(p)}${p.prioridade === 'alta' ? '<span class="and-tag and-tag-prio">⭐ Prioridade</span>' : ''}</p>`
@@ -3850,15 +3873,23 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const andamento = historicoPedidos.filter(p => (p.status === "Em produção" || p.status === "Cliente não encontrado") && passa(p))
                 .sort((a, b) => ((b.status === "Cliente não encontrado") - (a.status === "Cliente não encontrado")) || (czkAndTempo(a).restante - czkAndTempo(b).restante));
 
-            const containerNovos = document.getElementById("lista-pedidos-novos");
-            const contadorNovos = document.getElementById("contador-pedidos-novos");
-            if(contadorNovos) contadorNovos.innerText = novos.length;
-            if(containerNovos) containerNovos.innerHTML = novos.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido novo.</p>" : novos.map(czkAndCardHTML).join('');
-
-            const container = document.getElementById("lista-pedidos-ativos");
-            const contadorAndamento = document.getElementById("contador-pedidos-andamento");
-            if(contadorAndamento) contadorAndamento.innerText = andamento.length;
-            if(container) container.innerHTML = andamento.length === 0 ? "<p class='text-center text-white/50 py-4'>Nenhum pedido em andamento.</p>" : andamento.map(czkAndCardHTML).join('');
+            // Quadro de 4 colunas: Em análise (novos) · Em preparo · Pronto · Em entrega
+            const prontos = historicoPedidos.filter(p => p.status === "Pedido finalizado" && czkAndTipo(p) !== 'mesa' && passa(p))
+                .sort((a, b) => (a.dataHoraPedidoPronto || a.id) - (b.dataHoraPedidoPronto || b.id));
+            const janelaTurno = czkJanelaTurno();
+            const emEntrega = historicoPedidos.filter(p => p.status === "Saiu para entrega" && p.entregador && passa(p)
+                    && (!p.dataHoraAceite || (p.dataHoraAceite >= janelaTurno.inicio && p.dataHoraAceite <= janelaTurno.fim)))
+                .sort((a, b) => (a.dataHoraAceite || 0) - (b.dataHoraAceite || 0));
+            const pintarColuna = (listaId, contId, valId, arr, vazio) => {
+                const c = document.getElementById(contId); if(c) c.innerText = arr.length;
+                const v = document.getElementById(valId); if(v) v.innerText = czkAndBRL(arr.reduce((s, p) => s + (Number(p.total) || 0), 0));
+                const l = document.getElementById(listaId);
+                if(l) l.innerHTML = arr.length === 0 ? `<p class="and-vazio">${vazio}</p>` : arr.map(czkAndCardHTML).join('');
+            };
+            pintarColuna("lista-pedidos-novos", "contador-pedidos-novos", "valor-pedidos-novos", novos, "Nenhum pedido novo.");
+            pintarColuna("lista-pedidos-ativos", "contador-pedidos-andamento", "valor-pedidos-andamento", andamento, "Nenhum pedido em preparo.");
+            pintarColuna("lista-pedidos-prontos", "contador-pedidos-prontos", "valor-pedidos-prontos", prontos, "Nenhum pedido pronto.");
+            pintarColuna("lista-pedidos-entrega", "contador-pedidos-entrega", "valor-pedidos-entrega", emEntrega, "Nenhum pedido em entrega.");
         }
         // cronômetro ao vivo: só atualiza texto/cor dos cards e o resumo (sem redesenhar a lista)
         setInterval(() => {
@@ -11103,6 +11134,10 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
 
         // Sub-abas dentro de "Pedidos": Cancelamentos (fica acima) e Em andamento.
         function switchSubTabPedidos(tab) {
+            // As abas agora ficam no menu lateral (visível em qualquer tela do admin): se o lojista estiver
+            // em Configurações, volta pra "Pedidos" antes de trocar de sub-aba.
+            const _painelPedidos = document.getElementById("pedidos-ativos");
+            if(_painelPedidos && !_painelPedidos.classList.contains("active")) abrirAbaPrincipalAdmin("pedidos-ativos");
             const abas = {
                 cancelamentos: { render: renderCancelamentosAdmin },
                 andamento: { render: renderPedidosAtivos },
