@@ -394,24 +394,29 @@
 
     <!-- PAINEL ADMIN -->
     <div id="admin-panel" class="fixed inset-0 z-50 bg-[#101a2c] overflow-y-auto hidden p-5">
-        <!-- Logo NEXO: badge fixo no canto superior esquerdo, encostada nas bordas da tela
-             (por isso a posição é absoluta e ignora o padding do painel), igual à referência. -->
-        <div class="admin-panel-logo-badge" style="position:absolute; top:0; left:0; width:104px; height:92px; background:#fffdf6; border:1px solid rgba(16,26,44,0.14); border-bottom-right-radius:16px; box-shadow:0 10px 24px -10px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; z-index:10; padding:8px;">
-            <img src="logo-nexo.png" alt="NEXO" style="height:64px; width:auto;">
-        </div>
-        <button id="btn-sair-admin" type="button" onclick="fecharAdmin()" class="czk-btn-sair-admin">Sair</button>
-        <div class="max-w-6xl mx-auto">
-            <div id="admin-panel-header" class="flex justify-between items-center border-b border-blue-800/40 pb-4 mb-7 flex-wrap gap-4" style="padding-left:160px;">
-                <div class="flex items-center gap-3 flex-wrap">
-                    <button id="btn-toggle-loja" onclick="toggleLojaAbertaRapido()" class="ml-1 flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold border transition"><i class="ph-fill ph-circle text-[8px]"></i> <span id="btn-toggle-loja-texto">ABERTO</span></button>
-                    <button id="btn-toggle-pausa" onclick="togglePausaRapido()" class="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold border transition"><i class="ph ph-pause-circle"></i> <span id="btn-toggle-pausa-texto">PAUSA</span></button>
-                </div>
-                <div class="flex items-center gap-3 flex-wrap">
-                    <button id="tab-btn-principal-pedidos" onclick="abrirAbaPrincipalAdmin('pedidos-ativos')" class="tab-admin-btn px-5 py-2 rounded-full bg-blue-900/40 text-blue-400 font-semibold flex items-center gap-2"><i class="ph ph-clipboard-text"></i> Pedidos</button>
-                    <button id="tab-btn-principal-config" onclick="abrirMenuConfiguracoesAdmin()" class="tab-admin-btn px-5 py-2 rounded-full text-white/80 hover:text-white flex items-center gap-2"><i class="ph ph-gear"></i> <span id="tab-btn-config-label">Configurações</span> <i class="ph ph-caret-down text-[10px] opacity-70"></i></button>
-                    <button id="btn-tema-painel" type="button" onclick="czkAlternarTemaPainel()" title="Alternar modo dia / noite" aria-label="Alternar modo dia / noite" class="czk-btn-tema-painel"><i class="ph ph-sun icone-tema-sol"></i><i class="ph ph-moon icone-tema-lua"></i></button>
-                </div>
+        <!-- ===== MENU LATERAL (novo layout de Pedidos): logo + Catálogo + Pedidos + abas + Configurações =====
+             Os botões/ids/onclick são os MESMOS de antes; só mudaram de lugar (antes ficavam no cabeçalho
+             e na barra de sub-abas). -->
+        <aside id="admin-side">
+            <div class="admin-panel-logo-badge" style="width:134px; background:#fffdf6; border:1px solid rgba(16,26,44,0.14); border-top:0; border-left:0; border-bottom-right-radius:22px; box-shadow:0 10px 24px -10px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; padding:12px 8px; align-self:flex-start; flex:none;">
+                <img src="logo-nexo.png" alt="NEXO" style="height:64px; width:auto;">
             </div>
+            <button id="tab-btn-catalogo" type="button" onclick="abrirConfigTabAdmin('cardapio-crud')" class="as-pill"><i class="ph ph-book-open"></i> Catálogo</button>
+            <button id="tab-btn-principal-pedidos" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('andamento')" class="tab-admin-btn px-5 py-2 rounded-full bg-blue-900/40 text-blue-400 font-semibold flex items-center gap-2"><i class="ph ph-clipboard-text"></i> Pedidos</button>
+      <nav id="pedidos-subtabs-nav" aria-label="Seções de pedidos">
+      <button id="subtab-btn-andamento" onclick="switchSubTabPedidos('andamento')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full bg-blue-600 text-white text-sm font-semibold flex items-center gap-2"><i class="nxi-lu-flame"></i> Em andamento</button>
+      <button id="subtab-btn-finalizados" onclick="switchSubTabPedidos('finalizados')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="nxi-lu-truck text-emerald-400"></i> Delivery</button>
+      <button id="subtab-btn-retirada" onclick="switchSubTabPedidos('retirada')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-shopping-bag text-orange-400"></i> Retirada <span id="contador-retirada-badge" class="hidden bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
+      <button id="subtab-btn-balcao" onclick="switchSubTabPedidos('balcao')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-storefront text-amber-400"></i> Balcão <span id="contador-balcao-badge" class="hidden bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
+      <button id="subtab-btn-suporte" onclick="switchSubTabPedidos('suporte')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-headset"></i> Suporte <span id="contador-suporte-badge" class="hidden bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
+      <button id="subtab-btn-cancelamentos" onclick="switchSubTabPedidos('cancelamentos')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-prohibit text-red-400"></i> Cancelamentos <span id="contador-cancelamentos-badge" class="hidden bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
+      </nav>
+            <button id="tab-btn-principal-config" onclick="abrirMenuConfiguracoesAdmin()" class="tab-admin-btn px-5 py-2 rounded-full text-white/80 hover:text-white flex items-center gap-2"><i class="ph ph-gear"></i> <span id="tab-btn-config-label">Configurações</span> <i class="ph ph-caret-down text-[10px] opacity-70"></i></button>
+            <button id="btn-tema-painel" type="button" onclick="czkAlternarTemaPainel()" title="Alternar modo dia / noite" aria-label="Alternar modo dia / noite" class="czk-btn-tema-painel"><i class="ph ph-sun icone-tema-sol"></i><i class="ph ph-moon icone-tema-lua"></i></button>
+            <button id="btn-sair-admin" type="button" onclick="fecharAdmin()" class="czk-btn-sair-admin">Sair</button>
+        </aside>
+        <div class="max-w-6xl mx-auto">
+            <div id="admin-panel-header" class="hidden"></div>
 
             <!-- Modal seletor de "Configurações": reúne todas as outras abas do admin (Empresa, Cardápio,
                  Aparência, Cupons, Sorteios, Relatórios etc). Fica fora do fluxo normal de navegação pra
@@ -502,29 +507,23 @@
             <!-- Aba: Pedidos ativos -->
             <div id="pedidos-ativos" class="admin-tab-content active"><div class="glass-card-solid rounded-2xl p-6 border border-blue-800/40">
 
-                <!-- Sub-abas: Cancelamentos / Em andamento / Conversas de suporte / Finalizados (ficam no
-                     topo, separadas por uma linha, para não misturar visualmente com a lista de pedidos) -->
-                <div id="pedidos-subtabs-bar" class="mb-4">
-                  <div id="pedidos-subtabs-tray">
-                    <nav id="pedidos-subtabs-nav" aria-label="Seções de pedidos">
-                    <button id="subtab-btn-andamento" onclick="switchSubTabPedidos('andamento')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full bg-blue-600 text-white text-sm font-semibold flex items-center gap-2"><i class="nxi-lu-flame"></i> Em andamento</button>
-                    <button id="subtab-btn-finalizados" onclick="switchSubTabPedidos('finalizados')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="nxi-lu-truck text-emerald-400"></i> Delivery</button>
-                    <button id="subtab-btn-retirada" onclick="switchSubTabPedidos('retirada')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-shopping-bag text-orange-400"></i> Retirada <span id="contador-retirada-badge" class="hidden bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
-                    <button id="subtab-btn-balcao" onclick="switchSubTabPedidos('balcao')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-storefront text-amber-400"></i> Balcão <span id="contador-balcao-badge" class="hidden bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
-                    <button id="subtab-btn-suporte" onclick="switchSubTabPedidos('suporte')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-headset"></i> Conversas de suporte <span id="contador-suporte-badge" class="hidden bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
-                    <button id="subtab-btn-cancelamentos" onclick="switchSubTabPedidos('cancelamentos')" class="subtab-pedidos-btn px-4 py-1.5 rounded-full text-white/70 hover:text-white text-sm font-semibold flex items-center gap-2"><i class="ph ph-prohibit text-red-400"></i> Cancelamentos <span id="contador-cancelamentos-badge" class="hidden bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
-                    </nav>
-                    <div id="pedidos-subtabs-tray-end">
-                        <button id="btn-tela-cheia-pedidos" onclick="czkToggleTelaCheiaPedidos()" title="Tela cheia (mais espaço pra ver os pedidos)" aria-label="Tela cheia" class="flex items-center"><i id="icone-tela-cheia-pedidos" class="ph ph-arrows-out"></i></button>
-                    </div>
-                  </div>
-                </div>
-                <hr class="border-white/15 mb-6">
 
                 <div id="subtab-andamento-conteudo">
-                    <div class="flex justify-between items-center mb-2 flex-wrap gap-3"><div class="relative flex items-center gap-2 flex-wrap"><h3 class="text-xl font-semibold text-blue-400"><i class="nxi-lu-concierge-bell"></i> Pedidos em andamento</h3><div id="andamento-filtro-tipo" class="dlv-filtros"></div></div><div class="relative w-full sm:w-80"><i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i><input type="text" id="busca-pedidos-ativos" oninput="renderPedidosAtivos()" placeholder="Buscar por nome, telefone, rua, nº do pedido ou comida" class="w-full rounded-xl pl-9 pr-3 py-2.5 bg-[#16243c] border border-blue-800 text-white text-sm placeholder-slate-500"></div></div>
+                <div id="subtab-andamento-conteudo">
+                    <div id="andamento-toolbar">
+                        <div id="andamento-busca" class="relative"><i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i><input type="text" id="busca-pedidos-ativos" oninput="renderPedidosAtivos()" placeholder="Buscar pedidos" title="Buscar por nome, telefone, rua, nº do pedido ou comida" class="w-full rounded-xl pl-9 pr-3 py-2.5 bg-[#16243c] border border-blue-800 text-white text-sm placeholder-slate-500"></div>
+                        <div id="andamento-filtro-tipo" class="dlv-filtros"></div>
+                        <span class="and-sp"></span>
+                        <button id="btn-toggle-loja" onclick="toggleLojaAbertaRapido()" class="ml-1 flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold border transition"><i class="ph-fill ph-circle text-[8px]"></i> <span id="btn-toggle-loja-texto">ABERTO</span></button>
+                        <button id="btn-toggle-pausa" onclick="togglePausaRapido()" class="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold border transition"><i class="ph ph-pause-circle"></i> <span id="btn-toggle-pausa-texto">PAUSA</span></button>
+                    </div>
                     <div id="andamento-resumo" class="dlv-resumo"></div>
-                    <div class="grid md:grid-cols-2 gap-5"><div><h4 id="titulo-coluna-novos" class="text-sm font-bold text-yellow-400 mb-3 flex items-center gap-2"><i id="icone-titulo-novos" class="ph ph-bell"></i> Pedidos novos <span id="contador-pedidos-novos" class="bg-yellow-500/20 text-yellow-300 text-xs px-2 py-0.5 rounded-full">0</span></h4><div id="lista-pedidos-novos" class="space-y-4 max-h-[55vh] overflow-y-auto"></div></div><div><h4 id="titulo-coluna-andamento" class="text-sm font-bold text-blue-400 mb-3 flex items-center gap-2"><i id="icone-titulo-andamento" class="nxi-lu-flame"></i> Em andamento <span id="contador-pedidos-andamento" class="bg-blue-500/20 text-blue-300 text-xs px-2 py-0.5 rounded-full">0</span></h4><div id="lista-pedidos-ativos" class="space-y-4 max-h-[55vh] overflow-y-auto"></div></div></div>
+                    <div id="andamento-board" class="and-board">
+                        <section class="and-col" style="--cc:var(--tk-bad)"><h4 id="titulo-coluna-novos" class="and-ch"><span>Em análise</span><span class="and-cv"><span id="contador-pedidos-novos">0</span> · <span id="valor-pedidos-novos">R$ 0,00</span></span></h4><div id="lista-pedidos-novos" class="and-list"></div></section>
+                        <section class="and-col" style="--cc:var(--tk-warn)"><h4 id="titulo-coluna-andamento" class="and-ch"><span>Em preparo</span><span class="and-cv"><span id="contador-pedidos-andamento">0</span> · <span id="valor-pedidos-andamento">R$ 0,00</span></span></h4><div id="lista-pedidos-ativos" class="and-list"></div></section>
+                        <section class="and-col" style="--cc:var(--tk-blue)"><h4 id="titulo-coluna-prontos" class="and-ch"><span>Pronto</span><span class="and-cv"><span id="contador-pedidos-prontos">0</span> · <span id="valor-pedidos-prontos">R$ 0,00</span></span></h4><div id="lista-pedidos-prontos" class="and-list"></div></section>
+                        <section class="and-col" style="--cc:var(--tk-ok)"><h4 id="titulo-coluna-entrega" class="and-ch"><span>Em entrega</span><span class="and-cv"><span id="contador-pedidos-entrega">0</span> · <span id="valor-pedidos-entrega">R$ 0,00</span></span></h4><div id="lista-pedidos-entrega" class="and-list"></div></section>
+                    </div>
                 </div>
 
                 <div id="subtab-cancelamentos-conteudo" style="display:none;">
