@@ -3940,13 +3940,13 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         function czkKbOpcoesToggle(ev) {
             if(ev) ev.stopPropagation();
             const pop = document.getElementById('kb-opc-pop'), g = document.getElementById('kb-opc-btn'); if(!pop) return;
-            const abrir = pop.style.display === 'none';
-            pop.style.display = abrir ? 'block' : 'none';
+            const abrir = pop.hidden || pop.style.display === 'none';
+            pop.hidden = !abrir; pop.style.display = abrir ? 'block' : 'none';
             if(g) g.classList.toggle('on', abrir);
         }
         function czkKbOpcoesFechar() {
             const pop = document.getElementById('kb-opc-pop'), g = document.getElementById('kb-opc-btn');
-            if(pop) pop.style.display = 'none'; if(g) g.classList.remove('on');
+            if(pop) { pop.hidden = true; pop.style.display = 'none'; } if(g) g.classList.remove('on');
         }
         document.addEventListener('click', ev => { if(!ev.target.closest || !ev.target.closest('#kb-opcoes')) czkKbOpcoesFechar(); });
         function czkKbSetModo(m) {
