@@ -2441,3 +2441,6 @@ body.modo-painel-noite svg.kb-fi{stroke:#9fb0cc}
   #admin-panel #kb-side .kb-cap-b{width:auto;padding:0 8px}
   .kb-logo{align-self:auto}
 }
+
+/* Catálogo e Pedidos dentro do card do menu */
+#kb-side .kb-capsula .kb-big{width:100%;height:36px;font-size:13px;margin:0 0 6px}
