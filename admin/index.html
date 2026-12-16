@@ -397,10 +397,11 @@
         <!-- ===== Menu lateral (novo layout) ===== -->
         <aside id="kb-side">
             <div class="kb-logo"><img src="logo-nexo.png" alt="NEXO"></div>
-            <button type="button" class="kb-big" onclick="abrirConfigTabAdmin('cardapio-crud')"><i class="ph ph-book-open"></i> Catálogo</button>
+            <div class="kb-capsula">
+                <button type="button" class="kb-big" onclick="abrirConfigTabAdmin('cardapio-crud')"><i class="ph ph-book-open"></i> Catálogo</button>
             <button id="tab-btn-principal-pedidos" type="button" class="kb-big" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('andamento')"><i class="ph ph-clipboard-text"></i> Pedidos</button>
             <button id="subtab-btn-andamento" type="button" style="display:none" aria-hidden="true" tabindex="-1"></button>
-            <div class="kb-capsula">
+            
                 <nav id="pedidos-subtabs-nav" class="kb-vtabs" aria-label="Seções de pedidos">
                 <button id="subtab-btn-finalizados" type="button" class="kb-vt" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('finalizados')"><i class="ph ph-moped"></i> Delivery</button>
                 <button id="subtab-btn-retirada" type="button" class="kb-vt" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('retirada')"><i class="ph ph-shopping-bag"></i> Retirada <span id="contador-retirada-badge" class="kb-bd hidden" style="background:#f97316">0</span></button>
@@ -439,7 +440,9 @@
                                 <button id="kb-modo-completo" type="button" onclick="czkKbSetModo('completo')">Completo</button>
                             </div>
                             <div class="kb-pop-sep"></div>
-                            <button type="button" class="kb-pop-i" onclick="czkKbAutoRegras()"><i class="ph ph-lightning"></i> Regras do aceite automático</button>
+                            <button type="button" class="kb-pop-i" onclick="czkKbAutoRegras()"><i class="ph ph-lightning"></i> Config do aceite automático</button>
+                            <button type="button" class="kb-pop-i" onclick="czkAvisoConfig(true)"><i class="ph ph-speaker-high"></i> Config sons</button>
+                            <button type="button" class="kb-pop-i" onclick="czkAvisoConfig(false)"><i class="ph ph-bell"></i> Config notificações</button>
                         </div>
                     </div>
                 </div>
