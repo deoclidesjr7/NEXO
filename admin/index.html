@@ -400,17 +400,22 @@
             <button type="button" class="kb-big" onclick="abrirConfigTabAdmin('cardapio-crud')"><i class="ph ph-book-open"></i> Catálogo</button>
             <button id="tab-btn-principal-pedidos" type="button" class="kb-big" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('andamento')"><i class="ph ph-clipboard-text"></i> Pedidos</button>
             <button id="subtab-btn-andamento" type="button" style="display:none" aria-hidden="true" tabindex="-1"></button>
-            <nav id="pedidos-subtabs-nav" class="kb-vtabs" aria-label="Seções de pedidos">
+            <div class="kb-capsula">
+                <nav id="pedidos-subtabs-nav" class="kb-vtabs" aria-label="Seções de pedidos">
                 <button id="subtab-btn-finalizados" type="button" class="kb-vt" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('finalizados')"><i class="ph ph-moped"></i> Delivery</button>
                 <button id="subtab-btn-retirada" type="button" class="kb-vt" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('retirada')"><i class="ph ph-shopping-bag"></i> Retirada <span id="contador-retirada-badge" class="kb-bd hidden" style="background:#f97316">0</span></button>
                 <button id="subtab-btn-balcao" type="button" class="kb-vt" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('balcao')"><i class="ph ph-storefront"></i> Balcão <span id="contador-balcao-badge" class="kb-bd hidden" style="background:#f5a50a">0</span></button>
                 <button id="subtab-btn-suporte" type="button" class="kb-vt" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('suporte')"><i class="ph ph-headset"></i> Suporte <span id="contador-suporte-badge" class="kb-bd hidden" style="background:#1d4ed8">0</span></button>
-                <button id="subtab-btn-cancelamentos" type="button" class="kb-vt" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('cancelamentos')"><i class="ph ph-prohibit"></i> Cancelamentos <span id="contador-cancelamentos-badge" class="kb-bd hidden" style="background:#dc2626">0</span></button>
+                <button id="subtab-btn-cancelamentos" type="button" title="Cancelamentos" class="kb-vt" onclick="abrirAbaPrincipalAdmin('pedidos-ativos'); switchSubTabPedidos('cancelamentos')"><i class="ph ph-prohibit"></i> Cancelam. <span id="contador-cancelamentos-badge" class="kb-bd hidden" style="background:#dc2626">0</span></button>
+            <div class="kb-vsep" role="separator"></div>
+                <button id="tab-btn-principal-config" type="button" class="kb-vt kb-vcfg" title="Configurações" onclick="abrirMenuConfiguracoesAdmin()"><i class="ph ph-gear"></i> <span id="tab-btn-config-label">Config.</span></button>
             </nav>
-            <button id="tab-btn-principal-config" type="button" class="kb-cfg" onclick="abrirMenuConfiguracoesAdmin()"><i class="ph ph-gear"></i> <span id="tab-btn-config-label">Configurações</span> <small>⌄</small></button>
-            <button id="btn-tema-painel" type="button" onclick="czkAlternarTemaPainel()" title="Alternar modo dia / noite" aria-label="Alternar modo dia / noite" class="czk-btn-tema-painel kb-sq"><i class="ph ph-sun icone-tema-sol"></i><i class="ph ph-moon icone-tema-lua"></i></button>
+            <div class="kb-capsula-pe">
+                <button id="btn-tema-painel" type="button" onclick="czkAlternarTemaPainel()" title="Alternar modo dia / noite" aria-label="Alternar modo dia / noite" class="czk-btn-tema-painel kb-cap-b"><i class="ph ph-sun icone-tema-sol"></i><i class="ph ph-moon icone-tema-lua"></i></button>
+                <button id="btn-sair-admin" type="button" onclick="fecharAdmin()" class="czk-btn-sair-admin kb-cap-b"><i class="ph ph-sign-out"></i> Sair</button>
+            </div>
+            </div>
         </aside>
-        <button id="btn-sair-admin" type="button" onclick="fecharAdmin()" class="czk-btn-sair-admin">Sair</button>
         <div class="max-w-6xl mx-auto">
             <!-- Barra superior (novo layout): busca + filtros à esquerda/centro; loja aberta, pausa, novo pedido e alta demanda à direita -->
             <div id="admin-panel-header" class="kb-top">
@@ -423,6 +428,20 @@
                     <button id="btn-toggle-pausa" type="button" onclick="togglePausaRapido()" class="kb-tb"><span id="btn-toggle-pausa-texto">PAUSA</span></button>
                     <button type="button" class="kb-tb kb-pri" onclick="czkKbNovoPedido()">+ Novo pedido</button>
                     <button id="kb-alta" type="button" class="kb-hot" onclick="czkKbAltaDemanda()"><i class="ph ph-fire"></i> <span>Alta demanda ativa</span></button>
+                    <div id="kb-opcoes" class="kb-konly kb-auto">
+                        <button id="kb-auto-btn" type="button" class="kb-auto-t" aria-pressed="false" onclick="czkKbAutoToggle()"><i class="ph ph-lightning"></i> Aceite automático <span class="kb-sw"><span></span></span></button>
+                        <span class="kb-auto-sep"></span>
+                        <button id="kb-opc-btn" type="button" class="kb-auto-g" aria-label="Opções" aria-haspopup="true" onclick="czkKbOpcoesToggle(event)"><i class="ph ph-sliders-horizontal"></i></button>
+                        <div id="kb-opc-pop" class="kb-pop" style="display:none">
+                            <div class="kb-pop-t">Exibição dos cards</div>
+                            <div class="kb-seg">
+                                <button id="kb-modo-resumido" type="button" onclick="czkKbSetModo('resumido')">Resumido</button>
+                                <button id="kb-modo-completo" type="button" onclick="czkKbSetModo('completo')">Completo</button>
+                            </div>
+                            <div class="kb-pop-sep"></div>
+                            <button type="button" class="kb-pop-i" onclick="czkKbAutoRegras()"><i class="ph ph-lightning"></i> Regras do aceite automático</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
