@@ -3735,7 +3735,15 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         const czkAndBRL = v => "R$ " + (Number(v) || 0).toFixed(2).replace(".", ",");
         function czkAndTipo(p) { return p.tipoEntrega === 'retirada' ? 'retirada' : (p.tipoEntrega === 'mesa' ? 'mesa' : 'entrega'); }
         function czkAndRotuloTipo(t) { return ({ entrega: "Delivery", retirada: "Retirada", mesa: "Balcão" })[t] || "Delivery"; }
-        function czkAndFmt(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+        // Duração legível: m:ss até 1h; depois "Xh YYmin"; depois "Xd Yh" (evita 6409:20 em pedido antigo)
+        function czkFmtDur(ms) {
+            const s = Math.max(0, Math.floor(ms / 1000));
+            if(s < 3600) return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+            const h = Math.floor(s / 3600);
+            if(h < 24) return h + "h " + ("0" + Math.floor(s % 3600 / 60)).slice(-2) + "min";
+            return Math.floor(h / 24) + "d " + (h % 24) + "h";
+        }
+        function czkAndFmt(ms) { return czkFmtDur(ms); }
         // Cronômetro do card. Novo: tempo esperando o aceite. Em preparo: usa o MESMO cálculo da cozinha
         // (tempo padrão/por categoria e aviso de antecedência das configurações da cozinha).
         function czkAndTempo(p) {
@@ -3891,11 +3899,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const t = p.dataHoraAceite, w = czkJanelaTurno();
             return !t || (t >= w.inicio && t <= w.fim);
         }
-        function czkKbFmt(ms) {
-            const s = Math.max(0, Math.floor(ms / 1000));
-            if(s >= 3600) return Math.floor(s / 3600) + "h " + ("0" + Math.floor(s % 3600 / 60)).slice(-2) + "min";
-            return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
-        }
+        function czkKbFmt(ms) { return czkFmtDur(ms); }
         function czkKbChip(p) {
             const col = czkKbColuna(p);
             if(col === 'analise' || col === 'preparo') {
@@ -3914,47 +3918,185 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             }
             return { cls: 'g', txt: '' };
         }
+        // ---- Modo dos cards (Resumido/Completo), aceite automático e popover de opções ----
+        const CZK_KB_MODO_KEY = 'czkKbModoCards', CZK_KB_AUTO_KEY = 'czkKbAutoAceite';
+        let czkKbModo = (() => { try { return localStorage.getItem(CZK_KB_MODO_KEY) === 'completo' ? 'completo' : 'resumido'; } catch(e) { return 'resumido'; } })();
+        let czkKbExp = {};
+        let czkKbAuto = (() => {
+            const pad = { on: false, desde: 0, tipos: { entrega: true, retirada: true, mesa: true }, ignorarObs: true };
+            try { const o = JSON.parse(localStorage.getItem(CZK_KB_AUTO_KEY) || 'null'); if(o && typeof o === 'object') return Object.assign(pad, o, { tipos: Object.assign(pad.tipos, o.tipos || {}) }); } catch(e) {}
+            return pad;
+        })();
+        const czkKbAutoFeitos = {};
+        function czkKbAutoSalvar() { try { localStorage.setItem(CZK_KB_AUTO_KEY, JSON.stringify(czkKbAuto)); } catch(e) {} }
+        function czkKbAtualizarOpcoesUI() {
+            const box = document.getElementById('kb-opcoes'); if(!box) return;
+            box.classList.toggle('on', !!czkKbAuto.on);
+            const b = document.getElementById('kb-auto-btn'); if(b) b.setAttribute('aria-pressed', czkKbAuto.on ? 'true' : 'false');
+            const r = document.getElementById('kb-modo-resumido'), c = document.getElementById('kb-modo-completo');
+            if(r) r.classList.toggle('on', czkKbModo === 'resumido');
+            if(c) c.classList.toggle('on', czkKbModo === 'completo');
+        }
+        function czkKbOpcoesToggle(ev) {
+            if(ev) ev.stopPropagation();
+            const pop = document.getElementById('kb-opc-pop'), g = document.getElementById('kb-opc-btn'); if(!pop) return;
+            const abrir = pop.style.display === 'none';
+            pop.style.display = abrir ? 'block' : 'none';
+            if(g) g.classList.toggle('on', abrir);
+        }
+        function czkKbOpcoesFechar() {
+            const pop = document.getElementById('kb-opc-pop'), g = document.getElementById('kb-opc-btn');
+            if(pop) pop.style.display = 'none'; if(g) g.classList.remove('on');
+        }
+        document.addEventListener('click', ev => { if(!ev.target.closest || !ev.target.closest('#kb-opcoes')) czkKbOpcoesFechar(); });
+        function czkKbSetModo(m) {
+            czkKbModo = m === 'completo' ? 'completo' : 'resumido';
+            try { localStorage.setItem(CZK_KB_MODO_KEY, czkKbModo); } catch(e) {}
+            czkKbExp = {};
+            czkKbAtualizarOpcoesUI(); czkKbRender(true);
+        }
+        // clique no card (fora de botões/seletores/menu) expande ou recolhe os detalhes
+        function czkKbToggleCard(id, ev) {
+            if(ev && ev.target && ev.target.closest && ev.target.closest('button,select,input,a,label,.kb-more,[id^="menu-opcoes-"]')) return;
+            if(czkKbModo === 'completo') return;
+            czkKbExp[id] = !czkKbExp[id];
+            czkKbRender(true);
+        }
+        function czkKbAutoToggle() {
+            czkKbAuto.on = !czkKbAuto.on;
+            if(czkKbAuto.on) czkKbAuto.desde = Date.now(); // só pedidos que chegarem depois de ligar
+            czkKbAutoSalvar(); czkKbAtualizarOpcoesUI();
+            if(czkKbAuto.on) czkKbAutoAceitar();
+        }
+        function czkKbAutoAceitar() {
+            if(!czkKbAuto.on || typeof adminLogado === 'undefined' || !adminLogado || typeof historicoPedidos === 'undefined') return;
+            historicoPedidos.slice().forEach(p => {
+                if(czkKbColuna(p) !== 'analise' || p.id < czkKbAuto.desde || czkKbAutoFeitos[p.id]) return;
+                if(!czkKbAuto.tipos[czkAndTipo(p)]) return;
+                if(czkKbAuto.ignorarObs && String(p.observacoes || '').trim()) return;
+                if(p.cancelamentoPendente) return;
+                czkKbAutoFeitos[p.id] = 1;
+                aceitarPedidoAdmin(p.id);
+            });
+        }
+        function czkKbAutoRegras() {
+            czkKbOpcoesFechar();
+            const velho = document.getElementById('kb-auto-modal'); if(velho) velho.remove();
+            const t = czkKbAuto.tipos, m = document.createElement('div');
+            m.id = 'kb-auto-modal'; m.className = 'kb-modal';
+            m.innerHTML = '<div class="kb-modal-c" role="dialog" aria-label="Regras do aceite automático"><h3>Regras do aceite automático</h3>'
+                + '<p>Com o aceite automático ligado, só pedidos que chegarem depois de ligar são aceitos, e apenas se passarem nas regras abaixo.</p>'
+                + '<div class="kb-modal-sub">Aceitar pedidos de</div>'
+                + '<label><input type="checkbox" data-t="entrega"' + (t.entrega ? ' checked' : '') + '> Delivery</label>'
+                + '<label><input type="checkbox" data-t="retirada"' + (t.retirada ? ' checked' : '') + '> Retirada</label>'
+                + '<label><input type="checkbox" data-t="mesa"' + (t.mesa ? ' checked' : '') + '> Balcão</label>'
+                + '<div class="kb-modal-sub">Exceções</div>'
+                + '<label><input type="checkbox" data-o="obs"' + (czkKbAuto.ignorarObs ? ' checked' : '') + '> Não aceitar pedidos com observação do cliente</label>'
+                + '<button type="button" class="kb-modal-ok">Fechar</button></div>';
+            document.body.appendChild(m);
+            m.addEventListener('click', ev => { if(ev.target === m || ev.target.classList.contains('kb-modal-ok')) m.remove(); });
+            m.addEventListener('change', ev => {
+                const el = ev.target;
+                if(el.dataset.t) czkKbAuto.tipos[el.dataset.t] = el.checked;
+                if(el.dataset.o === 'obs') czkKbAuto.ignorarObs = el.checked;
+                czkKbAutoSalvar();
+            });
+        }
+        setInterval(czkKbAutoAceitar, 3000);
+        // ---- Quadro: ícones, nome abreviado, total e card compacto (mockup) ----
+        const CZK_KB_ICO = {
+            pen: '<path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/>',
+            note: '<path d="M6 3h9l4 4v14H6V3ZM15 3v4h4M9 12h7M9 16h7"/>',
+            gift: '<path d="M3 8h18v4H3V8ZM5 12v9h14v-9M12 8v13M12 8c-2 0-4-1-4-3s3-2 4 3c1-5 4-5 4-3s-2 3-4 3Z"/>',
+            star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>'
+        };
+        function czkKbIco(nome, titulo) {
+            const t = czkEscMini(titulo);
+            return '<svg class="kb-fi" viewBox="0 0 24 24" role="img" aria-label="' + t + '"><title>' + t + '</title>' + CZK_KB_ICO[nome] + '</svg>';
+        }
+        // "Deoclides Lourenço Alves Júnior" -> "Deoclides L. A. Júnior"
+        function czkKbNomeAbrev(nome) {
+            const t = String(nome || '').trim().split(/\s+/).filter(Boolean);
+            if(t.length <= 2) return t.join(' ');
+            const lig = /^(d[aeo]s?|e)$/i;
+            const meio = t.slice(1, -1).filter(x => !lig.test(x)).map(x => x.charAt(0).toUpperCase() + '.');
+            return [t[0]].concat(meio, [t[t.length - 1]]).join(' ');
+        }
+        // total do pedido; se vier zerado/sem valor, recompõe pelos campos de valores
+        function czkKbTotal(p) {
+            const t = Number(p.total);
+            if(t > 0) return t;
+            const calc = (Number(p.subtotalProdutos) || 0) + (Number(p.freteValor) || 0) - (Number(p.descontoValor) || 0);
+            return calc > 0 ? Math.round(calc * 100) / 100 : (t || 0);
+        }
         function czkKbCard(p, col) {
             const e = czkEscMini, id = p.id, tipo = czkAndTipo(p), chip = czkKbChip(p);
+            const completo = czkKbModo === 'completo' || !!czkKbExp[id];
+            const nomeFull = String(p.clienteNome || p.cliente || '');
             const taxa = tipo === 'entrega' ? (Number(p.freteValor) || 0) : 0;
-            const itens = (p.itens || []).map(i => '<div>• ' + e(i).replace(/(\sx\d+)$/, '<b>$1</b>') + '</div>').join('');
+            const its = p.itens || [];
+            // ícones (alterado, nota, brinde, prioridade) com dica
+            const ic = [];
+            if(p.alterado) {
+                const hora = p.alterado.em ? new Date(p.alterado.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+                ic.push(czkKbIco('pen', 'Pedido alterado' + (hora ? ' às ' + hora : '') + (p.alterado.vezes > 1 ? ' (' + p.alterado.vezes + 'x)' : '') + (p.alterado.totalOriginal != null ? ' · valor original ' + czkAndBRL(p.alterado.totalOriginal) : '')));
+            }
+            const notas = [];
+            if(p.observacoes) notas.push('Observação: ' + p.observacoes);
+            if(p.notaInterna) notas.push('Nota interna: ' + p.notaInterna);
+            if(notas.length) ic.push(czkKbIco('note', notas.join(' | ')));
+            const brindes = (p.beneficiosAplicados || []).filter(b => b.tipo === 'brinde');
+            if(brindes.length) ic.push(czkKbIco('gift', 'Brinde: ' + brindes.map(b => b.nomeItem || '').join(', ')));
+            if(p.prioridade === 'alta') ic.push(czkKbIco('star', 'Prioridade alta'));
+            // endereço / pagamento / itens
             const local = tipo === 'retirada' ? 'Retirada no local'
                 : (tipo === 'mesa' ? e(nomeMesa(p.numeroMesa)) + (p.nomeGarcom ? ' · garçom ' + e(p.nomeGarcom) : '')
                 : e(p.endereco || '—') + (p.cidade ? ', ' + e(p.cidade) : ''));
-            const meta = [];
-            if(p.whatsapp) meta.push(e(p.whatsapp));
-            if(tipo === 'mesa') meta.push('pagar no caixa'); else if(p.metodo) meta.push(e(p.metodo));
-            if(p.trocoPara) meta.push('Troco p/ R$ ' + e(p.trocoPara));
-            if(p.observacoes) meta.push(e(p.observacoes));
-            const extras = [];
-            (p.beneficiosAplicados || []).forEach(b => {
-                if(b.tipo === 'desconto') extras.push('Desconto: -' + czkAndBRL(b.valor) + ' · ' + e(b.origem));
-                else if(b.tipo === 'frete') extras.push('Frete grátis · ' + e(b.origem));
-                else if(b.tipo === 'brinde') extras.push('Brinde: ' + e(b.nomeItem || '') + ' · ' + e(b.origem));
-            });
-            if(p.notaInterna) extras.push('<b>Nota:</b> ' + e(p.notaInterna));
-            let esq = '';
-            if(col === 'entrega' && tipo === 'entrega') esq = 'Entregador recebe ' + czkAndBRL(czkTaxaRealEntregador(p));
-            else if(taxa > 0) esq = 'Taxa ' + czkAndBRL(taxa);
-            const btnImp = '<button type="button" class="kb-b pr" onclick="imprimirPedido(' + id + ')"><i class="ph ph-printer"></i> Imprimir</button>';
+            const pag = tipo === 'mesa' ? 'pagar no caixa' : (p.metodo ? e(p.metodo) : '');
+            const entregador = (col === 'entrega' && p.entregador) ? ' · Entregador <b>' + e(czkNomeEntregador(p.entregador)) + '</b>' : '';
+            const itCompacto = !its.length ? '' : (its.length === 1 ? '• ' + e(its[0])
+                : '• ' + e(String(its[0]).replace(/\s+x\d+$/, '')) + ' +' + (its.length - 1) + (its.length - 1 === 1 ? ' item' : ' itens'));
+            let corpo = '<div class="kb-ln"><b>' + local + '</b>' + (pag ? ' · ' + pag : '') + entregador + '</div>';
+            if(!completo) {
+                if(itCompacto) corpo += '<div class="kb-ln">' + itCompacto + '</div>';
+            } else {
+                const meta = [];
+                if(p.whatsapp) meta.push('<b>' + e(p.whatsapp) + '</b>');
+                if(p.trocoPara) meta.push('Troco p/ R$ ' + e(p.trocoPara));
+                const det = [];
+                if(meta.length) det.push(meta.join(' · '));
+                if(p.observacoes) det.push('<b>Obs.:</b> ' + e(p.observacoes));
+                if(p.notaInterna) det.push('<b>Nota:</b> ' + e(p.notaInterna));
+                (p.beneficiosAplicados || []).forEach(b => {
+                    if(b.tipo === 'desconto') det.push('<span class="kb-ben">Desconto: -' + czkAndBRL(b.valor) + ' · ' + e(b.origem) + '</span>');
+                    else if(b.tipo === 'frete') det.push('<span class="kb-ben">Frete grátis · ' + e(b.origem) + '</span>');
+                    else if(b.tipo === 'brinde') det.push('<span class="kb-ben">Brinde: ' + e(b.nomeItem || '') + ' · ' + e(b.origem) + '</span>');
+                });
+                if(col === 'entrega' && tipo === 'entrega') det.push('Entregador recebe ' + czkAndBRL(czkTaxaRealEntregador(p)));
+                else if(taxa > 0) det.push('Taxa ' + czkAndBRL(taxa));
+                if(p.alterado) det.push('Antes: ' + czkAndBRL(p.alterado.totalOriginal));
+                if(det.length) corpo += '<div class="kb-det">' + det.join('<br>') + '</div>';
+                if(its.length) corpo += '<div class="kb-itens">' + its.map(i => '• ' + e(i).replace(/(\sx\d+)$/, '<b>$1</b>')).join('<br>') + '</div>';
+            }
+            // botões: uma linha só, Imprimir sempre só com ícone
             const btnImpIco = '<button type="button" class="kb-b ic" title="Imprimir" aria-label="Imprimir" onclick="imprimirPedido(' + id + ')"><i class="ph ph-printer"></i></button>';
             const btnRec = '<button type="button" class="kb-b" onclick="forcarCancelamentoAdmin(' + id + ')">Recusar</button>';
             let acts = '';
             if(col === 'analise') {
-                acts = btnRec + '<button type="button" class="kb-b am" onclick="aceitarPedidoAdmin(' + id + ')">Aceitar</button>' + btnImp;
+                acts = btnRec + '<button type="button" class="kb-b am" onclick="aceitarPedidoAdmin(' + id + ')">Aceitar</button>' + btnImpIco;
             } else if(col === 'preparo') {
-                acts = btnRec + '<button type="button" class="kb-b p" onclick="finalizarPedidoAdmin(' + id + ')">Avançar →</button>' + btnImp;
+                acts = btnRec + '<button type="button" class="kb-b p" onclick="finalizarPedidoAdmin(' + id + ')">Avançar →</button>' + btnImpIco;
             } else if(col === 'pronto') {
                 if(tipo === 'entrega') {
                     const ent = czkAndEntSel[id] || "";
-                    acts = '<button type="button" class="kb-b p" onclick="czkKbDespachar(' + id + ')">Despachar →</button>'
-                        + '<select id="entregador-direto-' + id + '" class="kb-sel" aria-label="Entregador" onchange="czkAndEntSel[' + id + ']=this.value"><option value="">Selecione o entregador...</option>'
+                    acts = '<button type="button" class="kb-b p" onclick="czkKbDespachar(' + id + ')">Despachar</button>'
+                        + '<select id="entregador-direto-' + id + '" class="kb-sel" aria-label="Entregador" onchange="czkAndEntSel[' + id + ']=this.value"><option value="">Entregador...</option>'
                         + entregadores.map(x => '<option value="' + e(x.login) + '"' + (ent === x.login ? ' selected' : '') + '>' + e(x.login) + '</option>').join('') + '</select>'
-                        + '<button type="button" class="kb-b p" onclick="entregarParaEntregadorAdmin(' + id + ')"><i class="ph ph-moped"></i> Entregar p/</button>' + btnImpIco;
+                        + '<button type="button" class="kb-b p ic" title="Entregar para o entregador selecionado" aria-label="Entregar para o entregador selecionado" onclick="entregarParaEntregadorAdmin(' + id + ')"><i class="ph ph-moped"></i></button>' + btnImpIco;
                 } else if(tipo === 'mesa') {
                     acts = '<select id="garcom-direto-' + id + '" class="kb-sel" aria-label="Garçom"><option value="">Selecione o garçom...</option>'
                         + garcons.map(g => '<option value="' + e(g.login) + '">' + e(g.nome || g.login) + '</option>').join('') + '</select>'
-                        + '<button type="button" class="kb-b p" onclick="atribuirAoGarcomAdmin(' + id + ')"><i class="nxi-lu-concierge-bell"></i> Atribuir</button>' + btnImpIco;
+                        + '<button type="button" class="kb-b p" onclick="atribuirAoGarcomAdmin(' + id + ')">Atribuir</button>' + btnImpIco;
                 } else {
                     acts = '<button type="button" class="kb-b vd" onclick="marcarPedidoRetiradoAdmin(' + id + ')">Finalizar ✓</button>' + btnImpIco;
                 }
@@ -3963,22 +4105,18 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                     + '<button type="button" class="kb-b vd" onclick="czkKbFinalizarEntrega(' + id + ')">Finalizar ✓</button>';
             }
             const servir = (tipo === 'mesa' && col !== 'analise') ? '<div class="kb-extra"><button type="button" class="kb-b pr" onclick="toggleItensAndamento(' + id + ')"><i class="nxi-lu-concierge-bell"></i> ' + (andamentoItensExpandidos[id] ? 'Esconder itens' : 'Servir itens') + '</button>' + (andamentoItensExpandidos[id] ? '<div style="margin-top:8px">' + gerarStatusItensPedidosMesaHTML([p]) + '</div>' : '') + '</div>' : '';
-            return '<article class="kb-card" data-pid="' + id + '">'
-                + '<div class="kb-more" role="button" tabindex="0" aria-label="Mais opções" onclick="abrirMenuOpcoes(' + id + ', event)">⋮' + renderOpcoesPedido(id) + '</div>'
-                + '<div class="kb-t1"><span class="kb-n">' + e(formatarNumeroPedido(p)) + '</span>' + e(p.clienteNome || p.cliente || '') + (tipo === 'mesa' ? '' : '') + '<span class="kb-tag">' + czkAndRotuloTipo(tipo) + '</span>' + czkBadgeAlterado(p) + (p.prioridade === 'alta' ? '<span class="and-tag-prio">⭐ Prioridade</span>' : '') + '</div>'
+            return '<article class="kb-card' + (completo ? ' kb-exp' : '') + '" data-pid="' + id + '" onclick="czkKbToggleCard(' + id + ', event)">'
+                + '<div class="kb-r1"><span class="kb-n">' + e(formatarNumeroPedido(p)) + '</span><span class="kb-nm" title="' + e(nomeFull) + '">' + e(czkKbNomeAbrev(nomeFull)) + '</span><span class="kb-tag">' + czkAndRotuloTipo(tipo) + '</span>' + ic.join('')
+                + '<div class="kb-more" role="button" tabindex="0" aria-label="Mais opções" onclick="abrirMenuOpcoes(' + id + ', event)">⋮' + renderOpcoesPedido(id) + '</div></div>'
                 + (p.cancelamentoPendente ? '<p class="kb-ban">Cliente pediu cancelamento — veja a aba Cancelamentos</p>' : '')
-                + '<span class="kb-tm kb-' + chip.cls + '">' + chip.txt + '</span>'
-                + (col === 'entrega' && p.entregador ? '<p class="kb-m">Entregador: <b>' + e(czkNomeEntregador(p.entregador)) + '</b></p>' : '')
-                + '<p class="kb-ad">' + local + '</p>'
-                + (meta.length ? '<p class="kb-m">' + meta.join(' · ') + '</p>' : '')
-                + (extras.length ? '<p class="kb-m kb-ben">' + extras.join('<br>') + '</p>' : '')
-                + '<div class="kb-itens">' + itens + '</div>'
-                + '<div class="kb-row"><span>' + esq + '</span><span>' + (p.alterado ? '<small>antes ' + czkAndBRL(p.alterado.totalOriginal) + '</small>' : '') + 'Total<b>' + czkAndBRL(p.total) + '</b></span></div>'
+                + '<div class="kb-r2"><span class="kb-tm kb-' + chip.cls + '">' + chip.txt + '</span><span class="kb-tt"><small>Total</small>' + czkAndBRL(czkKbTotal(p)) + '</span></div>'
+                + corpo
                 + '<div class="kb-ac">' + acts + '</div>' + servir + '</article>';
         }
         function czkKbRender(forcar) {
             const box = document.getElementById("kb-board");
             if(!box || typeof historicoPedidos === "undefined") return;
+            czkKbAtualizarOpcoesUI();
             const termo = (document.getElementById("busca-pedidos-ativos")?.value || "").trim().toLowerCase();
             const passa = (p) => {
                 if(czkAndTipoFiltro !== "todos" && czkAndTipo(p) !== czkAndTipoFiltro) return false;
@@ -3996,19 +4134,21 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             dados.preparo.sort((a, b) => czkAndTempo(a).restante - czkAndTempo(b).restante);
             dados.pronto.sort((a, b) => (a.dataHoraPedidoPronto || a.id) - (b.dataHoraPedidoPronto || b.id));
             dados.entrega.sort((a, b) => (a.dataHoraAceite || 0) - (b.dataHoraAceite || 0));
-            const sig = czkAndTipoFiltro + "|" + termo + "|" + CZK_KB_COLS.map(c => dados[c.k].map(p => [p.id, p.status, p.entregador || '', p.total, p.prioridade || '', p.cancelamentoPendente ? 1 : 0, p.alterado ? p.alterado.vezes : 0, p.notaInterna || '', p.garcom || ''].join(':')).join(',')).join('/')
-                + "|" + entregadores.length + "|" + garcons.length;
+            const sig = czkAndTipoFiltro + "|" + termo + "|" + CZK_KB_COLS.map(c => dados[c.k].map(p => [p.id, p.status, p.entregador || '', p.total, p.prioridade || '', p.cancelamentoPendente ? 1 : 0, p.alterado ? p.alterado.vezes : 0, p.notaInterna || '', p.garcom || '', czkKbTotal(p)].join(':')).join(',')).join('/')
+                + "|" + entregadores.length + "|" + garcons.length + "|" + czkKbModo + "|" + Object.keys(czkKbExp).filter(k => czkKbExp[k]).join(',');
             if(!forcar && sig === czkKbSig) return;
             // não redesenha enquanto o usuário escolhe algo num seletor ou com o menu ⋮ aberto
             const ae = document.activeElement;
             if(!forcar && ae && ae.tagName === "SELECT" && box.contains(ae)) return;
             if(!forcar && Array.from(box.querySelectorAll('[id^="menu-opcoes-"]')).some(m => m.style.display === 'flex')) return;
             czkKbSig = sig;
+            const rolagem = Array.from(box.querySelectorAll('.kb-lista')).map(el => el.scrollTop);
             box.innerHTML = CZK_KB_COLS.map(c => {
-                const lista = dados[c.k], soma = lista.reduce((s, p) => s + (Number(p.total) || 0), 0);
+                const lista = dados[c.k], soma = lista.reduce((s, p) => s + czkKbTotal(p), 0);
                 return '<section class="kb-col" style="--c:' + c.c + '"><div class="kb-ch">' + c.n + '<span class="kb-v">' + lista.length + ' · ' + czkAndBRL(soma) + '</span></div>'
-                    + (lista.length ? lista.map(p => czkKbCard(p, c.k)).join('') : '<div class="kb-vazio">Nenhum pedido</div>') + '</section>';
+                    + '<div class="kb-lista">' + (lista.length ? lista.map(p => czkKbCard(p, c.k)).join('') : '<div class="kb-vazio">Nenhum pedido</div>') + '</div></section>';
             }).join('');
+            box.querySelectorAll('.kb-lista').forEach((el, i) => { if(rolagem[i]) el.scrollTop = rolagem[i]; });
         }
         function czkKbDespachar(pedidoId) {
             const p = historicoPedidos.find(x => x.id == pedidoId);
@@ -4824,7 +4964,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         function czkToggleMaisDelivery(ev) { ev.stopPropagation(); czkDeliveryMaisAberto = !czkDeliveryMaisAberto; czkRenderFiltroDelivery(); }
         document.addEventListener("click", () => { if(czkDeliveryMaisAberto) { czkDeliveryMaisAberto = false; czkRenderFiltroDelivery(); } });
 
-        function czkFmtRota(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+        function czkFmtRota(ms) { return czkFmtDur(ms); }
         function czkClasseRota(ms) { const m = ms / 60000; return m >= CZK_ROTA_ATRASO_MIN ? "dlv-bad" : (m >= CZK_ROTA_ATENCAO_MIN ? "dlv-warn" : "dlv-ok"); }
         function czkTextoRota(ms) { return czkFmtRota(ms) + " em rota" + (ms / 60000 >= CZK_ROTA_ATRASO_MIN ? " · atrasado" : ""); }
 
@@ -11248,7 +11388,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             switchTab(tabId);
             _czkMarcarBotaoPrincipalAtivo('tab-btn-principal-pedidos');
             const label = document.getElementById('tab-btn-config-label');
-            if (label) label.innerText = 'Configurações';
+            if (label) label.innerText = 'Config.';
         }
         // Abre o modal com todas as opções de configuração.
         function abrirMenuConfiguracoesAdmin() {
@@ -11279,7 +11419,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             if (tabId === 'relatorio-mesas-admin') renderRelatorioMesas();
             _czkMarcarBotaoPrincipalAtivo('tab-btn-principal-config');
             const label = document.getElementById('tab-btn-config-label');
-            if (label) label.innerText = CZK_LABELS_CONFIG_ADMIN[tabId] || 'Configurações';
+            if (label) label.innerText = CZK_LABELS_CONFIG_ADMIN[tabId] || 'Config.';
         }
         // Fecha o modal com a tecla ESC, como os outros modais do sistema.
         document.addEventListener('keydown', function(e) {
