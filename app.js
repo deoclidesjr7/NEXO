@@ -107,7 +107,7 @@
         //  MODAIS CUSTOMIZADOS (substituem alert()/confirm() nativos do navegador,
         //  removendo o texto padrão "A página em ... diz")
         // =========================================================================
-        let _czkAlertCb = null;
+        let _czkAlertCb = null, _czkAlertT = null, _czkConfirmT = null;
                 function czkAlert(msg, cb) {
             document.getElementById("czk-alert-msg").innerText = msg;
             const modalAlert = document.getElementById("czk-modal-alert");
@@ -120,9 +120,11 @@
                 document.body.appendChild(modalAlert);
             }
             modalAlert.style.display = "flex";
+            clearTimeout(_czkAlertT); _czkAlertT = setTimeout(czkAlertOk, 8000);
             _czkAlertCb = typeof cb === "function" ? cb : null;
         }
         function czkAlertOk() {
+            clearTimeout(_czkAlertT);
             document.getElementById("czk-modal-alert").style.display = "none";
             const cb = _czkAlertCb; _czkAlertCb = null;
             if(cb) cb();
@@ -136,15 +138,18 @@
                 document.body.appendChild(modalConfirm);
             }
             modalConfirm.style.display = "flex";
+            clearTimeout(_czkConfirmT); _czkConfirmT = setTimeout(() => { modalConfirm.style.display = "none"; _czkConfirmYesCb = _czkConfirmNoCb = null; }, 8000);
             _czkConfirmYesCb = typeof cbYes === "function" ? cbYes : null;
             _czkConfirmNoCb = typeof cbNo === "function" ? cbNo : null;
         }
         function czkConfirmYes() {
+            clearTimeout(_czkConfirmT);
             document.getElementById("czk-modal-confirm").style.display = "none";
             const cb = _czkConfirmYesCb; _czkConfirmYesCb = null; _czkConfirmNoCb = null;
             if(cb) cb();
         }
         function czkConfirmNo() {
+            clearTimeout(_czkConfirmT);
             document.getElementById("czk-modal-confirm").style.display = "none";
             const cb = _czkConfirmNoCb; _czkConfirmYesCb = null; _czkConfirmNoCb = null;
             if(cb) cb();
@@ -530,6 +535,10 @@
                         renderGarcomPainelMesas();
                         if(chegouChamadoNovo) czkTocarSom('chamado_garcom');
                     }
+                    if(adminLogado && chegouChamadoNovo) {
+                        Object.keys(chamadosGarcom).filter(n => !anteriores[n]).forEach(n => window.czkAviso?.('info', nomeMesa(n) + ' · chamando garçom', 'Atender a mesa', 'garcom-' + n + '-' + Date.now(), 8000));
+                        if(!garcomLogado) czkTocarSom('chamado_garcom');
+                    }
                     if(adminLogado && document.getElementById("admin-panel")?.style.display === "block") renderMesasAdmin();
                     // Se este próprio tablet é a mesa que chamou (ou deixou de chamar), sincroniza o
                     // estado visual do botão (ex: garçom verificou pelo painel dele, o botão dessa
@@ -712,6 +721,33 @@
         // =========================================================================
         // Gerado por código (Web Audio), sem precisar de nenhum arquivo de áudio externo.
         // 'pedido' = som mais chamativo (novo pedido chegando); 'status' = som mais suave (atualização de status).
+        let czkAvisoCfg = { off: {}, somOff: {}, mudo: false };
+        try { Object.assign(czkAvisoCfg, JSON.parse(localStorage.getItem('czk_aviso_cfg')) || {}); } catch(e) {}
+        function czkAvisoLigado(k) { return !czkAvisoCfg.off[k]; }
+        function czkAvisoConfig(som) {
+            czkKbOpcoesFechar();
+            document.getElementById('kb-auto-modal')?.remove();
+            const itens = som
+                ? [['pedido','Novo pedido e cancelamento'],['status','Mensagens e atualizações'],['garcom_pronto','Pedido pronto (garçom)'],['chamado_garcom','Garçom chamado'],['atencao','Pedido em atenção'],['atrasado','Pedido atrasado']]
+                : [['novo','Novo pedido (canto)'],['popNovo','Novo pedido (pop-up)'],['canc','Cancelamento (canto)'],['popCanc','Cancelamento (pop-up)'],['mesa','Mesa pronta'],['ent','Entrega finalizada'],['garcom','Garçom chamado'],['gpronto','Pedido pronto (tela do garçom)'],['aceite','Aceite automático'],['con','Conexão perdida e de volta'],['estoque','Estoque baixo']];
+            const mapa = som ? czkAvisoCfg.somOff : czkAvisoCfg.off, titulo = som ? 'Config sons' : 'Config notificações';
+            const m = document.createElement('div'); m.id = 'kb-auto-modal'; m.className = 'kb-modal';
+            m.innerHTML = '<div class="kb-modal-c" role="dialog" aria-label="' + titulo + '" style="max-height:85vh;overflow:auto"><h3>' + titulo + '</h3>'
+                + (som ? '<label><input type="checkbox" data-mudo' + (czkAvisoCfg.mudo ? '' : ' checked') + '> <b>Sons das notificações ativados</b></label>' : '')
+                + itens.map(i => '<label><input type="checkbox" data-k="' + i[0] + '"' + (mapa[i[0]] ? '' : ' checked') + '> ' + i[1] + '</label>').join('')
+                + '<button type="button" class="kb-modal-ok">Fechar</button></div>';
+            document.body.appendChild(m);
+            m.addEventListener('click', ev => { if(ev.target === m || ev.target.classList.contains('kb-modal-ok')) m.remove(); });
+            m.addEventListener('change', ev => {
+                const el = ev.target;
+                if(el.dataset.k) mapa[el.dataset.k] = !el.checked; else czkAvisoCfg.mudo = !el.checked;
+                try { localStorage.setItem('czk_aviso_cfg', JSON.stringify(czkAvisoCfg)); } catch(e) {}
+            });
+        }
+        let czkEstoqueVistos = new Set();
+        window.addEventListener('offline', () => window.czkAviso?.('warning', 'Conexão perdida', 'Verifique a internet', 'con-off-' + Date.now(), 8000));
+        window.addEventListener('online', () => window.czkAviso?.('success', 'Conexão de volta', 'Internet restabelecida', 'con-on-' + Date.now(), 8000));
+
         let czkAudioCtx = null;
         document.addEventListener('click', function czkDesbloquearAudio() {
             if(!czkAudioCtx) czkAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -720,6 +756,7 @@
         }, { once: true });
 
         function czkTocarSom(tipo) {
+            if(czkAvisoCfg.mudo || czkAvisoCfg.somOff[tipo]) return;
             try {
                 if(!czkAudioCtx) czkAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if(czkAudioCtx.state === 'suspended') czkAudioCtx.resume();
@@ -3977,6 +4014,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 if(p.cancelamentoPendente) return;
                 czkKbAutoFeitos[p.id] = 1;
                 aceitarPedidoAdmin(p.id);
+                window.czkAviso?.('success', 'Aceite automático', 'Pedido ' + formatarNumeroPedido(p) + ' aceito', 'aceite-' + p.id, 8000);
             });
         }
         function czkKbAutoRegras() {
@@ -3984,7 +4022,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const velho = document.getElementById('kb-auto-modal'); if(velho) velho.remove();
             const t = czkKbAuto.tipos, m = document.createElement('div');
             m.id = 'kb-auto-modal'; m.className = 'kb-modal';
-            m.innerHTML = '<div class="kb-modal-c" role="dialog" aria-label="Regras do aceite automático"><h3>Regras do aceite automático</h3>'
+            m.innerHTML = '<div class="kb-modal-c" role="dialog" aria-label="Config do aceite automático"><h3>Config do aceite automático</h3>'
                 + '<p>Com o aceite automático ligado, só pedidos que chegarem depois de ligar são aceitos, e apenas se passarem nas regras abaixo.</p>'
                 + '<div class="kb-modal-sub">Aceitar pedidos de</div>'
                 + '<label><input type="checkbox" data-t="entrega"' + (t.entrega ? ' checked' : '') + '> Delivery</label>'
@@ -4477,7 +4515,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 czkNotificarPush('admin', null, 'Retirada concluída ✅', `O pedido de ${pedido.clienteNome} foi retirado na loja.`, { pedidoId: pedido.id });
             }
         }
-        function exibirPopupNovoPedido(pedidoId) { if(document.querySelector(".popup-pedido")) return; czkTocarSom('pedido'); const pedidoRef = historicoPedidos.find(p => p.id == pedidoId); const popup = document.createElement("div"); popup.className = "popup-pedido"; popup.innerHTML = `<div class="popup-pedido-content"><i class="ph ph-bell text-blue-500 text-4xl mb-3"></i><h3 class="text-xl font-bold text-white mb-2">Novo Pedido ${formatarNumeroPedido(pedidoRef)}!</h3><p class="text-white/70 mb-4">Um cliente acabou de realizar um pedido.</p><button class="btn-popup-verde" id="btn-popup-aceitar-${pedidoId}">Pedido recebido, em produção...</button><button class="btn-popup-laranja" id="btn-popup-aguardar-${pedidoId}">Aguardar</button></div>`; document.body.appendChild(popup); document.getElementById(`btn-popup-aceitar-${pedidoId}`).addEventListener("click", () => { atualizarStatusPedido(pedidoId, "Em produção"); popup.remove(); }); document.getElementById(`btn-popup-aguardar-${pedidoId}`).addEventListener("click", () => { popup.remove(); }); }
+        function exibirPopupNovoPedido(pedidoId) { if(document.querySelector(".popup-pedido")) return; czkTocarSom('pedido'); if(!czkAvisoLigado('popNovo')) return; const pedidoRef = historicoPedidos.find(p => p.id == pedidoId); const popup = document.createElement("div"); popup.className = "popup-pedido"; popup.innerHTML = `<div class="popup-pedido-content"><i class="ph ph-bell text-blue-500 text-4xl mb-3"></i><h3 class="text-xl font-bold text-white mb-2">Novo Pedido ${formatarNumeroPedido(pedidoRef)}!</h3><p class="text-white/70 mb-4">Um cliente acabou de realizar um pedido.</p><button class="btn-popup-verde" id="btn-popup-aceitar-${pedidoId}">Pedido recebido, em produção...</button><button class="btn-popup-laranja" id="btn-popup-aguardar-${pedidoId}">Aguardar</button></div>`; document.body.appendChild(popup); setTimeout(() => popup.remove(), 8000); document.getElementById(`btn-popup-aceitar-${pedidoId}`).addEventListener("click", () => { atualizarStatusPedido(pedidoId, "Em produção"); popup.remove(); }); document.getElementById(`btn-popup-aguardar-${pedidoId}`).addEventListener("click", () => { popup.remove(); }); }
 
         // =========================================================================
         //  CANCELAMENTO DE PEDIDO PELO CLIENTE
@@ -4700,12 +4738,12 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // Popup de prioridade máxima no admin quando um cancelamento é solicitado.
         function exibirPopupCancelamento(pedidoId) {
             if(document.querySelector(".popup-cancelamento")) return;
-            czkTocarSom('pedido');
+            czkTocarSom('pedido'); if(!czkAvisoLigado('popCanc')) return;
             const pedido = historicoPedidos.find(p => p.id == pedidoId);
             const popup = document.createElement("div");
             popup.className = "popup-pedido popup-cancelamento";
             popup.innerHTML = `<div class="popup-pedido-content"><i class="ph ph-warning text-red-500 text-4xl mb-3"></i><h3 class="text-xl font-bold text-white mb-2">Cancelamento solicitado!</h3><p class="text-white/70 mb-1">${pedido ? pedido.clienteNome : 'Cliente'} quer cancelar o ${pedido ? formatarNumeroPedido(pedido) : 'pedido'}.</p><p class="text-white/50 text-xs mb-4">Você tem 5 minutos para entrar em contato pelo chat de suporte.</p><div class="flex gap-2"><button class="btn-popup-verde flex-1" onclick="pausarCancelamentoPedido(${pedidoId}); abrirChatSuporte(${pedidoId}); this.closest('.popup-pedido').remove();">Responder agora</button><button class="flex-1 bg-white/10 hover:bg-white/20 text-white rounded-xl py-2.5 text-sm font-semibold" onclick="this.closest('.popup-pedido').remove();">Fechar</button></div></div>`;
-            document.body.appendChild(popup);
+            document.body.appendChild(popup); setTimeout(() => popup.remove(), 8000);
         }
 
         // Lista das solicitações pendentes e do histórico de pedidos cancelados, na aba "Cancelamentos" do admin.
@@ -9148,6 +9186,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // Aviso não-bloqueante (toast) que aparece pro garçom quando a cozinha finaliza
         // um pedido de mesa — some sozinho depois de alguns segundos, sem travar a tela.
         function exibirAvisoGarcomPedidoPronto(pedidosProntos) {
+            if(!czkAvisoLigado('gpronto')) return;
             document.querySelectorAll(".czk-toast-garcom-pronto").forEach(el => el.remove());
             const nomesMesas = [...new Set(pedidosProntos.map(p => nomeMesa(p.numeroMesa)))];
             const texto = nomesMesas.length === 1
@@ -11794,7 +11833,13 @@ function czkComprimirImagem(file, maxW, maxH, qualidade) {
         function atualizarBadgeEstoqueBaixo() {
             const badge = document.getElementById("badge-estoque-baixo");
             if (!badge) return;
-            const qtd = listaProdutosEstoqueBaixo().length;
+            const baixos = listaProdutosEstoqueBaixo(), qtd = baixos.length;
+            if(document.getElementById("admin-panel")?.style.display === "block") {
+                const atuais = new Set(baixos.map(x => String(x.id ?? x.nome)));
+                const novos = [...atuais].filter(k => !czkEstoqueVistos.has(k)).length;
+                if(novos) window.czkAviso?.('warning', 'Estoque baixo', qtd + ' item(ns) para repor', 'estoque-' + Date.now(), 20000);
+                czkEstoqueVistos = atuais;
+            }
             if (qtd > 0) { badge.innerText = qtd; badge.classList.remove("hidden"); }
             else badge.classList.add("hidden");
         }
@@ -13776,6 +13821,7 @@ const czkVaiMostrarPromo = !clienteAtual
     }
     function adicionar(tipo, titulo, desc, chave, autoMs) {
         var p = pilha(); if (!p) return;
+        if (chave && !czkAvisoLigado(chave.split('-')[0])) return;
         if (chave && fila.some(function (it) { return it.chave === chave; })) return;
         var el = document.createElement('div');
         el.className = 'tst-toast'; el.setAttribute('data-kind', tipo);
@@ -13808,16 +13854,18 @@ const czkVaiMostrarPromo = !clienteAtual
     function dinheiro(v) { return 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ','); }
     function tipoTxt(p) { return p.tipoEntrega === 'mesa' ? 'Mesa' : (p.tipoEntrega === 'retirada' ? 'Retirada' : 'Delivery'); }
 
+    window.czkAviso = function (tipo, titulo, desc, chave, ms) { if (painelAberto()) adicionar(tipo, titulo, desc, chave, ms); };
+
     window.czkAvisosProcessar = function (novos, cancels, prontosMesa, todos, antes) {
         try {
             if (!painelAberto()) return;
             (novos || []).forEach(function (p) {
                 adicionar('success', 'Novo pedido ' + formatarNumeroPedido(p),
-                    tipoTxt(p) + ' · ' + dinheiro(p.total) + (p.metodo ? ' · ' + p.metodo : ''), 'novo-' + p.id, 0);
+                    tipoTxt(p) + ' · ' + dinheiro(p.total) + (p.metodo ? ' · ' + p.metodo : ''), 'novo-' + p.id, 15000);
             });
             (cancels || []).forEach(function (p) {
                 adicionar('warning', 'Cancelamento pedido ' + formatarNumeroPedido(p),
-                    (p.clienteNome || 'Cliente') + ' · 5 min para contato', 'canc-' + p.id, 0);
+                    (p.clienteNome || 'Cliente') + ' · 5 min para contato', 'canc-' + p.id, 15000);
             });
             (prontosMesa || []).forEach(function (p) {
                 adicionar('success', nomeMesa(p.numeroMesa) + ' · itens prontos',
