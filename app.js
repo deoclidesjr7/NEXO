@@ -530,13 +530,13 @@
                 case 'czk_chamados_garcom': {
                     const anteriores = chamadosGarcom;
                     chamadosGarcom = value || {};
-                    const chegouChamadoNovo = Object.keys(chamadosGarcom).some(numero => !anteriores[numero]);
+                    const chegouChamadoNovo = Object.keys(chamadosGarcom).some(n => anteriores[n]?.em !== chamadosGarcom[n]?.em);
                     if(garcomLogado) {
                         renderGarcomPainelMesas();
                         if(chegouChamadoNovo) czkTocarSom('chamado_garcom');
                     }
                     if(adminLogado && chegouChamadoNovo) {
-                        Object.keys(chamadosGarcom).filter(n => !anteriores[n]).forEach(n => window.czkAviso?.('info', nomeMesa(n) + ' · chamando garçom', 'Atender a mesa', 'garcom-' + n + '-' + Date.now(), 8000));
+                        Object.keys(chamadosGarcom).filter(n => anteriores[n]?.em !== chamadosGarcom[n]?.em).forEach(n => window.czkAviso?.('info', nomeMesa(n) + ' · chamando garçom', 'Atender a mesa', 'garcom-' + n + '-' + Date.now(), 8000));
                         if(!garcomLogado) czkTocarSom('chamado_garcom');
                     }
                     if(adminLogado && document.getElementById("admin-panel")?.style.display === "block") renderMesasAdmin();
@@ -4151,6 +4151,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 + corpo
                 + '<div class="kb-ac">' + acts + '</div>' + servir + '</article>';
         }
+        const czkKbAtrasoSel = {};
         function czkKbRender(forcar) {
             const box = document.getElementById("kb-board");
             if(!box || typeof historicoPedidos === "undefined") return;
@@ -4172,7 +4173,16 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             dados.preparo.sort((a, b) => czkAndTempo(a).restante - czkAndTempo(b).restante);
             dados.pronto.sort((a, b) => (a.dataHoraPedidoPronto || a.id) - (b.dataHoraPedidoPronto || b.id));
             dados.entrega.sort((a, b) => (a.dataHoraAceite || 0) - (b.dataHoraAceite || 0));
-            const sig = czkAndTipoFiltro + "|" + termo + "|" + CZK_KB_COLS.map(c => dados[c.k].map(p => [p.id, p.status, p.entregador || '', p.total, p.prioridade || '', p.cancelamentoPendente ? 1 : 0, p.alterado ? p.alterado.vezes : 0, p.notaInterna || '', p.garcom || '', czkKbTotal(p)].join(':')).join(',')).join('/')
+            const tMax = (configEmpresa.tempoEntregaMax ?? 50) * 60000;
+            const atraso = {};
+            CZK_KB_COLS.forEach(c => {
+                const tarde = p => c.k === 'entrega' ? !!p.dataHoraAceite && Date.now() - p.dataHoraAceite > tMax
+                    : c.k === 'pronto' ? Date.now() - p.id > tMax : czkAndTempo(p).atrasado;
+                const ids = new Set(dados[c.k].filter(tarde).map(p => p.id));
+                atraso[c.k] = ids;
+                if(czkKbAtrasoSel[c.k]) dados[c.k].sort((a, b) => ids.has(b.id) - ids.has(a.id));
+            });
+            const sig = JSON.stringify([czkKbAtrasoSel, CZK_KB_COLS.map(c => [...atraso[c.k]])]) + czkAndTipoFiltro + "|" + termo + "|" + CZK_KB_COLS.map(c => dados[c.k].map(p => [p.id, p.status, p.entregador || '', p.total, p.prioridade || '', p.cancelamentoPendente ? 1 : 0, p.alterado ? p.alterado.vezes : 0, p.notaInterna || '', p.garcom || '', czkKbTotal(p)].join(':')).join(',')).join('/')
                 + "|" + entregadores.length + "|" + garcons.length + "|" + czkKbModo + "|" + Object.keys(czkKbExp).filter(k => czkKbExp[k]).join(',');
             if(!forcar && sig === czkKbSig) return;
             // não redesenha enquanto o usuário escolhe algo num seletor ou com o menu ⋮ aberto
@@ -4183,10 +4193,17 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const rolagem = Array.from(box.querySelectorAll('.kb-lista')).map(el => el.scrollTop);
             box.innerHTML = CZK_KB_COLS.map(c => {
                 const lista = dados[c.k], soma = lista.reduce((s, p) => s + czkKbTotal(p), 0);
-                return '<section class="kb-col" style="--c:' + c.c + '"><div class="kb-ch">' + c.n + '<span class="kb-v">' + lista.length + ' · ' + czkAndBRL(soma) + '</span></div>'
+                return '<section class="kb-col" style="--c:' + c.c + '"><div class="kb-ch">' + c.n + '<span class="kb-v">' + lista.length + ' · ' + czkAndBRL(soma) + '</span>'
+                    + (atraso[c.k].size ? '<button type="button" class="kb-atr" aria-pressed="' + !!czkKbAtrasoSel[c.k] + '" onclick="czkKbAtraso(\'' + c.k + '\')">' + atraso[c.k].size + (atraso[c.k].size > 1 ? ' atrasos' : ' atraso') + '</button>' : '') + '</div>'
                     + '<div class="kb-lista">' + (lista.length ? lista.map(p => czkKbCard(p, c.k)).join('') : '<div class="kb-vazio">Nenhum pedido</div>') + '</div></section>';
             }).join('');
             box.querySelectorAll('.kb-lista').forEach((el, i) => { if(rolagem[i]) el.scrollTop = rolagem[i]; });
+        }
+        function czkKbAtraso(k) {
+            czkKbAtrasoSel[k] = !czkKbAtrasoSel[k];
+            czkKbRender(true);
+            const i = CZK_KB_COLS.findIndex(c => c.k === k), el = document.querySelectorAll('.kb-lista')[i];
+            if(el) el.scrollTop = 0;
         }
         function czkKbDespachar(pedidoId) {
             const p = historicoPedidos.find(x => x.id == pedidoId);
