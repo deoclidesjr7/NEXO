@@ -2517,3 +2517,31 @@ body.modo-painel-noite #kb-side:has(#tab-btn-principal-config.font-semibold,.kb-
 #admin-panel #kb-side:has(.kb-vtabs .kb-vt.bg-blue-600) #tab-btn-principal-pedidos{background:transparent !important;color:#526077 !important;font-weight:600 !important;box-shadow:none !important}
 body.modo-painel-noite #admin-panel #kb-side :is(.kb-big,.kb-vt):not(.bg-blue-600,.font-semibold,.kb-atual){color:#cbd5e1 !important}
 body.modo-painel-noite #admin-panel #kb-side:has(.kb-vtabs .kb-vt.bg-blue-600) #tab-btn-principal-pedidos{color:#cbd5e1 !important}
+
+
+/* ===== AJUSTES BARRA SUPERIOR + MENU LATERAL (admin) ===== */
+/* Card da barra superior: arredondado e na mesma cor do card lateral */
+#admin-panel .kb-top{background:linear-gradient(180deg,#dde4ef,#c7d0e0) !important;border:0 !important;border-radius:24px !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 10px 24px rgba(40,70,120,.16) !important}
+body.modo-painel-noite #admin-panel .kb-top{background:linear-gradient(180deg,#2a3a58,#1b2a45) !important}
+/* Padrão dos botões: Fechado -> Aceite automático (fonte 11, peso 700, altura 28) */
+#admin-panel:has(#pedidos-ativos.active) :is(#btn-toggle-loja.kb-open,#btn-toggle-pausa.kb-tb,.kb-top .kb-tb.kb-pri,#kb-alta.kb-hot){display:inline-flex !important;align-items:center;gap:8px;box-sizing:border-box;height:28px !important;min-height:28px;padding:0 14px !important;border-radius:999px !important;font-family:Inter,system-ui,sans-serif !important;font-size:11px !important;font-weight:700 !important;line-height:1}
+#admin-panel .kb-auto{height:28px;padding:0 2px;box-sizing:border-box}
+#admin-panel .kb-auto-t{height:26px;font-size:11px;font-weight:700;font-family:Inter,system-ui,sans-serif}
+#admin-panel .kb-auto-g{width:24px;height:24px}
+/* Ícones SVG (raio e chama) */
+.kb-ic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.kb-auto.on .kb-ic{fill:#facc15;stroke:#000}
+#kb-alta:not(.off) .kb-ic{fill:#ef4444;stroke:#7f1d1d}
+/* Botãozinho liga/desliga (mesmo do Aceite automático) */
+.kb-top .kb-sw{width:28px;height:16px}
+.kb-top .kb-sw>span{width:12px;height:12px;top:2px;left:2px}
+.kb-top .kb-auto.on .kb-sw>span,.kb-top #btn-toggle-pausa.toggle-pausa-ativa .kb-sw>span,.kb-top #kb-alta:not(.off) .kb-sw>span{left:14px}
+.kb-top #btn-toggle-pausa.toggle-pausa-ativa .kb-sw,.kb-top #kb-alta:not(.off) .kb-sw{background:#10b981}
+/* Pausar loja ativo = amarelado */
+#admin-panel:has(#pedidos-ativos.active) #btn-toggle-pausa.kb-tb.toggle-pausa-ativa{background:#fde68a !important;border-color:#d97706 !important;color:#78350f !important}
+/* Alta demanda ativa = avermelhado; desligada = normal */
+#admin-panel:has(#pedidos-ativos.active) #kb-alta.kb-hot:not(.off){background:#fee2e2 !important;border:1.5px solid #dc2626 !important;color:#b91c1c !important;box-shadow:none !important}
+#admin-panel:has(#pedidos-ativos.active) #kb-alta.kb-hot.off{background:#fff !important;border:1px solid #b6c2d8 !important;color:#6b7a93 !important;box-shadow:none !important}
+/* Aba selecionada no menu lateral (Pedidos, Delivery... Config.) */
+#admin-panel #kb-side .kb-sel.kb-sel.kb-sel:is(.kb-big,.kb-vt),#admin-panel #kb-side .kb-sel.kb-sel.kb-sel:is(.kb-big,.kb-vt):hover{background:#fff !important;color:#111c33 !important;font-weight:700 !important;box-shadow:0 2px 10px rgba(30,60,110,.18) !important}
+body.modo-painel-noite #admin-panel #kb-side .kb-sel.kb-sel.kb-sel:is(.kb-big,.kb-vt),body.modo-painel-noite #admin-panel #kb-side .kb-sel.kb-sel.kb-sel:is(.kb-big,.kb-vt):hover{background:#1b2a45 !important;color:#fff !important}
