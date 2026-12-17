@@ -4195,9 +4195,9 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
                 const lista = dados[c.k], soma = lista.reduce((s, p) => s + czkKbTotal(p), 0);
                 return '<section class="kb-col" style="--c:' + c.c + '"><div class="kb-ch">' + c.n + '<span class="kb-v">' + lista.length + ' · ' + czkAndBRL(soma) + '</span>'
                     + (atraso[c.k].size ? '<button type="button" class="kb-atr" aria-pressed="' + !!czkKbAtrasoSel[c.k] + '" onclick="czkKbAtraso(\'' + c.k + '\')">' + atraso[c.k].size + (atraso[c.k].size > 1 ? ' atrasos' : ' atraso') + '</button>' : '') + '</div>'
-                    + '<div class="kb-lista">' + (lista.length ? lista.map(p => czkKbCard(p, c.k)).join('') : '<div class="kb-vazio">Nenhum pedido</div>') + '</div></section>';
+                    + '<div class="kb-lista">' + (lista.length ? lista.map(p => czkKbCard(p, c.k)).join('') : '<div class="kb-vazio">Nenhum pedido</div>') + '</div><button type="button" class="kb-subir" aria-label="Subir coluna ' + c.n + '" onclick="this.previousElementSibling.scrollTo({top:0,behavior:\'smooth\'})"><i class="ph ph-arrow-up"></i></button></section>';
             }).join('');
-            box.querySelectorAll('.kb-lista').forEach((el, i) => { if(rolagem[i]) el.scrollTop = rolagem[i]; });
+            box.querySelectorAll('.kb-lista').forEach((el, i) => { if(rolagem[i]) el.scrollTop = rolagem[i]; el.nextElementSibling.classList.toggle('on', el.scrollTop > 60); });
         }
         function czkKbAtraso(k) {
             czkKbAtrasoSel[k] = !czkKbAtrasoSel[k];
@@ -11431,6 +11431,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         // Classes usadas para marcar visualmente qual botão principal ("Pedidos" ou
         // "Configurações") representa a aba atualmente aberta.
         function _czkMarcarBotaoPrincipalAtivo(botaoAtivoId) {
+            document.querySelector('#kb-side .kb-big[onclick*="cardapio-crud"]')?.classList.toggle('kb-atual', botaoAtivoId === 'kb-catalogo');
             ['tab-btn-principal-pedidos', 'tab-btn-principal-config'].forEach(id => {
                 const btn = document.getElementById(id);
                 if (!btn) return;
@@ -11473,9 +11474,9 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             if (tabId === 'customizacao-config') abrirAbaCustomizacao();
             if (tabId === 'cor-painel-config') carregarConfigCorPainel();
             if (tabId === 'relatorio-mesas-admin') renderRelatorioMesas();
-            _czkMarcarBotaoPrincipalAtivo('tab-btn-principal-config');
+            _czkMarcarBotaoPrincipalAtivo(tabId === 'cardapio-crud' ? 'kb-catalogo' : 'tab-btn-principal-config');
             const label = document.getElementById('tab-btn-config-label');
-            if (label) label.innerText = CZK_LABELS_CONFIG_ADMIN[tabId] || 'Config.';
+            if (label) label.innerText = tabId === 'cardapio-crud' ? 'Config.' : (CZK_LABELS_CONFIG_ADMIN[tabId] || 'Config.');
         }
         // Fecha o modal com a tecla ESC, como os outros modais do sistema.
         document.addEventListener('keydown', function(e) {
@@ -13762,6 +13763,12 @@ const czkVaiMostrarPromo = !clienteAtual
 
             function czkAoRolar(e) {
                 const alvo = e.target;
+                // colunas do quadro: cada uma tem o próprio botão de subir
+                if (alvo.classList && alvo.classList.contains('kb-lista')) {
+                    alvo.nextElementSibling?.classList.toggle('on', alvo.scrollTop > 60);
+                    if (czkBtnSubir) czkBtnSubir.style.display = 'none';
+                    return;
+                }
                 // só reage a elementos de fato roláveis (não o document inteiro sem necessidade)
                 const scrollTop = (alvo === document) ? window.scrollY : (alvo.scrollTop || 0);
                 if (scrollTop > 250) {
