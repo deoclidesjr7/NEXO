@@ -2461,3 +2461,8 @@ body.modo-painel-noite #kb-side .kb-capsula .kb-big[onclick*="cardapio-crud"]{co
 .kb-ch .kb-v{margin-left:0}
 .kb-atr{margin-left:auto;border:1px solid #cfd9e8;border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:700;cursor:pointer;color:#b4123c;background:linear-gradient(180deg,#dde4ef,#c7d0e0)}
 .kb-atr[aria-pressed="true"]{color:#fff;background:#b4123c;border-color:#b4123c}
+
+/* filtros clicáveis em telas menores: a área da busca não pode cobri-los */
+.kb-flt{flex-wrap:wrap}
+.kb-flt .dlv-f{position:relative;z-index:7}
+#admin-panel .kb-busca.sek:focus-within{z-index:8}
