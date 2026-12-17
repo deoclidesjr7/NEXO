@@ -2499,3 +2499,21 @@ body.modo-painel-noite #kb-side:has(#tab-btn-principal-config.font-semibold,.kb-
 #kb-board .kb-subir{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#kb-board .kb-subir i{animation:none !important}#kb-board .kb-subir{transition:none}}
 #kb-board .kb-subir::before{content:"";position:absolute;left:6px;right:6px;top:2px;height:40%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+
+/* ===== Busca de pedidos: por cima dos filtros enquanto houver texto; cor do card do menu ===== */
+#admin-panel .kb-busca.sek[data-open="true"]{z-index:8}
+#admin-panel #kb-busca.sek-claro{--pane-edge:#c7d0e0;--bg:#dde4ef;--ink-3:#33425e;--ink-4:#33425e;--ink-5:#526077}
+#admin-panel #kb-busca .sek-skin{background:linear-gradient(180deg,#dde4ef,#c7d0e0)}
+
+/* ===== Menu: sem borda gradiente; só a aba selecionada fica branca ===== */
+#admin-panel #kb-side :is(.kb-big,.kb-vt)::before{content:none !important}
+#admin-panel #kb-side .kb-vtabs{background:transparent}
+#admin-panel #kb-side :is(.kb-big,.kb-vt){background:transparent !important;color:#526077 !important;font-weight:600 !important;border-color:transparent !important;box-shadow:none !important}
+#admin-panel #kb-side :is(.kb-big,.kb-vt):hover{background:rgba(255,255,255,.45) !important}
+#admin-panel #kb-side #tab-btn-principal-pedidos.font-semibold,
+#admin-panel #kb-side #tab-btn-principal-config.font-semibold,
+#admin-panel #kb-side .kb-big.kb-atual,
+#admin-panel #kb-side:not(:has(#tab-btn-principal-config.font-semibold,.kb-atual)) .kb-vt.bg-blue-600{background:#fff !important;color:#111c33 !important;font-weight:700 !important;box-shadow:0 2px 10px rgba(30,60,110,.18) !important}
+#admin-panel #kb-side:has(.kb-vtabs .kb-vt.bg-blue-600) #tab-btn-principal-pedidos{background:transparent !important;color:#526077 !important;font-weight:600 !important;box-shadow:none !important}
+body.modo-painel-noite #admin-panel #kb-side :is(.kb-big,.kb-vt):not(.bg-blue-600,.font-semibold,.kb-atual){color:#cbd5e1 !important}
+body.modo-painel-noite #admin-panel #kb-side:has(.kb-vtabs .kb-vt.bg-blue-600) #tab-btn-principal-pedidos{color:#cbd5e1 !important}
