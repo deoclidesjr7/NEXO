@@ -14038,3 +14038,38 @@ const czkVaiMostrarPromo = !clienteAtual
     document.addEventListener('visibilitychange', atualizar);
     atualizar();
 })();
+
+
+// ===== Menu lateral do admin: sempre mostra UMA aba selecionada (Pedidos por padrão; Config. quando aberto) =====
+(function () {
+    function alvoSelecionado(side) {
+        const modal = document.getElementById('modal-config-admin-menu');
+        const cfg = document.getElementById('tab-btn-principal-config');
+        if (modal && !modal.classList.contains('hidden') && cfg) return cfg;
+        const cat = side.querySelector('.kb-atual');
+        if (cat) return cat;
+        if (cfg && cfg.classList.contains('font-semibold')) return cfg;
+        const sub = side.querySelector('.kb-vtabs .kb-vt.bg-blue-600:not(#tab-btn-principal-config)');
+        if (sub) return sub;
+        return document.getElementById('tab-btn-principal-pedidos');
+    }
+    function sincronizar() {
+        const side = document.getElementById('kb-side');
+        if (!side) return;
+        const alvo = alvoSelecionado(side);
+        side.querySelectorAll('.kb-big,.kb-vt').forEach(b => {
+            const quer = (b === alvo);
+            if (b.classList.contains('kb-sel') !== quer) b.classList.toggle('kb-sel', quer);
+        });
+    }
+    function iniciar() {
+        const side = document.getElementById('kb-side');
+        if (!side) return;
+        const obs = new MutationObserver(sincronizar);
+        obs.observe(side, { attributes: true, attributeFilter: ['class'], subtree: true });
+        const modal = document.getElementById('modal-config-admin-menu');
+        if (modal) obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+        sincronizar();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
