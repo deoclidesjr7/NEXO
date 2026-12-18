@@ -4228,7 +4228,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         //  Pedido de ligação/balcão: monta o carrinho, grava no historicoPedidos e cai no quadro.
         // =========================================================================
         let NPS = null, NPV = null, NPcn = 0;
-        const NP_TN = { entrega:'Delivery', retirada:'Retirada', balcao:'Balcão', mesa:'Mesa' };
+        const NP_TN = { balcao:'Balcão', mesa:'Mesa', retirada:'Retirada', entrega:'Delivery' }; // ordem dos mini filtros: Balcão é o padrão
         const NP_PRAZOS = { entrega:['30','40','50','60'], retirada:['15','20','30','40'], balcao:['Agora','10','15','20','30'], mesa:['Agora','10','15','20','30'] };
         const NP_DPRAZO = { entrega:'40', retirada:'30', balcao:'15', mesa:'15' };
         const NP_PAGL = { entrega:'Pagar na entrega', retirada:'Na retirada', balcao:'Pagar no caixa', mesa:'Pagar no caixa' };
@@ -4241,7 +4241,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         function npWaURL(v, m) { const n = npWaNum(v); return n ? 'https://wa.me/' + n + (m ? '?text=' + encodeURIComponent(m) : '') : null; }
         const NP_WAI = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.6-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg>';
         function npTh(src, z) { return `<img src="${npEsc(src)}" alt="" width="${z}" height="${z}" loading="lazy" style="width:${z}px;height:${z}px;object-fit:cover;border-radius:${z > 40 ? 10 : 6}px;flex:none;background:#dbe6fb" onerror="this.style.visibility='hidden'">`; }
-        function npReset() { const t = NPS ? NPS.tipo : 'entrega'; NPS = { tipo:t, cat:0, q:'', cart:{}, prazo:NP_DPRAZO[t], pag:'PIX', pago:false, nome:'', fone:'', cli:null, cq:'', frete:'', obs:'', troco:'' }; }
+        function npReset() { const t = NPS ? NPS.tipo : 'balcao'; NPS = { tipo:t, cat:0, q:'', open:{}, cart:{}, prazo:NP_DPRAZO[t], pag:'PIX', pago:false, nome:'', fone:'', cli:null, cq:'', frete:'', obs:'', troco:'' }; }
         function npCalc() {
             let sub = 0, n = 0;
             for(const k in NPS.cart) { sub += NPS.cart[k].p * NPS.cart[k].q; n += NPS.cart[k].q; }
@@ -4266,22 +4266,28 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             if(!Array.isArray(produtos) || !produtos.length) { czkAlert('Cadastre produtos no cardápio antes de lançar um pedido.'); return; }
             let ov = npQ('#np-ov');
             if(!ov) { ov = document.createElement('div'); ov.id = 'np-ov'; ov.onclick = e => { if(e.target === ov) npFechar(); }; ov.innerHTML = '<div id="np-box"></div>'; document.body.appendChild(ov); }
-            npReset();
+            NPS = null; npReset(); // sempre abre em Balcão
             ov.style.display = 'flex';
             npMontar();
         }
-        function npFechar() { const o = npQ('#np-ov'); if(o) o.style.display = 'none'; npFechaMod(); }
+        function npFechar() { const o = npQ('#np-ov'); if(o) o.style.display = 'none'; npFechaMod(); npFechaZoom(); }
         function npAberto() { const o = npQ('#np-ov'); return !!o && o.style.display === 'flex'; }
         function npFechaMod() { const m = npQ('#np-mod'); if(m) m.remove(); }
-        function npCancelar() { if(!npCalc().n) { npFechar(); return; } if(confirm('Descartar este pedido?')) { npReset(); npFechar(); } }
+        // Botão Sair: o ícone só se mexe no hover; ao clicar, a seta "sai" e a cápsula fecha logo em seguida.
+        function npSaiAnim(fn) { const b = npQ('#np-sair'); if(!b) { fn(); return; } b.classList.add('go'); setTimeout(() => { fn(); b.classList.remove('go'); }, 350); }
+        function npCancelar() { if(!npCalc().n) { npSaiAnim(npFechar); return; } if(confirm('Descartar este pedido?')) { npReset(); npSaiAnim(npFechar); } }
+        // Foto ampliada (clique na miniatura do produto; fecha com clique ou Esc)
+        function npZoom(id) { const p = npProd(id); if(!p || !p.img) return; let l = npQ('#np-lb'); if(!l) { l = document.createElement('div'); l.id = 'np-lb'; l.onclick = npFechaZoom; document.body.appendChild(l); } l.innerHTML = `<img src="${npEsc(p.img)}" alt="${npEsc(p.nome)}"><p>${npEsc(p.nome)} — clique para fechar</p>`; l.style.display = 'flex'; }
+        function npFechaZoom() { const l = npQ('#np-lb'); if(l) l.style.display = 'none'; }
+        function npMais(id) { NPS.open[id] = !NPS.open[id]; npGrid(); }
         document.addEventListener('keydown', e => {
             if(!npAberto()) return;
-            if(e.key === 'Escape') { if(npQ('#np-mod')) npFechaMod(); else npFechar(); }
+            if(e.key === 'Escape') { const lb = npQ('#np-lb'); if(lb && lb.style.display === 'flex') npFechaZoom(); else if(npQ('#np-mod')) npFechaMod(); else npFechar(); }
             if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); npQ('#np-q').focus(); }
         });
         // ---------- tela
         function npMontar() {
-            npQ('#np-box').innerHTML = `<div class="np-hd"><div class="np-hl"><b class="np-title">Novo pedido</b><span id="np-tp" class="np-tp"></span></div><button class="np-f" onclick="npCancelar()">Cancelar</button></div>
+            npQ('#np-box').innerHTML = `<div class="np-hd"><b class="np-title">Novo pedido</b><span id="np-tp" class="np-tp"></span><button id="np-sair" class="np-f np-sair" onclick="npCancelar()" aria-label="Sair"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><g class="seta"><path d="M10 12h10"/><path d="M16 8l4 4-4 4"/></g></svg>Sair</button></div>
             <div class="np-bd"><div class="np-left"><input id="np-q" class="np-in" placeholder="Buscar produto no cardápio… (tecla /)" aria-label="Buscar produto" oninput="NPS.q=this.value;npCats();npGrid()" onkeydown="if(event.key==='Enter')npEnter()"><div id="np-cats" class="np-chs"></div><div id="np-grid" class="np-grid"></div></div><div id="np-com" class="np-comw"></div></div>`;
             npTipos(); npCats(); npGrid(); npCom();
         }
@@ -4291,11 +4297,13 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         function npCard(p) {
             const q = npQty(p.id), v = (p.tipos && p.tipos.length) || (p.recheios && p.recheios.length), esg = produtoEstaEsgotado(p);
             const min = (p.tipos && p.tipos.length) ? Math.min(...p.tipos.map(x => x.preco)) : p.preco;
-            const ctl = esg ? '<span class="np-ct" style="background:#fde7ea;color:#b4162b">Esgotado</span>'
+            const ctl = esg ? '<span class="np-ct np-esg">Esgotado</span>'
                 : v ? `<button class="np-bt ol" onclick="npOpenVar('${npEsc(p.id)}')">${q ? q + '× · ' : ''}Personalizar</button>`
-                : q ? `<span style="display:inline-flex;align-items:center;gap:8px"><button class="np-bt ol sq" aria-label="Menos" onclick="npPut('${npEsc(p.id)}',-1)">–</button><b style="min-width:18px;text-align:center">${q}</b><button class="np-bt az sq" aria-label="Mais" onclick="npPut('${npEsc(p.id)}',1)">+</button></span>`
+                : q ? `<span style="display:inline-flex;align-items:center;gap:5px"><button class="np-bt ol sq" aria-label="Menos" onclick="npPut('${npEsc(p.id)}',-1)">–</button><b style="min-width:14px;text-align:center">${q}</b><button class="np-bt az sq" aria-label="Mais" onclick="npPut('${npEsc(p.id)}',1)">+</button></span>`
                 : `<button class="np-bt az" aria-label="Adicionar ${npEsc(p.nome)}" onclick="npPut('${npEsc(p.id)}',1)">+ Adicionar</button>`;
-            return `<div class="np-cd np-pc" style="${esg ? 'opacity:.6' : ''}">${npTh(p.img, 76)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><b class="np-pn">${npEsc(p.nome)}</b><span class="np-t">${npEsc(p.desc || '')}</span><div class="np-r" style="margin-top:auto;padding-top:6px"><b class="np-pp">${v && (p.tipos && p.tipos.length) ? 'a partir de ' : ''}${npBRL(min)}</b>${ctl}</div></div></div>`;
+            const desc = String(p.desc || ''), longa = desc.length > 46, aberta = !!NPS.open[p.id];
+            const foto = p.img ? `<div class="np-ph" title="Clique para ampliar" onclick="npZoom('${npEsc(p.id)}')">${npTh(p.img, 44)}</div>` : '';
+            return `<div class="np-cd np-pc" style="${esg ? 'opacity:.6' : ''}"><div class="np-top">${foto}<div style="min-width:0;flex:1"><b class="np-pn">${npEsc(p.nome)}</b><span class="np-t np-ds${longa && !aberta ? ' cut' : ''}">${npEsc(desc)}</span>${longa ? `<button class="np-mais" onclick="npMais('${npEsc(p.id)}')">${aberta ? 'menos ▴' : 'mais ⋯'}</button>` : ''}</div></div><div class="np-r np-bot"><b class="np-pp">${v && (p.tipos && p.tipos.length) ? 'a partir de ' : ''}${npBRL(min)}</b>${ctl}</div></div>`;
         }
         function npGrid() {
             const g = npQ('#np-grid'); if(!g) return;
