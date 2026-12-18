@@ -14059,7 +14059,7 @@ const czkVaiMostrarPromo = !clienteAtual
         const alvo = alvoSelecionado(side);
         side.querySelectorAll('.kb-big,.kb-vt').forEach(b => {
             const quer = (b === alvo);
-            if (b.classList.contains('kb-sel') !== quer) b.classList.toggle('kb-sel', quer);
+            if (b.classList.contains('kb-aba-on') !== quer) b.classList.toggle('kb-aba-on', quer);
         });
     }
     function iniciar() {
@@ -14070,6 +14070,31 @@ const czkVaiMostrarPromo = !clienteAtual
         const modal = document.getElementById('modal-config-admin-menu');
         if (modal) obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
         sincronizar();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+
+// ===== Painel de conteúdo sempre até o fim da tela =====
+(function () {
+    let agendado = false;
+    function ajustar() {
+        agendado = false;
+        const ap = document.getElementById('admin-panel');
+        if (!ap || ap.style.display !== 'block') return;
+        const alvo = ap.querySelector('.admin-tab-content.active > :first-child');
+        if (!alvo) return;
+        const topo = alvo.getBoundingClientRect().top + ap.scrollTop;
+        const alt = Math.max(0, Math.round(window.innerHeight - topo - 20));
+        const atual = document.documentElement.style.getPropertyValue('--kb-alt');
+        if (atual !== alt + 'px') document.documentElement.style.setProperty('--kb-alt', alt + 'px');
+    }
+    function agendar() { if (!agendado) { agendado = true; requestAnimationFrame(ajustar); } }
+    function iniciar() {
+        const ap = document.getElementById('admin-panel');
+        if (!ap) return;
+        new MutationObserver(agendar).observe(ap, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
+        window.addEventListener('resize', agendar);
+        agendar();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
