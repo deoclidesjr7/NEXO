@@ -2588,14 +2588,14 @@ body.modo-painel-noite .kb-lojapop button:hover{background:#1f3050}
 #np-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:75;font-family:Inter,system-ui,sans-serif}
 #np-box{width:70vw;height:90vh;background:#e9eff9;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);color:#16233d}
 #np-ov *,#np-mod *{box-sizing:border-box}
-.np-hd{height:68px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#fff;border-bottom:1px solid #d3ddf0}
+.np-hd{height:68px;flex:none;display:flex;align-items:center;gap:16px;padding:0 24px;background:#fff;border-bottom:1px solid #d3ddf0}
 .np-hl{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.np-title{font-size:14px;font-weight:800}
 .np-tp{display:flex;gap:6px}
 .np-bd{flex:1;display:flex;min-height:0}
 .np-left{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
-.np-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-content:start;overflow:auto;padding:2px;min-height:0}
+.np-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;overflow:auto;padding:2px;min-height:0}
 .np-comw{display:flex;min-height:0}
-.np-com{width:390px;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto;background:#fff;border-left:1px solid #d3ddf0}
+.np-com{width:320px;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto;background:#fff;border-left:1px solid #d3ddf0}
 #np-ov .np-t,#np-mod .np-t{font-size:10.5px;color:#4a5a78}
 .np-r{display:flex;justify-content:space-between;align-items:center}
 .np-cd{background:#fff;border:1px solid #d3ddf0;border-radius:14px}
@@ -2622,3 +2622,64 @@ body.modo-painel-noite .kb-lojapop button:hover{background:#1f3050}
 #np-tst{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16233d;color:#fff;padding:12px 18px;border-radius:999px;font:600 13px Inter,system-ui,sans-serif;display:none;z-index:80}
 #np-ov button:focus-visible,#np-ov input:focus-visible,#np-mod button:focus-visible{outline:2px solid #1f56d6;outline-offset:2px}
 .np-com>*{flex:none}.np-r b{white-space:nowrap}
+
+/* ===== NOVO PEDIDO · v2: 3 itens por linha, "mais ⋯", foto ampliável, botão Sair, modo noturno ===== */
+#np-ov *,#np-mod *{scrollbar-width:none;-ms-overflow-style:none}
+#np-ov *::-webkit-scrollbar,#np-mod *::-webkit-scrollbar{display:none;width:0;height:0}
+.np-tp{margin-left:auto;margin-right:2.5cm}              /* mini filtros a 2,5 cm do botão Sair */
+.np-title{flex:none}
+#np-ov .np-left .np-in{height:34px;border-radius:10px}
+#np-cats{flex-wrap:nowrap;overflow-x:auto;flex:none;margin-top:0}
+#np-ov .np-f{flex:none}
+#np-ov .np-pc{padding:8px;flex-direction:column;gap:6px;min-width:0}
+.np-top{display:flex;gap:8px;min-width:0}
+.np-ph{flex:none;width:44px;height:44px;position:relative;cursor:zoom-in;transition:transform .15s}
+.np-ph:hover{transform:scale(1.06)}
+.np-ph::after{content:"⤢";position:absolute;right:-3px;bottom:-3px;font-size:9px;background:#fff;color:#4a5a78;border:1px solid #d3ddf0;border-radius:4px;width:14px;height:14px;display:grid;place-items:center}
+#np-ov .np-pn{display:block;font-size:11.5px;line-height:1.2}
+#np-ov .np-ds{display:block;font-size:10px;line-height:1.35;margin-top:2px}
+#np-ov .np-ds.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.np-mais{background:none;border:0;color:#1d4ed8;font:700 10px Inter,system-ui,sans-serif;cursor:pointer;padding:0;margin-top:1px}
+#np-ov .np-bot{margin-top:auto;flex-wrap:wrap;gap:4px 6px}
+#np-ov .np-pp{font-size:12px}
+#np-ov .np-pc .np-bt{height:24px;padding:0 9px;font-size:10.5px;border-radius:7px}
+#np-ov .np-pc .np-bt.sq{width:22px;height:22px;padding:0;font-size:12px;border-radius:6px}
+.np-esg{background:#fde7ea;color:#b4162b;height:auto;padding:3px 7px;font-size:9.5px}
+/* botão Sair: ícone parado; anima no hover e ao clicar */
+.np-sair{gap:6px}
+.np-sair svg{flex:none;overflow:visible}
+.np-sair .seta{transform-box:fill-box}
+.np-sair:hover{border-color:#1d4ed8;color:#1d4ed8}
+.np-sair:hover .seta{animation:np-saindo .7s ease-in-out infinite}
+.np-sair.go .seta{animation:np-saiu .35s ease-in forwards}
+@keyframes np-saindo{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+@keyframes np-saiu{to{transform:translateX(8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.np-sair:hover .seta,.np-sair.go .seta{animation:none}}
+/* foto ampliada */
+#np-lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:78;cursor:zoom-out;font-family:Inter,system-ui,sans-serif}
+#np-lb img{max-width:70vw;max-height:70vh;object-fit:contain;border-radius:16px}
+#np-lb p{color:#fff;font-size:13px}
+/* ===== modo noturno: segue o botão sol/lua do painel (body.modo-painel-noite) ===== */
+body.modo-painel-noite #np-ov{background:rgba(0,0,0,.72)}
+body.modo-painel-noite #np-box{background:#060a13;color:#e8eefb;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+body.modo-painel-noite #np-ov .np-hd,body.modo-painel-noite #np-ov .np-com{background:#0a1120;border-color:rgba(120,165,255,.22)}
+body.modo-painel-noite #np-ov .np-foot{border-color:rgba(120,165,255,.22)}
+body.modo-painel-noite .np-cd{background:#0a1120;border-color:rgba(120,165,255,.22);color:#e8eefb}
+body.modo-painel-noite .np-f{background:#0a1120;border-color:rgba(120,165,255,.22);color:#93a3bf}
+body.modo-painel-noite .np-f.on{background:rgba(59,130,246,.2);color:#93c5fd;border-color:#3b82f6}
+body.modo-painel-noite .np-sair:hover{border-color:#3b82f6;color:#93c5fd}
+body.modo-painel-noite .np-in{background:#0f1a2e;border-color:rgba(120,165,255,.22);color:#e8eefb}
+body.modo-painel-noite .np-in::placeholder{color:#93a3bf}
+body.modo-painel-noite #np-ov .np-t,body.modo-painel-noite #np-mod .np-t{color:#93a3bf}
+body.modo-painel-noite .np-pp,body.modo-painel-noite .np-mais,body.modo-painel-noite .np-lk{color:#60a5fa}
+body.modo-painel-noite .np-bt.az{background:#3b82f6;color:#fff}
+body.modo-painel-noite .np-bt.am{background:#fbbf24;color:#16233d}
+body.modo-painel-noite .np-bt.ol{background:#0f1a2e;color:#e8eefb;border-color:rgba(120,165,255,.22)}
+body.modo-painel-noite .np-x{background:#0f1a2e;color:#e8eefb}
+body.modo-painel-noite .np-sub{background:#0f1a2e}
+body.modo-painel-noite .np-sg{color:#e8eefb}
+body.modo-painel-noite .np-wa{background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(74,222,128,.35)}
+body.modo-painel-noite .np-esg{background:rgba(220,38,38,.18);color:#f87171}
+body.modo-painel-noite .np-ph::after{background:#0a1120;color:#93a3bf;border-color:rgba(120,165,255,.22)}
+body.modo-painel-noite #np-mod{background:rgba(0,0,0,.72);color:#e8eefb}
+body.modo-painel-noite #np-ov button:focus-visible,body.modo-painel-noite #np-ov input:focus-visible,body.modo-painel-noite #np-mod button:focus-visible{outline-color:#60a5fa}
