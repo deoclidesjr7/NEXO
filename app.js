@@ -4222,7 +4222,218 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             if(typeof renderControleEntregas === 'function') renderControleEntregas();
             if(typeof renderHistorico === 'function') renderHistorico();
         }
-        function czkKbNovoPedido() { czkAlert("Novo pedido pelo caixa: em desenvolvimento."); }
+        function czkKbNovoPedido() { npAbrir(); }
+        // =========================================================================
+        //  NOVO PEDIDO PELO CAIXA — cápsula sobre a tela de Pedidos (botão "+ Novo pedido")
+        //  Pedido de ligação/balcão: monta o carrinho, grava no historicoPedidos e cai no quadro.
+        // =========================================================================
+        let NPS = null, NPV = null, NPcn = 0;
+        const NP_TN = { entrega:'Delivery', retirada:'Retirada', balcao:'Balcão', mesa:'Mesa' };
+        const NP_PRAZOS = { entrega:['30','40','50','60'], retirada:['15','20','30','40'], balcao:['Agora','10','15','20','30'], mesa:['Agora','10','15','20','30'] };
+        const NP_DPRAZO = { entrega:'40', retirada:'30', balcao:'15', mesa:'15' };
+        const NP_PAGL = { entrega:'Pagar na entrega', retirada:'Na retirada', balcao:'Pagar no caixa', mesa:'Pagar no caixa' };
+        const npEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+        const npBRL = v => 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ',');
+        const npQ = s => document.querySelector(s);
+        const npDig = v => String(v || '').replace(/\D/g, '');
+        function npMask(v) { const d = npDig(v).slice(0, 11); return d.length > 10 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d; }
+        function npWaNum(v) { let d = npDig(v); if(d.length < 10) return null; if(!(d.startsWith('55') && d.length >= 12)) d = '55' + d; return d; }
+        function npWaURL(v, m) { const n = npWaNum(v); return n ? 'https://wa.me/' + n + (m ? '?text=' + encodeURIComponent(m) : '') : null; }
+        const NP_WAI = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.6-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg>';
+        function npTh(src, z) { return `<img src="${npEsc(src)}" alt="" width="${z}" height="${z}" loading="lazy" style="width:${z}px;height:${z}px;object-fit:cover;border-radius:${z > 40 ? 10 : 6}px;flex:none;background:#dbe6fb" onerror="this.style.visibility='hidden'">`; }
+        function npReset() { const t = NPS ? NPS.tipo : 'entrega'; NPS = { tipo:t, cat:0, q:'', cart:{}, prazo:NP_DPRAZO[t], pag:'PIX', pago:false, nome:'', fone:'', cli:null, cq:'', frete:'', obs:'', troco:'' }; }
+        function npCalc() {
+            let sub = 0, n = 0;
+            for(const k in NPS.cart) { sub += NPS.cart[k].p * NPS.cart[k].q; n += NPS.cart[k].q; }
+            const fr = NPS.tipo === 'entrega' ? (+NPS.frete || 0) : 0;
+            const ac = (NPS.tipo === 'entrega' && NPS.pag === 'Crédito' && !NPS.pago) ? (configEmpresa.taxaMaquininha || 0) : 0;
+            return { sub, n, fr, ac, total: sub + fr + ac };
+        }
+        function npProd(id) { return produtos.find(p => String(p.id) === String(id)); }
+        function npQty(id) { return Object.keys(NPS.cart).filter(k => k.split('|')[0] === String(id)).reduce((a, k) => a + NPS.cart[k].q, 0); }
+        function npPut(id, d) { const p = npProd(id), k = id + '|', it = NPS.cart[k] || (NPS.cart[k] = { id:p.id, n:p.nome, p:p.preco, q:0, img:p.img }); it.q += d; if(it.q <= 0) delete NPS.cart[k]; npChg(); }
+        function npRm(k) { delete NPS.cart[k]; npChg(); }
+        function npChg() { npGrid(); npCom(); }
+        function npToast(m) { let e = npQ('#np-tst'); if(!e) { e = document.createElement('div'); e.id = 'np-tst'; document.body.appendChild(e); } e.textContent = m; e.style.display = 'block'; clearTimeout(npToast.t); npToast.t = setTimeout(() => e.style.display = 'none', 2800); }
+        function npFreteDe(cli) {
+            const e = cli.endereco || {};
+            const str = `${e.rua || ''} ${e.bairro || ''} ${e.cidade || ''}`.toLowerCase();
+            const reg = (taxasEntrega || []).find(t => t.regiao && str.includes(String(t.regiao).toLowerCase()));
+            return reg ? reg.valor : 8;
+        }
+        // ---------- abrir / fechar
+        function npAbrir() {
+            if(!Array.isArray(produtos) || !produtos.length) { czkAlert('Cadastre produtos no cardápio antes de lançar um pedido.'); return; }
+            let ov = npQ('#np-ov');
+            if(!ov) { ov = document.createElement('div'); ov.id = 'np-ov'; ov.onclick = e => { if(e.target === ov) npFechar(); }; ov.innerHTML = '<div id="np-box"></div>'; document.body.appendChild(ov); }
+            npReset();
+            ov.style.display = 'flex';
+            npMontar();
+        }
+        function npFechar() { const o = npQ('#np-ov'); if(o) o.style.display = 'none'; npFechaMod(); }
+        function npAberto() { const o = npQ('#np-ov'); return !!o && o.style.display === 'flex'; }
+        function npFechaMod() { const m = npQ('#np-mod'); if(m) m.remove(); }
+        function npCancelar() { if(!npCalc().n) { npFechar(); return; } if(confirm('Descartar este pedido?')) { npReset(); npFechar(); } }
+        document.addEventListener('keydown', e => {
+            if(!npAberto()) return;
+            if(e.key === 'Escape') { if(npQ('#np-mod')) npFechaMod(); else npFechar(); }
+            if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); npQ('#np-q').focus(); }
+        });
+        // ---------- tela
+        function npMontar() {
+            npQ('#np-box').innerHTML = `<div class="np-hd"><div class="np-hl"><b class="np-title">Novo pedido</b><span id="np-tp" class="np-tp"></span></div><button class="np-f" onclick="npCancelar()">Cancelar</button></div>
+            <div class="np-bd"><div class="np-left"><input id="np-q" class="np-in" placeholder="Buscar produto no cardápio… (tecla /)" aria-label="Buscar produto" oninput="NPS.q=this.value;npCats();npGrid()" onkeydown="if(event.key==='Enter')npEnter()"><div id="np-cats" class="np-chs"></div><div id="np-grid" class="np-grid"></div></div><div id="np-com" class="np-comw"></div></div>`;
+            npTipos(); npCats(); npGrid(); npCom();
+        }
+        function npTipos() { npQ('#np-tp').innerHTML = Object.keys(NP_TN).map(t => `<button class="np-f${t === NPS.tipo ? ' on' : ''}" onclick="npSetTipo('${t}')">${NP_TN[t]}</button>`).join(''); }
+        function npSetTipo(t) { NPS.tipo = t; NPS.prazo = NP_DPRAZO[t]; npTipos(); npCom(); }
+        function npCats() { const e = npQ('#np-cats'); if(e) e.innerHTML = categoriasCardapio.map((c, i) => `<button class="np-f${i === NPS.cat && !NPS.q.trim() ? ' on' : ''}" onclick="NPS.cat=${i};NPS.q='';npQ('#np-q').value='';npCats();npGrid()">${npEsc(c.label)}</button>`).join(''); }
+        function npCard(p) {
+            const q = npQty(p.id), v = (p.tipos && p.tipos.length) || (p.recheios && p.recheios.length), esg = produtoEstaEsgotado(p);
+            const min = (p.tipos && p.tipos.length) ? Math.min(...p.tipos.map(x => x.preco)) : p.preco;
+            const ctl = esg ? '<span class="np-ct" style="background:#fde7ea;color:#b4162b">Esgotado</span>'
+                : v ? `<button class="np-bt ol" onclick="npOpenVar('${npEsc(p.id)}')">${q ? q + '× · ' : ''}Personalizar</button>`
+                : q ? `<span style="display:inline-flex;align-items:center;gap:8px"><button class="np-bt ol sq" aria-label="Menos" onclick="npPut('${npEsc(p.id)}',-1)">–</button><b style="min-width:18px;text-align:center">${q}</b><button class="np-bt az sq" aria-label="Mais" onclick="npPut('${npEsc(p.id)}',1)">+</button></span>`
+                : `<button class="np-bt az" aria-label="Adicionar ${npEsc(p.nome)}" onclick="npPut('${npEsc(p.id)}',1)">+ Adicionar</button>`;
+            return `<div class="np-cd np-pc" style="${esg ? 'opacity:.6' : ''}">${npTh(p.img, 76)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><b class="np-pn">${npEsc(p.nome)}</b><span class="np-t">${npEsc(p.desc || '')}</span><div class="np-r" style="margin-top:auto;padding-top:6px"><b class="np-pp">${v && (p.tipos && p.tipos.length) ? 'a partir de ' : ''}${npBRL(min)}</b>${ctl}</div></div></div>`;
+        }
+        function npGrid() {
+            const g = npQ('#np-grid'); if(!g) return;
+            const q = NPS.q.trim().toLowerCase();
+            const L = produtos.filter(p => !q || ((p.nome || '') + ' ' + (p.desc || '')).toLowerCase().includes(q));
+            const a = q ? L : L.filter(p => p.categoria === (categoriasCardapio[NPS.cat] || {}).key);
+            g.innerHTML = a.map(npCard).join('') || '<span class="np-t">Nenhum produto encontrado.</span>';
+        }
+        function npEnter() {
+            const q = NPS.q.trim().toLowerCase();
+            const p = produtos.find(p => !((p.tipos && p.tipos.length) || (p.recheios && p.recheios.length)) && !produtoEstaEsgotado(p) && ((p.nome || '') + ' ' + (p.desc || '')).toLowerCase().includes(q));
+            if(!q || !p) return npToast('Nada para adicionar (itens com opções: use Personalizar).');
+            npPut(p.id, 1); NPS.q = ''; npQ('#np-q').value = ''; npCats(); npGrid();
+        }
+        // ---------- comanda
+        function npWaField() {
+            const u = npWaURL(NPS.fone);
+            return `<div><span class="np-t">WHATSAPP (opcional${NPS.tipo === 'retirada' ? ' · avisa quando ficar pronto' : ''})</span><div style="display:flex;gap:8px;margin-top:6px"><input class="np-in" inputmode="tel" placeholder="(47) 99999-9999" value="${npEsc(NPS.fone)}" oninput="this.value=npMask(this.value);NPS.fone=this.value;npWaUpd()"><a id="np-wa" class="np-wa" ${u ? `href="${u}" target="_blank" rel="noopener" title="Abrir conversa no WhatsApp" aria-label="Abrir conversa no WhatsApp"` : 'aria-disabled="true" title="Digite um WhatsApp válido" aria-label="WhatsApp indisponível"'}>${NP_WAI}</a></div></div>`;
+        }
+        function npWaUpd() { const a = npQ('#np-wa'), u = npWaURL(NPS.fone); if(!a) return; ['href','target','rel'].forEach(k => a.removeAttribute(k)); a.setAttribute('aria-disabled', u ? 'false' : 'true'); if(u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; } }
+        const npCh = (arr, act, fn, lab) => arr.map(v => `<button class="np-f${v === act ? ' on' : ''}" onclick="${fn}('${v}')">${lab ? lab(v) : v}</button>`).join('');
+        function npComHTML() {
+            const t = NPS.tipo; let h = '';
+            if(t === 'entrega') {
+                h += !NPS.cli ? `<div><span class="np-t">CLIENTE</span><input class="np-in" style="margin-top:6px" id="np-cq" placeholder="Cliente: nome ou WhatsApp" value="${npEsc(NPS.cq)}" oninput="npCliBusca(this.value)"><div id="np-sug"></div></div>`
+                    : `<div class="np-sub"><div class="np-r"><b style="font-size:12px">${npEsc(NPS.cli.nome)}</b><button class="np-lk" onclick="NPS.cli=null;NPS.cq='';npCom()">trocar</button></div>${NPS.cli.novo ? `<input class="np-in" style="margin-top:8px" placeholder="Endereço completo (rua, nº - bairro)" value="${npEsc(NPS.cli.end)}" oninput="NPS.cli.end=this.value"><input class="np-in" style="margin-top:6px" placeholder="Cidade" value="${npEsc(NPS.cli.cidade)}" oninput="NPS.cli.cidade=this.value">` : `<div class="np-t">${npEsc(NPS.cli.end)}${NPS.cli.cidade ? ', ' + npEsc(NPS.cli.cidade) : ''}</div>`}</div><div><span class="np-t">FRETE (R$)</span><input class="np-in" type="number" step="0.5" min="0" style="margin-top:6px" value="${npEsc(NPS.frete)}" oninput="NPS.frete=this.value;npTot()"></div>`;
+            } else {
+                h += `<div><span class="np-t">${t === 'mesa' ? 'Nº DA MESA' : t === 'balcao' ? 'NOME OU Nº DA MESA (opcional)' : 'NOME DO CLIENTE (opcional)'}</span><input class="np-in" style="margin-top:6px" value="${npEsc(NPS.nome)}" oninput="NPS.nome=this.value"></div>`;
+            }
+            if(t === 'retirada' || (t === 'entrega' && NPS.cli)) h += npWaField();
+            const ks = Object.keys(NPS.cart);
+            h += `<div style="display:flex;flex-direction:column;gap:8px"><span class="np-t">ITENS</span>${ks.length ? ks.map(k => { const i = NPS.cart[k]; return `<div class="np-r"><span style="display:flex;align-items:center;gap:8px;font-size:12px;min-width:0">${i.img ? npTh(i.img, 30) : ''}<span><b>${i.q}×</b> ${npEsc(i.n)}</span></span><span style="display:flex;align-items:center;gap:6px"><b style="font-size:12px">${npBRL(i.p * i.q)}</b><button class="np-x" aria-label="Remover ${npEsc(i.n)}" onclick="npRm('${npEsc(k)}')">×</button></span></div>`; }).join('') : '<span class="np-t">Nenhum item ainda. Use o + nos produtos.</span>'}</div>`;
+            h += `<div><span class="np-t">${t === 'entrega' ? 'ENTREGA EM ~' : 'PRONTO EM ~'} (opcional)</span><div class="np-chs">${npCh(NP_PRAZOS[t], NPS.prazo, 'npSetPrazo', v => isNaN(v) ? v : v + ' min')}</div></div>`;
+            h += `<div><span class="np-t">PAGAMENTO</span><div class="np-chs">${[NP_PAGL[t], 'Já pago'].map((v, i) => `<button class="np-f${(i === 1) === NPS.pago ? ' on' : ''}" onclick="NPS.pago=${i === 1};npCom()">${v}</button>`).join('')}</div><div class="np-chs">${npCh(['PIX','Crédito','Débito','Dinheiro'], NPS.pag, 'npSetPag')}</div></div>`;
+            if(NPS.pag === 'Dinheiro' && !NPS.pago) h += `<input class="np-in" type="number" min="0" placeholder="Troco para quanto? (R$)" value="${npEsc(NPS.troco)}" oninput="NPS.troco=this.value;npTot()">`;
+            h += `<input class="np-in" placeholder="Observação do pedido" value="${npEsc(NPS.obs)}" oninput="NPS.obs=this.value"><div class="np-foot"><div id="np-tot" style="display:flex;flex-direction:column;gap:6px"></div><button class="np-bt am" style="height:52px" onclick="npLancar(true)">Lançar e aceitar</button>${t === 'entrega' ? '<button class="np-bt az" onclick="npLancar(false)">Lançar em análise</button>' : ''}</div>`;
+            return h;
+        }
+        function npCom() { const e = npQ('#np-com'); if(!e) return; e.innerHTML = `<div class="np-com">${npComHTML()}</div>`; npTot(); }
+        function npTot() {
+            const c = npCalc(), t = NPS.tipo;
+            let h = `<div class="np-r np-t"><span>Subtotal</span><span>${npBRL(c.sub)}</span></div>`;
+            if(t === 'entrega') h += `<div class="np-r np-t"><span>Frete</span><span>${npBRL(c.fr)}</span></div>`;
+            if(c.ac) h += `<div class="np-r np-t"><span>Taxa maquininha (crédito)</span><span>${npBRL(c.ac)}</span></div>`;
+            h += `<div class="np-r" style="margin-top:4px"><b style="font-size:12.5px">Total</b><b class="np-pp">${npBRL(c.total)}</b></div>`;
+            const tr = +NPS.troco;
+            if(NPS.pag === 'Dinheiro' && !NPS.pago && tr > 0) h += `<div class="np-t" style="text-align:right">${tr >= c.total ? 'Troco: ' + npBRL(tr - c.total) : 'Valor menor que o total'}</div>`;
+            const e = npQ('#np-tot'); if(e) e.innerHTML = h;
+        }
+        function npSetPrazo(v) { NPS.prazo = NPS.prazo === v ? null : v; npCom(); }
+        function npSetPag(v) { NPS.pag = v; npCom(); }
+        function npCliBusca(v) {
+            NPS.cq = v;
+            const q = v.trim().toLowerCase(), qd = npDig(v);
+            const m = q ? clientesCadastrados.filter(c => String(c.nome || '').toLowerCase().includes(q) || (qd && npDig(c.whats).includes(qd))).slice(0, 6) : [];
+            window._npCli = m;
+            npQ('#np-sug').innerHTML = q ? `<div class="np-cd" style="margin-top:6px;padding:6px">${m.map((c, i) => { const e = (c.enderecos || []).find(x => x.principal) || (c.enderecos || [])[0] || {}; return `<button class="np-lk np-sg" onclick="npEscolheCli(${i})">${npEsc(c.nome)}<br><span class="np-t" style="font-weight:400">${npEsc(e.rua ? e.rua + ', ' + (e.numero || 's/n') + ' - ' + (e.bairro || '') : 'sem endereço')}</span></button>`; }).join('')}<button class="np-lk np-sg" onclick="npNovoCli()">+ Novo cliente: “${npEsc(v.trim())}”</button></div>` : '';
+        }
+        function npEscolheCli(i) {
+            const c = window._npCli[i], e = (c.enderecos || []).find(x => x.principal) || (c.enderecos || [])[0] || null;
+            NPS.cli = { nome:c.nome, whats:c.whats, end: e ? `${e.rua}, ${e.numero || 's/n'} - ${e.bairro || ''}` : '', cidade: e ? (e.cidade || '') : '', bairro: e ? (e.bairro || '') : '' };
+            NPS.fone = npMask(c.whats);
+            NPS.frete = e ? npFreteDe({ endereco:e }) : 8;
+            npCom();
+        }
+        function npNovoCli() { NPS.cli = { nome:NPS.cq.trim(), whats:null, end:'', cidade:'', bairro:'', novo:true }; if(NPS.frete === '') NPS.frete = 8; npCom(); }
+        // ---------- Personalizar (mesmas regras do detalhe do produto do cliente)
+        function npOpenVar(id) { NPV = { id, ti:0, r:[0] }; npRenderVar(); }
+        function npRenderVar() {
+            const p = npProd(NPV.id), tipos = p.tipos || [], t = tipos[NPV.ti] || null, u = t ? Math.max(1, contarUnidadesTipo(t)) : 1, rech = p.recheios || [];
+            while(NPV.r.length < u) NPV.r.push(0); NPV.r.length = u;
+            let m = npQ('#np-mod'); if(!m) { m = document.createElement('div'); m.id = 'np-mod'; m.onclick = e => { if(e.target === m) npFechaMod(); }; document.body.appendChild(m); }
+            m.innerHTML = `<div class="np-cd np-modbox" role="dialog" aria-label="${npEsc(p.nome)}"><div style="display:flex;gap:12px">${npTh(p.img, 72)}<div style="flex:1"><div class="np-r"><b style="font-size:14px">${npEsc(p.nome)}</b><button class="np-x" aria-label="Fechar" onclick="npFechaMod()">×</button></div><div class="np-t">${npEsc(p.desc || '')}</div></div></div>
+            ${tipos.length ? `<div><span class="np-t">TIPO</span><div class="np-chs">${tipos.map((x, i) => `<button class="np-f${i === NPV.ti ? ' on' : ''}" onclick="NPV.ti=${i};NPV.r=[0];npRenderVar()">${npEsc(x.label)}</button>`).join('')}</div></div>` : ''}
+            ${rech.length ? NPV.r.map((ri, k) => `<div><span class="np-t">${u > 1 ? (k + 1) + 'º RECHEIO' : 'RECHEIO'}</span><div class="np-chs">${rech.map((r, i) => `<button class="np-f${i === ri ? ' on' : ''}" onclick="NPV.r[${k}]=${i};npRenderVar()">${npEsc(r)}</button>`).join('')}</div></div>`).join('') : ''}
+            ${(p.acompanhamentos && p.acompanhamentos.length) ? `<div class="np-t"><b>Acompanha:</b> ${p.acompanhamentos.map(a => npEsc(a.label)).join(', ')}</div>` : ''}
+            <button class="np-bt am" style="height:52px" onclick="npAddVar()">Adicionar · ${npBRL(t ? t.preco : p.preco)}</button></div>`;
+        }
+        function npAddVar() {
+            const p = npProd(NPV.id), t = (p.tipos || [])[NPV.ti] || null, u = t ? Math.max(1, contarUnidadesTipo(t)) : 1;
+            const det = []; if(t) det.push(t.label);
+            if(p.recheios && p.recheios.length) { const rs = NPV.r.slice(0, u).map(i => p.recheios[i]).filter(Boolean); if(rs.length > 1) rs.forEach((r, k) => det.push(`${k + 1}º Recheio: ${r}`)); else if(rs.length === 1) det.push(rs[0]); }
+            const nome = det.length ? `${p.nome} (${det.join(' · ')})` : p.nome;
+            NPS.cart[`${p.id}|c${++NPcn}`] = { id:`${p.id}-${Date.now()}`, n:nome, p:t ? t.preco : p.preco, q:1, img:p.img };
+            npFechaMod(); npChg();
+        }
+        // ---------- lançar
+        function npLancar(aceitar) {
+            const c = npCalc(), S = NPS, t = S.tipo;
+            if(!c.n) return npToast('Adicione ao menos um item.');
+            if(t === 'entrega' && (!S.cli || !String(S.cli.end).trim())) return npToast('Delivery: escolha o cliente e informe o endereço.');
+            if(t === 'mesa' && !S.nome.trim()) return npToast('Informe o número da mesa.');
+            try {
+                const base = { PIX:'PIX', Crédito:'Cartão Crédito', Débito:'Cartão Débito', Dinheiro:'Dinheiro' }[S.pag];
+                const quando = t === 'entrega' ? 'na entrega' : t === 'retirada' ? 'na retirada' : 'no caixa';
+                const metodo = (t === 'mesa' || t === 'balcao') && !S.pago ? 'Mesa (pagar no caixa)' : (S.pago ? `${base} (pago)` : `${base} (${quando})`);
+                const nomeLivre = S.nome.trim();
+                const tipoEntrega = t === 'entrega' ? 'entrega' : t === 'retirada' ? 'retirada' : 'mesa';
+                const numeroMesa = t === 'mesa' ? nomeLivre : (t === 'balcao' ? (nomeLivre || 'Balcão') : null);
+                const clienteNome = t === 'entrega' ? S.cli.nome : t === 'mesa' ? nomeMesa(nomeLivre) : (nomeLivre || (t === 'retirada' ? 'Cliente retirada' : 'Cliente balcão'));
+                const itens = Object.values(S.cart);
+                const perc = configEmpresa.taxaPlataforma || 0;
+                const baseTaxa = Math.max(0, c.sub + (configEmpresa.incideSobreFrete ? c.fr : 0));
+                const taxaValor = baseTaxa * (perc / 100);
+                const d = new Date();
+                const trocoPara = (S.pag === 'Dinheiro' && !S.pago && +S.troco) ? +S.troco : null;
+                const ped = {
+                    clienteId: (t === 'entrega' && S.cli.whats) ? S.cli.whats : null, clienteNome, whatsapp: S.fone || null,
+                    endereco: t === 'entrega' ? S.cli.end : '', cidade: t === 'entrega' ? (S.cli.cidade || '') : '', bairro: t === 'entrega' ? (S.cli.bairro || '') : '',
+                    numeroMesa, origemGarcom: null,
+                    itens: itens.map(i => `${i.n} x${i.q}`),
+                    itensOriginais: itens.map(i => ({ id:i.id, nome:i.n, quantidade:i.q, preco:i.p, comboOferta:false, precoOriginalCombo:null })),
+                    subtotalProdutos: c.sub, total: c.total, freteValor: c.fr, freteValorReal: c.fr, metodo,
+                    cupomCodigo: null, descontoValor: 0, beneficiosAplicados: [],
+                    taxaPlataformaPercentual: perc, taxaPlataformaValor: taxaValor, valorLiquidoLojista: c.total - taxaValor,
+                    statusRepasse: 'pendente', pagamentoOnline: false, mpPaymentId: null, mpStatus: null, mpExternalReference: null,
+                    data: d.toLocaleDateString('pt-BR'), hora: d.toLocaleTimeString('pt-BR'),
+                    tipoEntrega, observacoes: S.obs.trim() || null, trocoPara,
+                    prazoMin: S.prazo && !isNaN(S.prazo) ? +S.prazo : null, pago: S.pago, origem: 'manual_caixa', status: 'Em preparo'
+                };
+                salvarPedidoNoHistorico(ped);
+                if(ped.clienteId) { ped.clienteId = S.cli.whats; czkSave('czk_pedidos', historicoPedidos); }
+                document.querySelectorAll('.popup-pedido').forEach(x => x.remove());
+                if(aceitar) aceitarPedidoAdmin(ped.id);
+                if(typeof czkKbRender === 'function') czkKbRender(true);
+                npResumo(ped, aceitar);
+            } catch(err) { console.error('Novo pedido (caixa):', err); czkAlert('Não foi possível lançar o pedido: ' + (err && err.message ? err.message : err)); }
+        }
+        function npResumo(p, aceitou) {
+            npFechaMod();
+            const num = formatarNumeroPedido(p);
+            const msg = `Olá, ${p.clienteNome}! Recebemos seu pedido ${num} no ${configEmpresa.nome || ''}.${p.prazoMin ? ` Previsão: ~${p.prazoMin} min.` : ''} Total: ${npBRL(p.total)}. Obrigado!`;
+            const wa = npWaURL(p.whatsapp, msg);
+            const m = document.createElement('div'); m.id = 'np-mod';
+            m.innerHTML = `<div class="np-cd np-modbox" role="dialog" aria-label="Pedido lançado"><div class="np-r"><b style="font-size:14px">Pedido ${npEsc(num)} lançado</b><span class="np-ct" style="background:${aceitou ? '#d8f0e1' : '#fde7ea'};color:${aceitou ? '#0f6a3e' : '#b4162b'}">${aceitou ? 'Em preparo' : 'Em análise'}</span></div><div><span class="np-ct" style="background:#e3e9f6;color:#16233d">Manual · caixa</span></div><div class="np-t">${NP_TN[NPS.tipo]} · ${npEsc(p.clienteNome)}${p.prazoMin ? ' · pronto em ~' + p.prazoMin + ' min' : ''}</div>${(p.itensOriginais || []).map(i => `<div class="np-r" style="font-size:12px"><span><b>${i.quantidade}×</b> ${npEsc(i.nome)}</span><b style="font-size:12px">${npBRL(i.preco * i.quantidade)}</b></div>`).join('')}<div class="np-r" style="border-top:1px solid #d3ddf0;padding-top:10px"><b style="font-size:12.5px">Total · ${npEsc(p.metodo)}</b><b class="np-pp">${npBRL(p.total)}</b></div>${wa ? `<a class="np-bt ol" style="gap:8px;text-decoration:none;color:#0b6b3a;background:#d8f5e4;border-color:#9fdcb8" target="_blank" rel="noopener" href="${wa}">${NP_WAI} Avisar cliente no WhatsApp</a>` : ''}<button class="np-bt az" onclick="npOutro()">Fazer outro pedido</button><button class="np-bt ol" onclick="npFechar()">Fechar</button></div>`;
+            document.body.appendChild(m);
+        }
+        function npOutro() { npFechaMod(); npReset(); npMontar(); }
         function czkKbAltaDemanda() {
             const b = document.getElementById("kb-alta"); if(!b) return;
             b.classList.toggle("off");
