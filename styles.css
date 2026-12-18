@@ -2576,3 +2576,10 @@ body.modo-painel-noite .kb-lojast small,body.modo-painel-noite .kb-lojast i{colo
 .kb-lojapop .kb-lp-d{width:8px;height:8px;border-radius:50%;flex:none}
 body.modo-painel-noite .kb-lojapop{background:#16243c;color:#e5e7eb;border-color:#2a3a58}
 body.modo-painel-noite .kb-lojapop button:hover{background:#1f3050}
+
+
+/* ===== Ajustes finais: barra sem Aberto/Pausar, filtros arredondados, quadro até o fim ===== */
+#admin-panel:has(#pedidos-ativos.active) .kb-top #btn-toggle-loja.kb-open,#admin-panel:has(#pedidos-ativos.active) .kb-top #btn-toggle-pausa.kb-tb{display:none !important}
+#admin-panel .kb-flt .dlv-f{height:28px;padding:0 14px;border-radius:999px;font-size:11px;font-weight:700;font-family:Inter,system-ui,sans-serif}
+#admin-panel .kb-board{height:var(--kb-board-h,calc(100vh - 106px))}
+@media (max-width:1100px){#admin-panel .kb-board{height:auto}}
