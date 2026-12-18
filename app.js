@@ -4283,17 +4283,21 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
         document.addEventListener('keydown', e => {
             if(!npAberto()) return;
             if(e.key === 'Escape') { const lb = npQ('#np-lb'); if(lb && lb.style.display === 'flex') npFechaZoom(); else if(npQ('#np-mod')) npFechaMod(); else npFechar(); }
-            if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); npQ('#np-q').focus(); }
+            if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); npBAbre(); }
         });
         // ---------- tela
         function npMontar() {
-            npQ('#np-box').innerHTML = `<div class="np-hd"><b class="np-title">Novo pedido</b><span id="np-tp" class="np-tp"></span><button id="np-sair" class="np-f np-sair" onclick="npCancelar()" aria-label="Sair"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><g class="seta"><path d="M10 12h10"/><path d="M16 8l4 4-4 4"/></g></svg>Sair</button></div>
-            <div class="np-bd"><div class="np-left"><input id="np-q" class="np-in" placeholder="Buscar produto no cardápio… (tecla /)" aria-label="Buscar produto" oninput="NPS.q=this.value;npCats();npGrid()" onkeydown="if(event.key==='Enter')npEnter()"><div id="np-cats" class="np-chs"></div><div id="np-grid" class="np-grid"></div></div><div id="np-com" class="np-comw"></div></div>`;
+            npQ('#np-box').innerHTML = `<div class="np-hd"><b class="np-title">+ Novo pedido</b><span id="np-tp" class="np-tp"></span><button id="np-sair" class="np-f np-sair" onclick="npCancelar()" aria-label="Sair"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><g class="seta"><path d="M10 12h10"/><path d="M16 8l4 4-4 4"/></g></svg>Sair</button></div>
+            <div class="np-bd"><div class="np-left"><div class="np-rowtop"><div id="np-sek" class="np-sek"><div class="np-skin"><svg class="np-lens" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg><input id="np-q" class="np-sek-f" tabindex="-1" autocomplete="off" placeholder="Buscar produto no cardápio… (tecla /)" aria-label="Buscar produto" oninput="NPS.q=this.value;npCats();npGrid()" onblur="if(!this.value.trim())npBFecha()" onkeydown="if(event.key==='Enter')npEnter();else if(event.key==='Escape'){event.stopPropagation();this.value='';NPS.q='';npCats();npGrid();npBFecha()}"><button type="button" class="np-hit" aria-label="Abrir busca" onclick="npBAbre()"></button></div></div></div><div class="np-segw"><div id="np-cats" class="np-auto"></div></div><div id="np-grid" class="np-grid"></div></div><div id="np-com" class="np-comw"></div></div>`;
             npTipos(); npCats(); npGrid(); npCom();
         }
         function npTipos() { npQ('#np-tp').innerHTML = Object.keys(NP_TN).map(t => `<button class="np-f${t === NPS.tipo ? ' on' : ''}" onclick="npSetTipo('${t}')">${NP_TN[t]}</button>`).join(''); }
         function npSetTipo(t) { NPS.tipo = t; NPS.prazo = NP_DPRAZO[t]; npTipos(); npCom(); }
-        function npCats() { const e = npQ('#np-cats'); if(e) e.innerHTML = categoriasCardapio.map((c, i) => `<button class="np-f${i === NPS.cat && !NPS.q.trim() ? ' on' : ''}" onclick="NPS.cat=${i};NPS.q='';npQ('#np-q').value='';npCats();npGrid()">${npEsc(c.label)}</button>`).join(''); }
+        // Categorias num botão só (mesmo desenho do Aceite automático): cresce para os lados e rola sem barra se passar da largura
+        function npCats() { const e = npQ('#np-cats'); if(!e) return; e.innerHTML = categoriasCardapio.map((c, i) => `<button class="np-cat${i === NPS.cat && !NPS.q.trim() ? ' on' : ''}" onclick="NPS.cat=${i};NPS.q='';npQ('#np-q').value='';npCats();npGrid()">${npEsc(c.label)}</button>`).join('<span class="np-sp"></span>'); const a = e.querySelector('.on'); if(a && a.scrollIntoView) a.scrollIntoView({ inline:'nearest', block:'nearest' }); }
+        // Lupa: fecha vira só o ícone; abre vira campo (metade da largura da lista)
+        function npBAbre() { const s = npQ('#np-sek'), q = npQ('#np-q'); if(!s || !q) return; s.classList.add('open'); q.tabIndex = 0; setTimeout(() => q.focus(), 120); }
+        function npBFecha() { const s = npQ('#np-sek'), q = npQ('#np-q'); if(s) s.classList.remove('open'); if(q) q.tabIndex = -1; }
         function npCard(p) {
             const q = npQty(p.id), v = (p.tipos && p.tipos.length) || (p.recheios && p.recheios.length), esg = produtoEstaEsgotado(p);
             const min = (p.tipos && p.tipos.length) ? Math.min(...p.tipos.map(x => x.preco)) : p.preco;
@@ -4316,7 +4320,7 @@ ${esgotado ? '' : `<div class="badge-destaque-3d"><span class="fire-icon fire-3d
             const q = NPS.q.trim().toLowerCase();
             const p = produtos.find(p => !((p.tipos && p.tipos.length) || (p.recheios && p.recheios.length)) && !produtoEstaEsgotado(p) && ((p.nome || '') + ' ' + (p.desc || '')).toLowerCase().includes(q));
             if(!q || !p) return npToast('Nada para adicionar (itens com opções: use Personalizar).');
-            npPut(p.id, 1); NPS.q = ''; npQ('#np-q').value = ''; npCats(); npGrid();
+            npPut(p.id, 1); NPS.q = ''; npQ('#np-q').value = ''; npBFecha(); npCats(); npGrid();
         }
         // ---------- comanda
         function npWaField() {
