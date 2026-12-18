@@ -2683,3 +2683,37 @@ body.modo-painel-noite .np-esg{background:rgba(220,38,38,.18);color:#f87171}
 body.modo-painel-noite .np-ph::after{background:#0a1120;color:#93a3bf;border-color:rgba(120,165,255,.22)}
 body.modo-painel-noite #np-mod{background:rgba(0,0,0,.72);color:#e8eefb}
 body.modo-painel-noite #np-ov button:focus-visible,body.modo-painel-noite #np-ov input:focus-visible,body.modo-painel-noite #np-mod button:focus-visible{outline-color:#60a5fa}
+
+/* ===== NOVO PEDIDO · v3: cabeçalho na cor da cápsula, lupa sobre as abas, categorias em botão único ===== */
+#np-ov .np-hd{background:linear-gradient(180deg,#dde4ef,#c7d0e0);border-bottom:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+#np-ov .np-title{color:#111c33;font-weight:800}
+body.modo-painel-noite #np-ov .np-hd{background:linear-gradient(180deg,#2a3a58,#1b2a45);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+body.modo-painel-noite #np-ov .np-title{color:#e5e7eb}
+#np-ov .np-com{padding:6px 14px 14px}                    /* menos espaço acima de "Nome ou nº da mesa" */
+#np-ov .np-left{padding-top:10px}
+.np-rowtop{position:relative;height:34px;flex:none}
+.np-sek{position:absolute;left:0;top:0;height:34px;width:34px;z-index:6;transition:width .32s cubic-bezier(.22,1,.36,1)}
+.np-sek.open{width:50%}
+.np-skin{position:relative;width:100%;height:100%;border-radius:999px;background:linear-gradient(180deg,#dde4ef,#c7d0e0);box-shadow:inset 0 0 0 1px #c7d0e0;overflow:hidden;transition:transform .2s}
+.np-sek:not(.open) .np-skin:hover{transform:scale(1.045)}
+.np-sek:focus-within .np-skin{box-shadow:inset 0 0 0 1px #16233d}
+.np-lens{position:absolute;left:8px;top:50%;width:18px;height:18px;margin-top:-9px;fill:none;stroke:#33425e;stroke-width:1.5;stroke-linecap:round;pointer-events:none}
+#np-ov .np-sek-f{position:absolute;left:37px;right:14px;top:0;height:100%;width:auto;padding:0;border:0;outline:0;background:none;box-shadow:none;font:400 13px Inter,system-ui,sans-serif;color:#16233d;opacity:0;pointer-events:none;transition:opacity .2s .12s}
+.np-sek-f::placeholder{color:#526077}
+.np-sek.open .np-sek-f{opacity:1;pointer-events:auto}
+.np-hit{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:pointer;border-radius:inherit}
+.np-sek.open .np-hit{pointer-events:none}
+.np-segw{flex:none;min-width:0;overflow-x:auto}
+#np-cats.np-auto{display:flex;flex-wrap:nowrap;width:max-content;align-items:center;margin:0;gap:0;padding:2px;border-radius:999px;border:1px solid #cdd6e3;background:#fff;overflow:visible}
+.np-cat{height:26px;padding:0 10px;border:0;border-radius:999px;background:transparent;font:700 11px Inter,system-ui,sans-serif;color:#111c33;white-space:nowrap;cursor:pointer}
+.np-cat.on{background:#dbe5fb;color:#1d4ed8}
+.np-sp{width:1px;height:20px;background:#d4def0;margin:0 3px;flex:none}
+body.modo-painel-noite .np-skin{background:linear-gradient(180deg,#2a3a58,#1b2a45);box-shadow:inset 0 0 0 1px #1b2a45}
+body.modo-painel-noite .np-sek:focus-within .np-skin{box-shadow:inset 0 0 0 1px #e8eefb}
+body.modo-painel-noite .np-lens{stroke:#b7c4dc}
+body.modo-painel-noite #np-ov .np-sek-f{color:#e8eefb}
+body.modo-painel-noite .np-sek-f::placeholder{color:#93a3bf}
+body.modo-painel-noite #np-cats.np-auto{background:#0f1a2e;border-color:rgba(120,165,255,.3)}
+body.modo-painel-noite .np-cat{color:#e8eefb}
+body.modo-painel-noite .np-cat.on{background:rgba(59,130,246,.2);color:#93c5fd}
+body.modo-painel-noite .np-sp{background:rgba(120,165,255,.22)}
