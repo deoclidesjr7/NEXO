@@ -2583,3 +2583,42 @@ body.modo-painel-noite .kb-lojapop button:hover{background:#1f3050}
 #admin-panel .kb-flt .dlv-f{height:28px;padding:0 14px;border-radius:999px;font-size:11px;font-weight:700;font-family:Inter,system-ui,sans-serif}
 #admin-panel .kb-board{height:var(--kb-board-h,calc(100vh - 106px))}
 @media (max-width:1100px){#admin-panel .kb-board{height:auto}}
+
+/* ===== Novo pedido pelo caixa (cápsula sobre a tela de Pedidos) ===== */
+#np-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:75;font-family:Inter,system-ui,sans-serif}
+#np-box{width:70vw;height:90vh;background:#e9eff9;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);color:#16233d}
+#np-ov *,#np-mod *{box-sizing:border-box}
+.np-hd{height:68px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#fff;border-bottom:1px solid #d3ddf0}
+.np-hl{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.np-title{font-size:14px;font-weight:800}
+.np-tp{display:flex;gap:6px}
+.np-bd{flex:1;display:flex;min-height:0}
+.np-left{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.np-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-content:start;overflow:auto;padding:2px;min-height:0}
+.np-comw{display:flex;min-height:0}
+.np-com{width:390px;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto;background:#fff;border-left:1px solid #d3ddf0}
+#np-ov .np-t,#np-mod .np-t{font-size:10.5px;color:#4a5a78}
+.np-r{display:flex;justify-content:space-between;align-items:center}
+.np-cd{background:#fff;border:1px solid #d3ddf0;border-radius:14px}
+.np-pc{padding:12px;display:flex;gap:12px}
+.np-pn{font-size:12px;font-weight:700}.np-pp{font-size:13px;font-weight:800;color:#1d4ed8}
+.np-chs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.np-f{height:23px;box-sizing:border-box;display:inline-flex;align-items:center;font:600 11.5px/1 Inter,system-ui,sans-serif;padding:0 10.35px;border-radius:999px;border:1px solid #d4def0;background:#fff;color:#475569;cursor:pointer;white-space:nowrap}
+.np-f.on{background:#dbe5fb;color:#1d4ed8;border-color:#93aef0}
+.np-bt{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;height:44px;padding:0 16px;font:700 11px Inter,system-ui,sans-serif;cursor:pointer}
+.np-bt.az{background:#1d4ed8;color:#fff}.np-bt.am{background:#f7c61a;color:#16233d}.np-bt.ol{background:#fff;color:#16233d;border:1px solid #c3d0e8;font-weight:600}
+.np-bt.sq{width:44px;padding:0;font-size:14px}
+.np-in{height:44px;border:1px solid #c3d0e8;border-radius:10px;padding:0 12px;font:400 11px Inter,system-ui,sans-serif;background:#fff;color:#16233d;width:100%}
+.np-ct{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:6px;font:700 10px Inter,system-ui,sans-serif}
+.np-x{border:0;background:#eef2fa;border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:16px;color:#16233d}
+.np-lk{background:none;border:0;color:#1f56d6;font:700 11px Inter,system-ui,sans-serif;cursor:pointer}
+.np-sg{display:block;width:100%;text-align:left;padding:10px;color:#16233d}
+.np-sub{background:#f4f7fd;border-radius:8px;padding:10px}
+.np-foot{margin-top:auto;border-top:1px solid #d3ddf0;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.np-wa{flex:none;width:44px;height:44px;border-radius:8px;background:#d8f5e4;color:#0b6b3a;border:1px solid #9fdcb8;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.np-wa[aria-disabled=true]{opacity:.4;pointer-events:none}
+#np-ov b{font-size:12px}
+#np-mod{position:fixed;inset:0;background:rgba(16,26,44,.55);display:flex;align-items:center;justify-content:center;z-index:76;font-family:Inter,system-ui,sans-serif;color:#16233d}
+.np-modbox{max-height:92vh;overflow:auto;width:460px;max-width:92vw;padding:20px;display:flex;flex-direction:column;gap:14px}
+#np-tst{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16233d;color:#fff;padding:12px 18px;border-radius:999px;font:600 13px Inter,system-ui,sans-serif;display:none;z-index:80}
+#np-ov button:focus-visible,#np-ov input:focus-visible,#np-mod button:focus-visible{outline:2px solid #1f56d6;outline-offset:2px}
+.np-com>*{flex:none}.np-r b{white-space:nowrap}
