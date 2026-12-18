@@ -14084,9 +14084,18 @@ const czkVaiMostrarPromo = !clienteAtual
         const alvo = ap.querySelector('.admin-tab-content.active > :first-child');
         if (!alvo) return;
         const topo = alvo.getBoundingClientRect().top + ap.scrollTop;
-        const alt = Math.max(0, Math.round(window.innerHeight - topo - 20));
-        const atual = document.documentElement.style.getPropertyValue('--kb-alt');
-        if (atual !== alt + 'px') document.documentElement.style.setProperty('--kb-alt', alt + 'px');
+        const alt = Math.max(0, Math.round(window.innerHeight - topo));
+        const raiz = document.documentElement;
+        if (raiz.style.getPropertyValue('--kb-alt') !== alt + 'px') raiz.style.setProperty('--kb-alt', alt + 'px');
+        // Listas de Suporte e Cancelamentos ocupam o espaço restante do painel e rolam por dentro
+        const padB = parseFloat(getComputedStyle(alvo).paddingBottom) || 0;
+        [['subtab-suporte-conteudo', 'suporte-layout'], ['subtab-cancelamentos-conteudo', 'cancel-layout']].forEach(par => {
+            const cont = document.getElementById(par[0]), lay = document.getElementById(par[1]);
+            if (!cont || !lay) return;
+            if (window.innerWidth <= 900 || !cont.offsetParent) { if (cont.style.getPropertyValue('--sup-h')) cont.style.removeProperty('--sup-h'); return; }
+            const h = Math.max(320, Math.round(window.innerHeight - lay.getBoundingClientRect().top - padB)) + 'px';
+            if (cont.style.getPropertyValue('--sup-h') !== h) cont.style.setProperty('--sup-h', h);
+        });
     }
     function agendar() { if (!agendado) { agendado = true; requestAnimationFrame(ajustar); } }
     function iniciar() {
@@ -14095,6 +14104,62 @@ const czkVaiMostrarPromo = !clienteAtual
         new MutationObserver(agendar).observe(ap, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
         window.addEventListener('resize', agendar);
         agendar();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+
+// ===== Status da loja (Aberta / Pausada / Fechada) no card da cápsula do menu =====
+function czkLojaEstado() {
+    if (typeof configEmpresa === 'undefined' || !configEmpresa) return 'aberto';
+    if (configEmpresa.aberta === false) return 'fechado';
+    return configEmpresa.pausa === true ? 'pausa' : 'aberto';
+}
+function czkLojaUI() {
+    const b = document.getElementById('kb-lojast');
+    if (!b) return;
+    const s = czkLojaEstado();
+    const rot = { aberto: ['Loja aberta', 'Recebendo pedidos'], pausa: ['Loja pausada', 'Cardápio em pausa'], fechado: ['Loja fechada', 'Sem receber pedidos'] }[s];
+    const cls = 'kb-lojast st-' + s;
+    if (b.className !== cls) b.className = cls;
+    const t = document.getElementById('kb-lojast-t'), sub = document.getElementById('kb-lojast-s');
+    if (t && t.textContent !== rot[0]) t.textContent = rot[0];
+    if (sub && sub.textContent !== rot[1]) sub.textContent = rot[1];
+}
+function czkLojaDefinir(s) {
+    if (typeof configEmpresa === 'undefined' || !configEmpresa) return;
+    configEmpresa.aberta = (s !== 'fechado');
+    configEmpresa.pausa = (s === 'pausa');
+    czkSave('czk_config', configEmpresa);
+    aplicarConfig();
+    czkLojaUI();
+}
+function czkLojaMenuFechar() { document.getElementById('kb-lojapop')?.remove(); }
+function czkLojaMenu(ev) {
+    if (ev) ev.stopPropagation();
+    if (document.getElementById('kb-lojapop')) return czkLojaMenuFechar();
+    const btn = document.getElementById('kb-lojast');
+    if (!btn) return;
+    const atual = czkLojaEstado();
+    const ops = [['aberto', 'Abrir loja', '#10b981'], ['pausa', 'Pausar loja', '#f59e0b'], ['fechado', 'Fechar loja', '#dc2626']];
+    const pop = document.createElement('div');
+    pop.id = 'kb-lojapop'; pop.className = 'kb-lojapop';
+    pop.innerHTML = ops.map(o => '<button type="button" data-s="' + o[0] + '"><span class="kb-lp-d" style="background:' + o[2] + '"></span>' + o[1] + (o[0] === atual ? ' ✓' : '') + '</button>').join('');
+    document.body.appendChild(pop);
+    const r = btn.getBoundingClientRect();
+    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 198)) + 'px';
+    pop.style.top = (r.bottom + 6) + 'px';
+    pop.querySelectorAll('button').forEach(x => x.onclick = e => { e.stopPropagation(); czkLojaDefinir(x.dataset.s); czkLojaMenuFechar(); });
+}
+document.addEventListener('click', czkLojaMenuFechar);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') czkLojaMenuFechar(); });
+(function () {
+    function iniciar() {
+        czkLojaUI();
+        ['btn-toggle-loja', 'btn-toggle-pausa'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) new MutationObserver(czkLojaUI).observe(el, { attributes: true, attributeFilter: ['class'] });
+        });
+        setInterval(czkLojaUI, 2000);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
