@@ -14087,6 +14087,19 @@ const czkVaiMostrarPromo = !clienteAtual
         const alt = Math.max(0, Math.round(window.innerHeight - topo));
         const raiz = document.documentElement;
         if (raiz.style.getPropertyValue('--kb-alt') !== alt + 'px') raiz.style.setProperty('--kb-alt', alt + 'px');
+        // Quadro de pedidos (kanban) ocupa exatamente o espaço restante do painel
+        const quadro = document.getElementById('kb-board');
+        if (quadro && quadro.offsetParent && window.innerWidth > 1100) {
+            let sobra = 0, no = quadro.parentElement;
+            while (no && no !== alvo.parentElement) {
+                const cs = getComputedStyle(no);
+                sobra += (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0) + (parseFloat(cs.marginBottom) || 0);
+                if (no === alvo) break;
+                no = no.parentElement;
+            }
+            const hq = Math.max(420, Math.round(window.innerHeight - quadro.getBoundingClientRect().top - sobra)) + 'px';
+            if (raiz.style.getPropertyValue('--kb-board-h') !== hq) raiz.style.setProperty('--kb-board-h', hq);
+        }
         // Listas de Suporte e Cancelamentos ocupam o espaço restante do painel e rolam por dentro
         const padB = parseFloat(getComputedStyle(alvo).paddingBottom) || 0;
         [['subtab-suporte-conteudo', 'suporte-layout'], ['subtab-cancelamentos-conteudo', 'cancel-layout']].forEach(par => {
@@ -14118,7 +14131,7 @@ function czkLojaUI() {
     const b = document.getElementById('kb-lojast');
     if (!b) return;
     const s = czkLojaEstado();
-    const rot = { aberto: ['Loja aberta', 'Recebendo pedidos'], pausa: ['Loja pausada', 'Cardápio em pausa'], fechado: ['Loja fechada', 'Sem receber<br>pedidos'] }[s];
+    const rot = { aberto: ['Loja aberta', 'Recebendo<br>pedidos'], pausa: ['Loja pausada', 'Cardápio<br>em pausa'], fechado: ['Loja fechada', 'Sem receber<br>pedidos'] }[s];
     const cls = 'kb-lojast st-' + s;
     if (b.className !== cls) b.className = cls;
     const t = document.getElementById('kb-lojast-t'), sub = document.getElementById('kb-lojast-s');
