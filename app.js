@@ -14118,12 +14118,12 @@ function czkLojaUI() {
     const b = document.getElementById('kb-lojast');
     if (!b) return;
     const s = czkLojaEstado();
-    const rot = { aberto: ['Loja aberta', 'Recebendo pedidos'], pausa: ['Loja pausada', 'Cardápio em pausa'], fechado: ['Loja fechada', 'Sem receber pedidos'] }[s];
+    const rot = { aberto: ['Loja aberta', 'Recebendo pedidos'], pausa: ['Loja pausada', 'Cardápio em pausa'], fechado: ['Loja fechada', 'Sem receber<br>pedidos'] }[s];
     const cls = 'kb-lojast st-' + s;
     if (b.className !== cls) b.className = cls;
     const t = document.getElementById('kb-lojast-t'), sub = document.getElementById('kb-lojast-s');
     if (t && t.textContent !== rot[0]) t.textContent = rot[0];
-    if (sub && sub.textContent !== rot[1]) sub.textContent = rot[1];
+    if (sub && sub.dataset.k !== s) { sub.innerHTML = rot[1]; sub.dataset.k = s; }
 }
 function czkLojaDefinir(s) {
     if (typeof configEmpresa === 'undefined' || !configEmpresa) return;
@@ -14146,7 +14146,9 @@ function czkLojaMenu(ev) {
     pop.innerHTML = ops.map(o => '<button type="button" data-s="' + o[0] + '"><span class="kb-lp-d" style="background:' + o[2] + '"></span>' + o[1] + (o[0] === atual ? ' ✓' : '') + '</button>').join('');
     document.body.appendChild(pop);
     const r = btn.getBoundingClientRect();
-    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 198)) + 'px';
+    const cap = btn.closest('.kb-capsula') || btn, rc = cap.getBoundingClientRect();
+    pop.style.left = rc.left + 'px';
+    pop.style.width = rc.width + 'px';
     pop.style.top = (r.bottom + 6) + 'px';
     pop.querySelectorAll('button').forEach(x => x.onclick = e => { e.stopPropagation(); czkLojaDefinir(x.dataset.s); czkLojaMenuFechar(); });
 }
